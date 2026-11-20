@@ -1,0 +1,8 @@
+tracker:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      # Relative to the repo root; run dbt from the root: dbt build --project-dir dbt
+      path: warehouse/tracker.duckdb
+      threads: 4

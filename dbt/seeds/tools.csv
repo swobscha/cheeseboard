@@ -1,0 +1,151 @@
+tool,category,pypi_name,github_repo
+pandas,dataframes,pandas,pandas-dev/pandas
+Polars,dataframes,polars,pola-rs/polars
+PyArrow,dataframes,pyarrow,apache/arrow
+DuckDB,dataframes,duckdb,duckdb/duckdb-python
+Dask,dataframes,dask,dask/dask
+Modin,dataframes,modin,modin-project/modin
+Vaex,dataframes,vaex,vaexio/vaex
+Ibis,dataframes,ibis-framework,ibis-project/ibis
+PySpark,dataframes,pyspark,apache/spark
+datatable,dataframes,datatable,h2oai/datatable
+Narwhals,dataframes,narwhals,narwhals-dev/narwhals
+Daft,dataframes,daft,Eventual-Inc/Daft
+DataFusion,dataframes,datafusion,apache/datafusion-python
+xarray,dataframes,xarray,pydata/xarray
+FireDucks,dataframes,fireducks,fireducks-dev/fireducks
+Django,web frameworks,django,django/django
+Flask,web frameworks,flask,pallets/flask
+FastAPI,web frameworks,fastapi,fastapi/fastapi
+Starlette,web frameworks,starlette,Kludex/starlette
+Tornado,web frameworks,tornado,tornadoweb/tornado
+CherryPy,web frameworks,cherrypy,cherrypy/cherrypy
+Sanic,web frameworks,sanic,sanic-org/sanic
+Falcon,web frameworks,falcon,falconry/falcon
+Bottle,web frameworks,bottle,bottlepy/bottle
+Pyramid,web frameworks,pyramid,Pylons/pyramid
+Litestar,web frameworks,litestar,litestar-org/litestar
+Quart,web frameworks,quart,pallets/quart
+Django Ninja,web frameworks,django-ninja,vitalik/django-ninja
+Django REST framework,web frameworks,djangorestframework,encode/django-rest-framework
+Robyn,web frameworks,robyn,sparckles/Robyn
+OpenAI SDK,AI/LLM SDKs,openai,openai/openai-python
+Anthropic SDK,AI/LLM SDKs,anthropic,anthropics/anthropic-sdk-python
+Google Gen AI SDK,AI/LLM SDKs,google-genai,googleapis/python-genai
+Cohere SDK,AI/LLM SDKs,cohere,cohere-ai/cohere-python
+Mistral SDK,AI/LLM SDKs,mistralai,mistralai/client-python
+Groq SDK,AI/LLM SDKs,groq,groq/groq-python
+Ollama SDK,AI/LLM SDKs,ollama,ollama/ollama-python
+LiteLLM,AI/LLM SDKs,litellm,BerriAI/litellm
+LangChain,AI/LLM SDKs,langchain,langchain-ai/langchain
+LangGraph,AI/LLM SDKs,langgraph,langchain-ai/langgraph
+LlamaIndex,AI/LLM SDKs,llama-index,run-llama/llama_index
+DSPy,AI/LLM SDKs,dspy,stanfordnlp/dspy
+Instructor,AI/LLM SDKs,instructor,567-labs/instructor
+Pydantic AI,AI/LLM SDKs,pydantic-ai,pydantic/pydantic-ai
+CrewAI,AI/LLM SDKs,crewai,crewAIInc/crewAI
+scikit-learn,ML,scikit-learn,scikit-learn/scikit-learn
+PyTorch,ML,torch,pytorch/pytorch
+TensorFlow,ML,tensorflow,tensorflow/tensorflow
+JAX,ML,jax,jax-ml/jax
+Keras,ML,keras,keras-team/keras
+XGBoost,ML,xgboost,dmlc/xgboost
+LightGBM,ML,lightgbm,lightgbm-org/LightGBM
+CatBoost,ML,catboost,catboost/catboost
+Transformers,ML,transformers,huggingface/transformers
+statsmodels,ML,statsmodels,statsmodels/statsmodels
+Lightning,ML,lightning,Lightning-AI/pytorch-lightning
+Optuna,ML,optuna,optuna/optuna
+MLflow,ML,mlflow,mlflow/mlflow
+spaCy,ML,spacy,explosion/spaCy
+Sentence Transformers,ML,sentence-transformers,huggingface/sentence-transformers
+pytest,testing,pytest,pytest-dev/pytest
+Hypothesis,testing,hypothesis,HypothesisWorks/hypothesis
+tox,testing,tox,tox-dev/tox
+nox,testing,nox,wntrblm/nox
+Coverage.py,testing,coverage,coveragepy/coveragepy
+pytest-cov,testing,pytest-cov,pytest-dev/pytest-cov
+pytest-xdist,testing,pytest-xdist,pytest-dev/pytest-xdist
+pytest-mock,testing,pytest-mock,pytest-dev/pytest-mock
+pytest-asyncio,testing,pytest-asyncio,pytest-dev/pytest-asyncio
+factory_boy,testing,factory-boy,FactoryBoy/factory_boy
+Faker,testing,faker,joke2k/faker
+responses,testing,responses,getsentry/responses
+freezegun,testing,freezegun,spulec/freezegun
+Locust,testing,locust,locustio/locust
+Playwright,testing,playwright,microsoft/playwright-python
+Matplotlib,plotting,matplotlib,matplotlib/matplotlib
+seaborn,plotting,seaborn,mwaskom/seaborn
+Plotly,plotting,plotly,plotly/plotly.py
+Bokeh,plotting,bokeh,bokeh/bokeh
+Altair,plotting,altair,vega/altair
+plotnine,plotting,plotnine,has2k1/plotnine
+HoloViews,plotting,holoviews,holoviz/holoviews
+hvPlot,plotting,hvplot,holoviz/hvplot
+pyecharts,plotting,pyecharts,pyecharts/pyecharts
+Pygal,plotting,pygal,Kozea/pygal
+VisPy,plotting,vispy,vispy/vispy
+PyQtGraph,plotting,pyqtgraph,pyqtgraph/pyqtgraph
+Folium,plotting,folium,python-visualization/folium
+Datashader,plotting,datashader,holoviz/datashader
+Lets-Plot,plotting,lets-plot,JetBrains/lets-plot
+Pydantic,data validation,pydantic,pydantic/pydantic
+marshmallow,data validation,marshmallow,marshmallow-code/marshmallow
+Cerberus,data validation,cerberus,pyeve/cerberus
+jsonschema,data validation,jsonschema,python-jsonschema/jsonschema
+Voluptuous,data validation,voluptuous,alecthomas/voluptuous
+attrs,data validation,attrs,python-attrs/attrs
+cattrs,data validation,cattrs,python-attrs/cattrs
+msgspec,data validation,msgspec,msgspec/msgspec
+Great Expectations,data validation,great-expectations,fivetran/great_expectations
+Pandera,data validation,pandera,unionai-oss/pandera
+schema,data validation,schema,keleshev/schema
+typeguard,data validation,typeguard,agronholm/typeguard
+beartype,data validation,beartype,beartype/beartype
+fastjsonschema,data validation,fastjsonschema,horejsek/python-fastjsonschema
+dataclasses-json,data validation,dataclasses-json,lidatong/dataclasses-json
+Apache Airflow,orchestration,apache-airflow,apache/airflow
+Prefect,orchestration,prefect,PrefectHQ/prefect
+Dagster,orchestration,dagster,dagster-io/dagster
+Luigi,orchestration,luigi,spotify/luigi
+Celery,orchestration,celery,celery/celery
+dbt,orchestration,dbt-core,dbt-labs/dbt
+Kedro,orchestration,kedro,kedro-org/kedro
+Metaflow,orchestration,metaflow,Netflix/metaflow
+Flyte,orchestration,flytekit,flyteorg/flytekit
+Ray,orchestration,ray,ray-project/ray
+ZenML,orchestration,zenml,zenml-io/zenml
+RQ,orchestration,rq,rq/rq
+Dramatiq,orchestration,dramatiq,Bogdanp/dramatiq
+Temporal SDK,orchestration,temporalio,temporalio/sdk-python
+APScheduler,orchestration,apscheduler,agronholm/apscheduler
+Click,CLI,click,pallets/click
+Typer,CLI,typer,fastapi/typer
+Rich,CLI,rich,Textualize/rich
+Textual,CLI,textual,Textualize/textual
+Python Fire,CLI,fire,google/python-fire
+docopt,CLI,docopt,docopt/docopt
+Cleo,CLI,cleo,python-poetry/cleo
+prompt_toolkit,CLI,prompt-toolkit,prompt-toolkit/python-prompt-toolkit
+questionary,CLI,questionary,tmbo/questionary
+tqdm,CLI,tqdm,tqdm/tqdm
+colorama,CLI,colorama,tartley/colorama
+Cyclopts,CLI,cyclopts,BrianPugh/cyclopts
+Plumbum,CLI,plumbum,tomerfiliba/plumbum
+Cement,CLI,cement,datafolklabs/cement
+argcomplete,CLI,argcomplete,kislyuk/argcomplete
+Requests,HTTP clients,requests,psf/requests
+HTTPX,HTTP clients,httpx,encode/httpx
+aiohttp,HTTP clients,aiohttp,aio-libs/aiohttp
+urllib3,HTTP clients,urllib3,urllib3/urllib3
+httpcore,HTTP clients,httpcore,encode/httpcore
+PycURL,HTTP clients,pycurl,pycurl/pycurl
+treq,HTTP clients,treq,twisted/treq
+Niquests,HTTP clients,niquests,jawah/niquests
+httplib2,HTTP clients,httplib2,httplib2/httplib2
+curl_cffi,HTTP clients,curl-cffi,lexiforest/curl_cffi
+requests-toolbelt,HTTP clients,requests-toolbelt,requests/toolbelt
+grequests,HTTP clients,grequests,spyoungtech/grequests
+requests-futures,HTTP clients,requests-futures,ross/requests-futures
+aiosonic,HTTP clients,aiosonic,sonic182/aiosonic
+Uplink,HTTP clients,uplink,prkumar/uplink

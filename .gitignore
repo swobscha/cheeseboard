@@ -1,0 +1,30 @@
+# Secrets - never commit
+gcp-key.json
+*-key.json
+*.pem
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Warehouse and raw extracts (marts are committed)
+warehouse/
+data/raw/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+
+# Evidence / Node
+site/node_modules/
+site/.evidence/
+site/build/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/

@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: tools
+    description: Tracked Python developer tools, one row per tool.
+    columns:
+      - name: tool
+        data_tests: [unique, not_null]
+      - name: category
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['dataframes', 'web frameworks', 'AI/LLM SDKs', 'ML', 'testing', 'plotting',
+                         'data validation', 'orchestration', 'CLI', 'HTTP clients']
+      - name: pypi_name
+        data_tests: [unique, not_null]
+      - name: github_repo
+        data_tests: [not_null]

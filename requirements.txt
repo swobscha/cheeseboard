@@ -1,0 +1,6 @@
+dbt-core==1.12.7
+dbt-duckdb==1.11.1
+duckdb==2.0.0
+pyarrow==26.0.1
+google-cloud-bigquery==3.47.0
+clickhouse-connect==1.13.0

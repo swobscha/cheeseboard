@@ -1,0 +1,28 @@
+name: tracker
+version: "0.1.0"
+config-version: 2
+profile: tracker
+
+model-paths: ["models"]
+seed-paths: ["seeds"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  tracker:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: incremental
+    marts:
+      +materialized: incremental
+
+seeds:
+  tracker:
+    tools:
+      +column_types:
+        tool: varchar
+        category: varchar
+        pypi_name: varchar
+        github_repo: varchar
