@@ -64,7 +64,7 @@ All numbers were measured on the 2026-W46 refresh.
 | Extract time per weekly run | ClickPy 5 s, GitHub stars ~20 s, commits and releases ~6 min, BigQuery 10 s |
 | dbt, weekly run (adds one week) | 20.3 s of dbt time (42 s wall clock), 90 nodes (1 seed, 15 models, 74 tests) |
 | dbt, full rebuild (104 weeks) | 35.7 s of dbt time (64 s wall clock) |
-| GitHub Actions, weekly workflow | 5 min 37 s end to end (run before the M5 steps were added) |
+| GitHub Actions, weekly workflow | 6 min 29 s end to end (measured without the BigQuery step, which takes ~10 s locally). Artifacts: warehouse 92.5 MB, site 28 MB |
 | One-time backfill | ClickPy 119 min (hourly quota), GitHub 3,954 API calls, BigQuery 6.1 GB |
 | Cost | $0: ClickPy public server, GitHub API, BigQuery sandbox (148 GB of the free 1 TB used in Nov 2026, mostly one-off validation) |
 
