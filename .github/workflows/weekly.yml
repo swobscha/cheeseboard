@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "0 9 * * 1"  # Monday 09:00 UTC
   workflow_dispatch:
+    inputs:
+      restore_from_release:
+        description: "Start from the warehouse-bootstrap release asset instead of the last run's warehouse (after re-uploading it)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write  # commit the refreshed marts
@@ -39,7 +44,10 @@ jobs:
       - name: Restore warehouse
         run: |
           run_id=$(gh run list --workflow weekly.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
-          if [ -n "$run_id" ]; then
+          if [ "${{ inputs.restore_from_release }}" = "true" ]; then
+            gh release download warehouse-bootstrap --pattern tracker.duckdb --dir warehouse
+            echo "Restored the warehouse-bootstrap release asset (requested)"
+          elif [ -n "$run_id" ]; then
             gh run download "$run_id" --name warehouse --dir warehouse
           elif gh release download warehouse-bootstrap --pattern tracker.duckdb --dir warehouse; then
             echo "First run: restored the bootstrap warehouse"
