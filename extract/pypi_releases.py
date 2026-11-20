@@ -12,6 +12,7 @@ Each run dry-runs first, sets maximum_bytes_billed, and appends bytes billed to 
 """
 import argparse
 import datetime as dt
+import json
 import os
 
 import pyarrow as pa
@@ -55,7 +56,8 @@ WHERE EXISTS (SELECT 1 FROM UNNEST(dep_names) AS x WHERE x IN UNNEST(@tracked))
 
 def client():
     key = os.environ.get("GOOGLE_APPLICATION_CREDENTIALS") or str(ROOT / "gcp-key.json")
-    return bigquery.Client.from_service_account_json(key)
+    with open(key, encoding="utf-8-sig") as f:  # utf-8-sig: tolerate a byte-order mark (e.g. a key saved on Windows)
+        return bigquery.Client.from_service_account_info(json.load(f))
 
 
 def tracked_names():
