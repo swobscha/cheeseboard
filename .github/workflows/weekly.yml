@@ -1,0 +1,114 @@
+name: weekly
+
+on:
+  schedule:
+    - cron: "0 9 * * 1"  # Monday 09:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write  # commit the refreshed marts
+  actions: read    # download the previous run's warehouse
+  pages: write
+  id-token: write
+
+concurrency: weekly
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # GitHub API extracts
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}      # gh CLI
+      DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
+      PYTHONUNBUFFERED: "1"
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: pip install -r requirements.txt
+
+      # The DuckDB warehouse holds all history. It is passed from run to run as an artifact, so a weekly run
+      # only adds one week and never rebuilds history. The very first run starts from the warehouse built locally
+      # by the backfill, uploaded once as the asset of the `warehouse-bootstrap` release.
+      - name: Restore warehouse
+        run: |
+          run_id=$(gh run list --workflow weekly.yml --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          if [ -n "$run_id" ]; then
+            gh run download "$run_id" --name warehouse --dir warehouse
+          elif gh release download warehouse-bootstrap --pattern tracker.duckdb --dir warehouse; then
+            echo "First run: restored the bootstrap warehouse"
+          else
+            echo "::error::No earlier run or warehouse-bootstrap release to restore from (see docs/decisions.md)."
+            exit 1
+          fi
+
+      - name: Extract last complete week
+        run: |
+          WEEK=$(date -u -d 'last sunday' +%G-W%V)
+          echo "Extracting $WEEK"
+          python extract/clickpy.py --week "$WEEK"
+          python extract/github_stars.py --week "$WEEK"
+          python extract/github_activity.py --week "$WEEK"
+
+      - name: dbt build (fails the run if any test fails)
+        run: dbt build --project-dir dbt
+
+      - name: Save warehouse for next week
+        uses: actions/upload-artifact@v4
+        with:
+          name: warehouse
+          path: warehouse/tracker.duckdb
+          retention-days: 90
+
+      - name: Commit refreshed marts
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/marts
+          git diff --cached --quiet || git commit -m "Weekly refresh: $(date -u -d 'last sunday' +%G-W%V)"
+          git push
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+
+      - name: Build dashboard
+        working-directory: site
+        run: |
+          npm ci --no-audit --no-fund
+          npm run sources
+          npm run build
+
+      # Always keep the built site as a downloadable artifact, so it can be reviewed while the repo is private.
+      - name: Save built site
+        uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: site/build
+          retention-days: 30
+
+      - name: Package site for Pages
+        if: ${{ vars.DEPLOY_PAGES == 'true' }}
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site/build
+
+  # Publishing is opt-in: set the repository variable DEPLOY_PAGES=true once the repo is public and Pages is
+  # enabled with "GitHub Actions" as the source (see docs/decisions.md).
+  deploy:
+    needs: refresh
+    if: ${{ vars.DEPLOY_PAGES == 'true' }}
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

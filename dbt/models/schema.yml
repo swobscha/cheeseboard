@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: stg_downloads
+    description: Daily PyPI downloads per tracked package from ClickPy, deduplicated, mirror installers removed.
+    columns:
+      - name: download_key
+        data_tests: [unique, not_null]
+      - name: downloads
+        description: Downloads excluding mirror installers.
+        data_tests: [not_null]
+      - name: mirror_downloads_excluded
+        description: Downloads by mirror installers (bandersnatch, Nexus, Artifactory, devpi, z3c.pypimirror, pep381client), removed from `downloads`.
+        data_tests: [not_null]
+
+  - name: int_metadata_factors
+    description: Per package and installer, the factor that puts pre-2026-08-24 downloads on PyPI's current counting basis (no .metadata requests).
+    columns:
+      - name: factor_key
+        data_tests: [unique, not_null]
+      - name: factor
+        data_tests: [not_null]
+
+  - name: int_downloads_weekly
+    description: One row per tool per ISO week, adjusted for PyPI's 2026-08-24 counting change (`downloads_reported` is the raw count).
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: downloads
+        data_tests: [not_null]
+      - name: downloads_reported
+        data_tests: [not_null]
+
+  - name: mart_category_share
+    description: Each tool's share of its category's downloads per ISO week.
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: downloads
+        data_tests: [not_null]
+      - name: category_downloads
+        data_tests: [not_null]
+      - name: share_pct
+        data_tests: [not_null]
+
+  - name: stg_github_stars
+    description: New GitHub stars per repo per day (stars that still exist; GitHub keeps no record of unstars).
+    columns:
+      - name: star_key
+        data_tests: [unique, not_null]
+      - name: new_stars
+        data_tests: [not_null]
+
+  - name: stg_github_commits
+    description: Commits on each repo's default branch, bots excluded.
+    columns:
+      - name: commit_key
+        data_tests: [unique, not_null]
+      - name: author
+        data_tests: [not_null]
+
+  - name: stg_github_releases
+    description: Published GitHub releases, drafts excluded.
+    columns:
+      - name: release_key
+        data_tests: [unique, not_null]
+
+  - name: int_github_weekly
+    description: New stars, contributors, commits and releases per tool per ISO week.
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: new_stars
+        data_tests: [not_null]
+
+  - name: mart_tool_profile
+    description: One row per tool per ISO week joining downloads, share, momentum and GitHub metrics. Momentum is empty for a tool's first 15 weeks.
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: downloads
+        data_tests: [not_null]
+      - name: share_pct
+        data_tests: [not_null]
+      - name: new_stars
+        data_tests: [not_null]
+      - name: contributors
+        data_tests: [not_null]
+      - name: commits
+        data_tests: [not_null]
+      - name: releases
+        data_tests: [not_null]
+
+  - name: mart_lead_lag
+    description: Per tool, the lag (0-12 weeks) at which weekly new stars best correlate with the week-over-week % change in downloads.
+    columns:
+      - name: tool
+        data_tests: [unique, not_null]
+      - name: weeks_used
+        data_tests: [not_null]
+      - name: best_lag_weeks
+        data_tests: [not_null]
+      - name: best_correlation
+        data_tests: [not_null]
+      - name: correlation_lag_0
+        data_tests: [not_null]
+
+  - name: mart_momentum
+    description: Latest 4-week average downloads vs the 4-week average 12 weeks earlier, ranked within category.
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: avg_4wk
+        data_tests: [not_null]
+      - name: avg_4wk_12_weeks_earlier
+        data_tests: [not_null]
+      - name: momentum_pct
+        data_tests: [not_null]
+      - name: category_rank
+        data_tests: [not_null]

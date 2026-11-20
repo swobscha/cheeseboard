@@ -1,0 +1,4 @@
+name: tracker
+type: duckdb
+options:
+  filename: ':memory:'

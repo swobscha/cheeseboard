@@ -19,10 +19,7 @@ dbt/dbt_packages/
 dbt/logs/
 logs/
 
-# Evidence / Node
-site/node_modules/
-site/.evidence/
-site/build/
+# Evidence / Node: see site/.gitignore
 
 # OS / editor
 .DS_Store

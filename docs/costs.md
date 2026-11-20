@@ -1,42 +1,54 @@
 # Costs
 
-All numbers measured on 2026-11-19 (M1). BigQuery numbers are dry-run `totalBytesProcessed` unless marked "billed".
-Free tier: BigQuery sandbox, 1 TB of query scanning per month, no billing account.
+Everything runs on free tiers. BigQuery numbers are dry-run `totalBytesProcessed` unless marked "billed".
+Free tiers: BigQuery sandbox (1 TB of scanning per month, no billing account), ClickPy's public `demo` user
+(per IP, per hour: 60 queries, 60,000 result rows), GitHub REST API (5,000 calls/hour with a personal token,
+1,000/hour with the GitHub Actions token).
 
-## Bytes per source
+## Weekly run (measured on the 2026-W46 refresh)
+
+| Step | Usage | Time |
+|---|---|---|
+| ClickPy downloads (`extract/clickpy.py`) | 2 queries, 1,050 result rows | 5 s |
+| GitHub stars (`extract/github_stars.py`) | 150 API calls | about 1 min |
+| GitHub commits and releases (`extract/github_activity.py`) | 355 API calls | about 6 min |
+| `dbt build` (incremental, 69 models and tests) | adds 1 week: 1,050 download rows, 1,050 star rows, ~3,650 commits, ~100 releases, 150 rows per weekly model | 9.8 s dbt time, ~27 s wall |
+| BigQuery | 0 GB | |
+| Dashboard build (Evidence, 155 pages) | | 4 to 9 min locally |
+
+**Full rebuild vs weekly run** (dbt, 104 weeks): a full rebuild took 20.5 s of dbt time (53 thread-seconds of
+model work) against 9.8 s (12 thread-seconds) for a weekly run. Wall times are closer (~35 s vs ~27 s) because dbt
+startup and the tests, which always scan whole tables, are fixed costs at this size.
+
+## Backfill (one-time, 104 weeks, 2024-W47 to 2026-W46)
+
+| Source | Usage | Wall time |
+|---|---|---|
+| ClickPy | 13 queries (8 weeks each), ~109k result rows; limited by the 60,000 rows/hour quota | 119 min |
+| GitHub stars | 599 API calls | 2.5 min |
+| GitHub commits and releases | 3,355 API calls (estimate step: 150 more) | 43 min |
+
+## BigQuery reference sizes (dry runs, M1)
 
 | Source | Query shape | Bytes |
 |---|---|---|
-| ClickPy (ClickHouse public server) | 150 tools, 1 week, by project/day/installer/country | 0 billed (free public server). Reads ~241M rows / ~0.8 GB on their side, ~3 s |
 | GH Archive, 1 day (2025-01-15) | `type, repo.name, actor.login, created_at` | 0.333 GB |
-| GH Archive, 1 day (2025-11-15) | same | 0.219 GB |
-| GH Archive, 1 day (2026-11-16) | same | 0.012 GB (archive volume collapsed, see decisions.md) |
-| GH Archive, 1 week (2025-11-10..16) | same | 1.567 GB |
-| GH Archive, 104 weeks (2024-11-18..2026-11-15) | same | 169.7 GB |
+| GH Archive, 104 weeks | same | 169.7 GB (not used: see decisions.md) |
 | `pypi.distribution_metadata`, 1 month (2026-10) | `name, version, requires_dist, upload_time, packagetype` | 0.360 GB |
-| `pypi.distribution_metadata`, 1 quarter (2026-Q3) | same | 0.829 GB |
 | `pypi.distribution_metadata`, 2 years | same | 4.48 GB |
 | `pypi.distribution_metadata`, all history | same | 7.16 GB |
+| `pypi.file_downloads`, 150 tools, 1 week, without `.metadata` | `timestamp, project, installer, country, file.filename` | 142 GB (2025-01) to 453 GB (2026-08) |
+| `pypi.file_downloads`, 150 tools, 2024-11-18..2026-08-24 | same | 22,217 GB (not feasible on the free tier) |
 
-Notes:
-- GH Archive `day` tables have no partitioning or clustering, so bytes depend only on the columns selected,
-  not on the repo filter.
-- `distribution_metadata` is partitioned by month on `upload_time`, so a date filter prunes it.
-- The 20 GB `maximum_bytes_billed` default means the GH Archive backfill must run in chunks (about 12 weeks
-  per query at 2025 volumes).
+Estimated steady state from M5 onward: about 0.4 GB/month for `distribution_metadata`.
 
-## Estimated monthly total
-
-| Item | GB per month |
-|---|---|
-| Weekly GH Archive extract (4.3 weeks x at most 1.6 GB) | about 7 |
-| `distribution_metadata` (one month of new releases) | about 0.4 |
-| **Steady state** | **about 8 GB of 1,000 GB free** |
-| One-time backfill (GH Archive 104 weeks + 2 years of metadata) | about 175 GB, fits in one month |
-
-## Log of billed queries
+## Log of billed BigQuery queries
 
 | Date | Query | Billed |
 |---|---|---|
 | 2026-11-19 | GH Archive event counts by type, 2 days (M1 check) | 0.048 GB |
 | 2026-11-19 | GH Archive event counts by type, 35 sample days 2024-01..2026-11 (M1 check) | 1.778 GB |
+| 2026-11-20 | `file_downloads`: Textual daily counts 2026-08-17..09-02 (counting-change check) | 2.584 GB |
+| 2026-11-20 | `file_downloads`: Textual by file suffix and installer, 2026-08-20 | 1.476 GB |
+| 2026-11-20 | `file_downloads`: 150 tools, non-metadata counts on 2025-03-12 and 2026-05-13 (adjustment validation; cap raised to 85 GB) | 79.305 GB |
+| | **Total so far** | **85.2 GB of 1,000 GB free this month** |

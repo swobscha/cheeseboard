@@ -9,14 +9,21 @@ test-paths: ["tests"]
 target-path: "target"
 clean-targets: ["target", "dbt_packages"]
 
+vars:
+  raw_path: data/raw  # relative to the repo root, where dbt is run from
+  marts_path: data/marts
+  # PyPI stopped counting .metadata requests on this date; earlier downloads are scaled down (int_metadata_factors).
+  pypi_count_change_date: "2026-08-24"
+  adjustment_window_days: 28
+
+# Every model is incremental by ISO week: a weekly run only inserts weeks newer than what the table holds.
 models:
   tracker:
-    staging:
-      +materialized: view
-    intermediate:
-      +materialized: incremental
+    +materialized: incremental
+    +incremental_strategy: delete+insert
     marts:
-      +materialized: incremental
+      # Export each mart to Parquet for the dashboard after every run.
+      +post-hook: "COPY (SELECT * FROM {{ this }} ORDER BY ALL) TO '{{ var('marts_path') }}/{{ this.name }}.parquet' (FORMAT parquet)"
 
 seeds:
   tracker:
