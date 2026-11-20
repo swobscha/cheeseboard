@@ -79,12 +79,19 @@ jobs:
       - name: dbt build (fails the run if any test fails)
         run: dbt build --project-dir dbt
 
+      # Rewriting the DuckDB file drops free space (213 MB -> 141 MB, ~92 MB zipped). Artifact storage for private
+      # repos on the free plan is 500 MB, so keep about three weekly copies of the warehouse and one or two sites.
+      - name: Compact warehouse
+        run: |
+          python -c "import duckdb; c = duckdb.connect(); c.execute(\"attach 'warehouse/tracker.duckdb' as src (read_only)\"); c.execute(\"attach 'warehouse/compact.duckdb' as dst\"); c.execute('copy from database src to dst')"
+          mv warehouse/compact.duckdb warehouse/tracker.duckdb
+
       - name: Save warehouse for next week
         uses: actions/upload-artifact@v7
         with:
           name: warehouse
           path: warehouse/tracker.duckdb
-          retention-days: 90
+          retention-days: 21
 
       - name: Commit refreshed marts
         run: |
@@ -113,7 +120,7 @@ jobs:
         with:
           name: site
           path: site/build
-          retention-days: 30
+          retention-days: 7
 
       - name: Package site for Pages
         if: ${{ vars.DEPLOY_PAGES == 'true' }}
