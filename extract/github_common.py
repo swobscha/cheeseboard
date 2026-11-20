@@ -1,6 +1,7 @@
 """Shared helpers for the GitHub REST API extracts: auth, rate limits, paging, ISO weeks."""
 import csv
 import datetime as dt
+import http.client
 import json
 import os
 import re
@@ -52,11 +53,8 @@ def get(url):
             calls += 1
             if e.code == 404:
                 raise SystemExit(f"404 Not Found: {url}")
-            if e.code == 504 and "per_page=100" in url:
-                url = url.replace("per_page=100", "per_page=30")  # big pages (long release notes) can time out
-                continue
-            if e.code == 504 and "per_page=30" in url:
-                url = url.replace("per_page=30", "per_page=10")
+            if e.code == 504 and "per_page=10&" not in url + "&":
+                url = smaller_pages(url)  # big pages (long release notes) can time out
                 continue
             if e.code in (403, 429) and e.headers.get("X-RateLimit-Remaining") == "0":
                 wait = int(e.headers["X-RateLimit-Reset"]) - time.time() + 5
@@ -66,9 +64,19 @@ def get(url):
                 time.sleep(10 * (attempt + 1))
             else:
                 raise
-        except (urllib.error.URLError, TimeoutError):
+        except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError):
+            # Includes IncompleteRead: a very large page dropped mid-transfer. Retry with smaller pages.
+            url = smaller_pages(url)
             time.sleep(10 * (attempt + 1))
     raise SystemExit(f"giving up after retries: {url}")
+
+
+def smaller_pages(url):
+    """Step per_page down 100 -> 30 -> 10, so huge responses (long release notes) fit through."""
+    for big, small in (("per_page=100", "per_page=30"), ("per_page=30", "per_page=10")):
+        if big in url:
+            return url.replace(big, small)
+    return url
 
 
 def repos():

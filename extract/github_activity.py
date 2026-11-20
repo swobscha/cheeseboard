@@ -62,7 +62,7 @@ def commits(repo, start, end):
 
 
 def releases(repo, start, end):
-    out, url = [], f"{gh.API}/repos/{repo}/releases?per_page=100"
+    out, url = [], f"{gh.API}/repos/{repo}/releases?per_page=30"  # release notes make big pages
     while url:
         page, url = gh.get(url)
         for r in page:
