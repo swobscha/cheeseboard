@@ -47,8 +47,7 @@ limit 1
 
 ## Share over time
 
-**<Value data={ranks} column=tool/>** leads {inputs.category.value} this week with
-<Value data={ranks} column=share fmt=pct1/> of the category's downloads, and <Value data={change} column=tool/>
+**<Value data={ranks} column=tool/>** leads {inputs.category.value} this week with <Value data={ranks} column=share fmt=pct1/> of the category's downloads, and <Value data={change} column=tool/>
 gained the most share over the whole period (<Value data={change} column=gain_pts fmt='+0.0;-0.0'/> points).
 
 <AreaChart data={share} x=week_start y=downloads series=tool type=stacked100 yFmt=pct0 title="Share of category downloads (tracked tools only)"/>

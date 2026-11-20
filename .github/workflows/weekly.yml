@@ -20,6 +20,7 @@ jobs:
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # GitHub API extracts
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}      # gh CLI
+      GCP_KEY: ${{ secrets.GCP_KEY }}            # BigQuery service-account key (JSON), for package releases
       DBT_SEND_ANONYMOUS_USAGE_STATS: "false"
       PYTHONUNBUFFERED: "1"
     steps:
@@ -55,6 +56,18 @@ jobs:
           python extract/github_stars.py --week "$WEEK"
           python extract/github_activity.py --week "$WEEK"
 
+      - name: Extract package releases (BigQuery)
+        if: ${{ env.GCP_KEY != '' }}
+        run: |
+          printf '%s' "$GCP_KEY" > "$RUNNER_TEMP/gcp-key.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/gcp-key.json" \
+            python extract/pypi_releases.py --week "$(date -u -d 'last sunday' +%G-W%V)"
+          rm "$RUNNER_TEMP/gcp-key.json"
+
+      - name: Warn when package releases are skipped
+        if: ${{ env.GCP_KEY == '' }}
+        run: echo "::warning::GCP_KEY secret not set, so this week's package releases (switching) were not extracted."
+
       - name: dbt build (fails the run if any test fails)
         run: dbt build --project-dir dbt
 
@@ -69,7 +82,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/marts
+          git add data/marts docs/costs.md
           git diff --cached --quiet || git commit -m "Weekly refresh: $(date -u -d 'last sunday' +%G-W%V)"
           git push
 

@@ -15,6 +15,7 @@ vars:
   # PyPI stopped counting .metadata requests on this date; earlier downloads are scaled down (int_metadata_factors).
   pypi_count_change_date: "2026-08-24"
   adjustment_window_days: 28
+  switching_start: "2024-11-18"  # first day of the tracked window (2024-W47)
 
 # Every model is incremental by ISO week: a weekly run only inserts weeks newer than what the table holds.
 models:

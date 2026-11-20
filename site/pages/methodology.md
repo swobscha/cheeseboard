@@ -33,6 +33,15 @@ change. A tool needs 16 weeks of data before it gets a momentum value.
 downloads, with stars leading by 0 to 12 weeks. The lag with the highest correlation is the "best lag". Tools need at
 least 52 weeks of paired data.
 
+**Switching.** For every package on PyPI that requires a tracked tool, each release's required dependencies (not
+optional extras) are compared with the package's previous release. A switch is a release that drops one tracked
+tool and adds another from the same category. Counted as distinct packages per quarter. Source: PyPI's package
+metadata in BigQuery (`bigquery-public-data.pypi.distribution_metadata`), from 2023 so the first releases in the
+window have something to compare with.
+
+**Canada vs world.** A tool's share of its category among downloads from Canadian IP addresses, compared with its
+share worldwide. Canadian downloads before the counting change are adjusted with the tool's overall factor.
+
 ## PyPI's counting change (24 Aug 2026)
 
 On 24 August 2026 PyPI stopped counting requests for `.metadata` files, which installers such as uv and pip
@@ -51,6 +60,10 @@ the median daily downloads in the 4 weeks after the change divided by the 4 week
 
 It is much better than raw counts but not exact. The metadata share drifts over time, so some AI SDKs in spring
 2026 are still overstated (Pydantic AI by about 4x, LiteLLM by about 2x). Treat pre-change levels as estimates.
+
+The split between installers is less reliable than the totals. On 13 May 2026 the adjusted series put uv at 50.2%
+of downloads and pip at 45.6%, while PyPI's real counts were 46.5% and 48.7%. So installer shares are only charted
+from September 2026 onward.
 
 ## Exclusions
 
@@ -73,6 +86,10 @@ It is much better than raw counts but not exact. The metadata share drifts over 
 - **Monorepos.** PyArrow (`apache/arrow`) and PySpark (`apache/spark`) share a repository with a larger project, so
   their GitHub numbers describe the whole project.
 - **Correlation isn't causation**, and trying 13 lags per tool flatters the best one.
+- **Switching counts packages, not users.** A hobby package and a framework count the same, and some packages
+  switch back later.
+- **Canada is small.** Under 1% of downloads, and country comes from the download's IP address, so Canadian CI
+  runners and cloud servers count as Canada.
 - **Why not GH Archive?** Its star events collapsed from mid-2025, and GitHub hid stargazer lists in mid-2026. The
   repository's `docs/decisions.md` has the details.
 
@@ -86,6 +103,6 @@ Measured on the 2026-W46 refresh:
 |---|---|
 | ClickPy (downloads) | 2 queries, 1,050 rows, 5 seconds, free public server |
 | GitHub API (stars, commits, releases) | 505 calls, about 6 minutes (GitHub Actions allows 1,000 per hour) |
-| BigQuery | 0 GB |
+| BigQuery (package releases for switching) | 0.17 GB, 10 seconds |
 | dbt build (69 models and tests) | about 10 seconds of dbt time; a full rebuild takes about 20 |
 | Cost | $0 |

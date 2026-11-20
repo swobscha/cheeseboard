@@ -66,6 +66,23 @@ Commits on the default branch during the week, by committer date, bots excluded.
 GitHub releases published during the week, drafts excluded. `stable_releases` leaves out pre-releases. Projects
 that tag versions without creating GitHub releases show zero.
 
+## Switching, Canada and installers (M5)
+
+**Switch** (`mart_switching`)
+A PyPI release whose required dependencies (excluding optional extras) drop one tracked tool and add another
+tracked tool from the same category, compared with the same package's previous release that had a tracked
+dependency. `packages` counts distinct packages per quarter of the new release, and `releases` counts releases.
+Every package counts once, regardless of its own downloads.
+
+**Canada share** (`mart_canada_share.ca_share_pct`)
+A tool's share of its category among downloads from Canadian IP addresses. `world_share_pct` is the same for all
+countries, and `ca_minus_world_pts` is the difference in percentage points. Category-weeks without Canadian
+downloads are left out.
+
+**Installer share** (`mart_installer_share`)
+Share of all tracked downloads by installer (uv, pip, poetry, other) per week. Only weeks with
+`on_current_basis = true` (after the counting change) are reliable for comparing installers.
+
 ## Lead-lag (M3)
 
 **Question:** do stars rise before downloads, and by how many weeks?

@@ -36,8 +36,7 @@ Category: <Value data={tool_summary} column=category/> · <a href="/tools">all t
 
 ## Downloads
 
-<Value data={tool_summary} column=tool/> averaged <Value data={tool_summary} column=avg_downloads_4wk fmt=num0/> downloads a week
-over the last 4 weeks (mirror installers excluded).
+Over the last 4 weeks, <Value data={tool_summary} column=tool/> averaged <Value data={tool_summary} column=avg_downloads_4wk fmt=num0/> downloads a week (mirror installers excluded).
 
 <LineChart data={tool_weeks} x=week_start y=downloads yFmt=num0 title="Weekly downloads"/>
 
@@ -50,8 +49,7 @@ to <Value data={tool_summary} column=share_latest fmt=pct1/> over the period sho
 
 ## Stars
 
-It gained <Value data={tool_summary} column=stars_12wk fmt=num0/> stars in the last 12 weeks; the busiest week was
-<Value data={tool_summary} column=max_stars_week fmt="mmm d, yyyy"/> with <Value data={tool_summary} column=max_week_stars fmt=num0/>.
+It gained <Value data={tool_summary} column=stars_12wk fmt=num0/> stars in the last 12 weeks; the busiest week was <Value data={tool_summary} column=max_stars_week fmt="mmm d, yyyy"/> with <Value data={tool_summary} column=max_week_stars fmt=num0/>.
 
 <BarChart data={tool_weeks} x=week_start y=new_stars title="New stars per week"/>
 

@@ -44,6 +44,8 @@ Estimated steady state from M5 onward: about 0.4 GB/month for `distribution_meta
 
 ## Log of billed BigQuery queries
 
+The extract scripts append a row per run. Total billed in November 2026 before M5: 85.2 GB of the 1,000 GB free.
+
 | Date | Query | Billed |
 |---|---|---|
 | 2026-11-19 | GH Archive event counts by type, 2 days (M1 check) | 0.048 GB |
@@ -51,4 +53,7 @@ Estimated steady state from M5 onward: about 0.4 GB/month for `distribution_meta
 | 2026-11-20 | `file_downloads`: Textual daily counts 2026-08-17..09-02 (counting-change check) | 2.584 GB |
 | 2026-11-20 | `file_downloads`: Textual by file suffix and installer, 2026-08-20 | 1.476 GB |
 | 2026-11-20 | `file_downloads`: 150 tools, non-metadata counts on 2025-03-12 and 2026-05-13 (adjustment validation; cap raised to 85 GB) | 79.305 GB |
-| | **Total so far** | **85.2 GB of 1,000 GB free this month** |
+| 2026-11-20 | `distribution_metadata` releases with tracked deps, context 2023-01-01 to 2024-11-18 | 1.603 GB |
+| 2026-11-20 | `distribution_metadata` releases with tracked deps, 2024-W47 to 2026-W46 | 4.486 GB |
+| 2026-11-20 | `distribution_metadata` releases with tracked deps, 2026-W46 to 2026-W46 | 0.170 GB |
+| 2026-11-20 | `file_downloads`: 150 tools, non-metadata counts by installer on 2026-05-13 (installer-split validation; cap raised to 60 GB) | 56.445 GB |
