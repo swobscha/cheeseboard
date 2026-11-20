@@ -57,3 +57,4 @@ The extract scripts append a row per run. Total billed in November 2026 before M
 | 2026-11-20 | `distribution_metadata` releases with tracked deps, 2024-W47 to 2026-W46 | 4.486 GB |
 | 2026-11-20 | `distribution_metadata` releases with tracked deps, 2026-W46 to 2026-W46 | 0.170 GB |
 | 2026-11-20 | `file_downloads`: 150 tools, non-metadata counts by installer on 2026-05-13 (installer-split validation; cap raised to 60 GB) | 56.445 GB |
+| 2026-11-20 | `distribution_metadata` releases with tracked deps, 2026-W46 to 2026-W46 | 0.172 GB |
