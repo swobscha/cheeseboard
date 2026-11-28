@@ -9,8 +9,9 @@ mirror `docs/metrics.md` in the repository.
 
 - **Downloads:** PyPI's download logs as aggregated by [ClickPy](https://clickpy.clickhouse.com/), ClickHouse's free
   public PyPI dataset. One row per tool per day, split by installer and country.
-- **GitHub:** the GitHub REST API: daily new stars (`stargazers/history`), commits on the default branch, and
-  published releases.
+- **GitHub:** daily new stars from the GitHub REST API (`stargazers/history`).
+- **Package metadata:** PyPI's package metadata in BigQuery (`bigquery-public-data.pypi.distribution_metadata`),
+  for which tools other packages depend on.
 - **Tools:** 150 tools, 15 in each of 10 categories, listed in `dbt/seeds/tools.csv`.
 
 Weeks are ISO weeks (Monday to Sunday) and only complete weeks are shown.
@@ -26,18 +27,11 @@ add up to 100% each week.
 **Momentum.** The latest 4-week average of weekly downloads compared with the 4-week average 12 weeks earlier, as a %
 change. A tool needs 16 weeks of data before it gets a momentum value.
 
-**New stars.** Stars given during the week. **Contributors.** Distinct people committing to the default branch.
-**Releases.** GitHub releases published, drafts excluded.
+**New stars.** Stars given during the week.
 
 **Lead-lag.** For each tool, the Pearson correlation between weekly new stars and the week-over-week % change in
 downloads, with stars leading by 0 to 12 weeks. The lag with the highest correlation is the "best lag". Tools need at
 least 52 weeks of paired data.
-
-**Switching.** For every package on PyPI that requires a tracked tool, each release's required dependencies (not
-optional extras) are compared with the package's previous release. A switch is a release that drops one tracked
-tool and adds another from the same category. Counted as distinct packages per quarter. Source: PyPI's package
-metadata in BigQuery (`bigquery-public-data.pypi.distribution_metadata`), from 2023 so the first releases in the
-window have something to compare with.
 
 **Canada vs world.** A tool's share of its category among downloads from Canadian IP addresses, compared with its
 share worldwide. Canadian downloads before the counting change are adjusted with the tool's overall factor.
@@ -69,8 +63,6 @@ from September 2026 onward.
 
 - **Mirror installers** (bandersnatch, Nexus, Artifactory, devpi, z3c.pypimirror, pep381client) are removed. They are
   about 0.15% of downloads for these tools.
-- **Bots** (accounts ending in `[bot]`) are removed from commits and contributors.
-- **Draft releases** are not counted.
 
 ## Known biases
 
@@ -86,8 +78,6 @@ from September 2026 onward.
 - **Monorepos.** PyArrow (`apache/arrow`) and PySpark (`apache/spark`) share a repository with a larger project, so
   their GitHub numbers describe the whole project.
 - **Correlation isn't causation**, and trying 13 lags per tool flatters the best one.
-- **Switching counts packages, not users.** A hobby package and a framework count the same, and some packages
-  switch back later.
 - **Canada is small.** Under 1% of downloads, and country comes from the download's IP address, so Canadian CI
   runners and cloud servers count as Canada.
 - **Why not GH Archive?** Its star events collapsed from mid-2025, and GitHub hid stargazer lists in mid-2026. The
@@ -102,7 +92,7 @@ Measured on the 2026-W46 refresh:
 | Item | Weekly run |
 |---|---|
 | ClickPy (downloads) | 2 queries, 1,050 rows, 5 seconds, free public server |
-| GitHub API (stars, commits, releases) | 505 calls, about 6 minutes (GitHub Actions allows 1,000 per hour) |
-| BigQuery (package releases for switching) | 0.17 GB, 10 seconds |
+| GitHub API (stars) | 150 calls, about 20 seconds (GitHub Actions allows 1,000 per hour) |
+| BigQuery (package releases) | 0.17 GB, 10 seconds |
 | dbt build (69 models and tests) | about 10 seconds of dbt time; a full rebuild takes about 20 |
 | Cost | $0 |

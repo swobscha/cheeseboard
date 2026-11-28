@@ -35,7 +35,7 @@ order by abs(change_pts) desc
 limit 10
 ```
 
-Adoption trends for 150 Python developer tools from PyPI downloads and GitHub activity, for the week of <Value data={latest} column=week_start fmt="mmm d, yyyy"/> (<Value data={latest} column=week/>). Updated every Monday.
+Adoption trends for 150 Python developer tools from PyPI downloads and GitHub stars, for the week of <Value data={latest} column=week_start fmt="mmm d, yyyy"/> (<Value data={latest} column=week/>). Updated every Monday.
 
 ## Momentum gainers
 

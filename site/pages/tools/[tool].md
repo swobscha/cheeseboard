@@ -18,8 +18,6 @@ select
     arg_max(share_pct, week_start) / 100.0 as share_latest,
     arg_min(share_pct, week_start) / 100.0 as share_first,
     sum(new_stars) filter (where week_start > (select w from latest) - interval 84 day) as stars_12wk,
-    avg(contributors) filter (where week_start > (select w from latest) - interval 84 day) as contributors_12wk,
-    sum(releases) filter (where week_start > (select w from latest) - interval 364 day) as releases_52wk,
     max(new_stars) as max_week_stars,
     arg_max(week_start, new_stars) as max_stars_week
 from p
@@ -59,17 +57,3 @@ Stars lined up best with download changes at a lag of **<Value data={lead_lag} c
 (correlation <Value data={lead_lag} column=best_correlation fmt=num2/>). See <a href="/stars-vs-downloads">Stars vs downloads</a>.
 
 {/if}
-
-## Contributors
-
-On average <Value data={tool_summary} column=contributors_12wk fmt=num1/> people committed to the default branch each week
-over the last 12 weeks (bots excluded).
-
-<LineChart data={tool_weeks} x=week_start y=contributors title="Distinct commit authors per week"/>
-
-## Releases
-
-It published <Value data={tool_summary} column=releases_52wk fmt=num0/> GitHub releases in the last 52 weeks. Projects
-that tag versions without GitHub releases show zero.
-
-<BarChart data={tool_weeks} x=week_start y=releases title="GitHub releases per week"/>

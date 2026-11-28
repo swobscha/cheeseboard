@@ -11,8 +11,7 @@ Free tiers: BigQuery sandbox (1 TB of scanning per month, no billing account), C
 |---|---|---|
 | ClickPy downloads (`extract/clickpy.py`) | 2 queries, 1,050 result rows | 5 s |
 | GitHub stars (`extract/github_stars.py`) | 150 API calls | about 1 min |
-| GitHub commits and releases (`extract/github_activity.py`) | 355 API calls | about 6 min |
-| `dbt build` (incremental, 69 models and tests) | adds 1 week: 1,050 download rows, 1,050 star rows, ~3,650 commits, ~100 releases, 150 rows per weekly model | 9.8 s dbt time, ~27 s wall |
+| `dbt build` (incremental, 69 models and tests, measured before commits and releases were removed) | adds 1 week: 1,050 download rows, 1,050 star rows, 150 rows per weekly model | 9.8 s dbt time, ~27 s wall |
 | BigQuery | 0 GB | |
 | Dashboard build (Evidence, 155 pages) | | 4 to 9 min locally |
 
@@ -26,7 +25,6 @@ startup and the tests, which always scan whole tables, are fixed costs at this s
 |---|---|---|
 | ClickPy | 13 queries (8 weeks each), ~109k result rows; limited by the 60,000 rows/hour quota | 119 min |
 | GitHub stars | 599 API calls | 2.5 min |
-| GitHub commits and releases | 3,355 API calls (estimate step: 150 more) | 43 min |
 
 ## BigQuery reference sizes (dry runs, M1)
 
@@ -59,3 +57,4 @@ The extract scripts append a row per run. Total billed in November 2026 before M
 | 2026-11-20 | `file_downloads`: 150 tools, non-metadata counts by installer on 2026-05-13 (installer-split validation; cap raised to 60 GB) | 56.445 GB |
 | 2026-11-20 | `distribution_metadata` releases with tracked deps, 2026-W46 to 2026-W46 | 0.172 GB |
 | 2026-11-23 | `distribution_metadata` releases with tracked deps, 2026-W47 to 2026-W47 | 0.195 GB |
+| 2026-11-28 | `distribution_metadata` releases with tracked deps, 2026-W47 to 2026-W47 | 0.195 GB |

@@ -62,7 +62,6 @@ jobs:
           echo "Extracting $WEEK"
           python extract/clickpy.py --week "$WEEK"
           python extract/github_stars.py --week "$WEEK"
-          python extract/github_activity.py --week "$WEEK"
 
       - name: Extract package releases (BigQuery)
         if: ${{ env.GCP_KEY != '' }}
@@ -74,7 +73,7 @@ jobs:
 
       - name: Warn when package releases are skipped
         if: ${{ env.GCP_KEY == '' }}
-        run: echo "::warning::GCP_KEY secret not set, so this week's package releases (switching) were not extracted."
+        run: echo "::warning::GCP_KEY secret not set, so this week's package releases were not extracted."
 
       - name: dbt build (fails the run if any test fails)
         run: dbt build --project-dir dbt

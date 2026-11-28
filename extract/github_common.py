@@ -18,7 +18,6 @@ ROOT = Path(__file__).resolve().parent.parent
 TOOLS_CSV = ROOT / "dbt" / "seeds" / "tools.csv"
 API = "https://api.github.com"
 calls = 0  # API calls made by this process
-last_link = ""  # Link header of the last successful response
 
 
 def token():
@@ -34,7 +33,7 @@ HEADERS = {"Authorization": f"Bearer {token()}", "Accept": "application/vnd.gith
 
 def get(url):
     """GET one page. Returns (json, next_url). Sleeps through rate limits, retries 5xx, fails on 404."""
-    global calls, last_link
+    global calls
     for attempt in range(6):
         req = urllib.request.Request(url, headers=HEADERS)
         try:
@@ -46,16 +45,12 @@ def get(url):
                     wait = int(resp.headers["X-RateLimit-Reset"]) - time.time() + 5
                     print(f"  rate limit low ({remaining} left), sleeping {wait / 60:.0f} min", flush=True)
                     time.sleep(max(wait, 0))
-                last_link = resp.headers.get("Link", "")
-                m = re.search(r'<([^>]+)>;\s*rel="next"', last_link)
+                m = re.search(r'<([^>]+)>;\s*rel="next"', resp.headers.get("Link", ""))
                 return body, (m.group(1) if m else None)
         except urllib.error.HTTPError as e:
             calls += 1
             if e.code == 404:
                 raise SystemExit(f"404 Not Found: {url}")
-            if e.code == 504 and "per_page=10&" not in url + "&":
-                url = smaller_pages(url)  # big pages (long release notes) can time out
-                continue
             if e.code in (403, 429) and e.headers.get("X-RateLimit-Remaining") == "0":
                 wait = int(e.headers["X-RateLimit-Reset"]) - time.time() + 5
                 print(f"  rate limited, sleeping {wait / 60:.0f} min", flush=True)
@@ -65,18 +60,8 @@ def get(url):
             else:
                 raise
         except (urllib.error.URLError, TimeoutError, http.client.HTTPException, ConnectionError):
-            # Includes IncompleteRead: a very large page dropped mid-transfer. Retry with smaller pages.
-            url = smaller_pages(url)
-            time.sleep(10 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))  # dropped connection or timeout: wait and retry
     raise SystemExit(f"giving up after retries: {url}")
-
-
-def smaller_pages(url):
-    """Step per_page down 100 -> 30 -> 10, so huge responses (long release notes) fit through."""
-    for big, small in (("per_page=100", "per_page=30"), ("per_page=30", "per_page=10")):
-        if big in url:
-            return url.replace(big, small)
-    return url
 
 
 def repos():

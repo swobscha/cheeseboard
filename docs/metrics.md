@@ -54,25 +54,7 @@ Stars given during the ISO week, from `stargazers/history`. Caveat: GitHub keeps
 only counts stars that still exist today. When someone unstars, their star disappears from its original week, so
 past weeks can shrink slightly between runs.
 
-**Contributors** (`contributors`)
-Distinct commit authors on the default branch during the week, by GitHub login (or a hash of the commit email when
-there's no login). Bot accounts (ending in `[bot]`) are excluded. Pull requests that were never merged, and work
-on other branches, aren't counted.
-
-**Commits** (`commits`)
-Commits on the default branch during the week, by committer date, bots excluded.
-
-**Releases** (`releases`, `stable_releases`)
-GitHub releases published during the week, drafts excluded. `stable_releases` leaves out pre-releases. Projects
-that tag versions without creating GitHub releases show zero.
-
-## Switching, Canada and installers (M5)
-
-**Switch** (`mart_switching`)
-A PyPI release whose required dependencies (excluding optional extras) drop one tracked tool and add another
-tracked tool from the same category, compared with the same package's previous release that had a tracked
-dependency. `packages` counts distinct packages per quarter of the new release, and `releases` counts releases.
-Every package counts once, regardless of its own downloads.
+## Canada and installers (M5)
 
 **Canada share** (`mart_canada_share.ca_share_pct`)
 A tool's share of its category among downloads from Canadian IP addresses. `world_share_pct` is the same for all

@@ -15,7 +15,7 @@ where week = (select max(week) from tracker.tool_profile)
 order by category, share desc
 ```
 
-Pick a tool to see its downloads, share, stars, contributors and releases over time.
+Pick a tool to see its downloads, share and GitHub stars over time.
 
 <DataTable data={tools} link=link search=true rows=all groupBy=category>
     <Column id=tool/>

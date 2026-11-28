@@ -51,22 +51,8 @@ models:
       - name: new_stars
         data_tests: [not_null]
 
-  - name: stg_github_commits
-    description: Commits on each repo's default branch, bots excluded.
-    columns:
-      - name: commit_key
-        data_tests: [unique, not_null]
-      - name: author
-        data_tests: [not_null]
-
-  - name: stg_github_releases
-    description: Published GitHub releases, drafts excluded.
-    columns:
-      - name: release_key
-        data_tests: [unique, not_null]
-
   - name: int_github_weekly
-    description: New stars, contributors, commits and releases per tool per ISO week.
+    description: New GitHub stars per tool per ISO week.
     columns:
       - name: tool_week_key
         data_tests: [unique, not_null]
@@ -74,7 +60,7 @@ models:
         data_tests: [not_null]
 
   - name: mart_tool_profile
-    description: One row per tool per ISO week joining downloads, share, momentum and GitHub metrics. Momentum is empty for a tool's first 15 weeks.
+    description: One row per tool per ISO week joining downloads, share, momentum and new GitHub stars. Momentum is empty for a tool's first 15 weeks.
     columns:
       - name: tool_week_key
         data_tests: [unique, not_null]
@@ -83,12 +69,6 @@ models:
       - name: share_pct
         data_tests: [not_null]
       - name: new_stars
-        data_tests: [not_null]
-      - name: contributors
-        data_tests: [not_null]
-      - name: commits
-        data_tests: [not_null]
-      - name: releases
         data_tests: [not_null]
 
   - name: mart_lead_lag
@@ -111,16 +91,6 @@ models:
       - name: release_key
         data_tests: [unique, not_null]
       - name: uploaded_at
-        data_tests: [not_null]
-
-  - name: mart_switching
-    description: Packages whose release dropped one tracked tool and added another from the same category, by quarter.
-    columns:
-      - name: switch_key
-        data_tests: [unique, not_null]
-      - name: packages
-        data_tests: [not_null]
-      - name: releases
         data_tests: [not_null]
 
   - name: mart_canada_share

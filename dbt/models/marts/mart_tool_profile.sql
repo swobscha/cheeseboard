@@ -1,4 +1,4 @@
--- One row per tool per ISO week: downloads, share, momentum and GitHub activity.
+-- One row per tool per ISO week: downloads, share, momentum and new GitHub stars.
 -- Momentum is empty for a tool's first 15 weeks (see docs/metrics.md).
 {{ config(unique_key='tool_week_key') }}
 
@@ -12,10 +12,7 @@ select
     s.share_pct,
     m.momentum_pct,
     m.category_rank as momentum_rank,
-    coalesce(g.new_stars, 0) as new_stars,
-    coalesce(g.contributors, 0) as contributors,
-    coalesce(g.commits, 0) as commits,
-    coalesce(g.releases, 0) as releases
+    coalesce(g.new_stars, 0) as new_stars
 from {{ ref('int_downloads_weekly') }} as d
 join {{ ref('mart_category_share') }} as s using (tool_week_key)
 left join {{ ref('mart_momentum') }} as m using (tool_week_key)
