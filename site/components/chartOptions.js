@@ -1,17 +1,14 @@
 // Shared ECharts options for the charts with several series (passed to LineChart/AreaChart/BarChart).
+import { getInstanceByDom } from 'echarts';
 
-// Hovering a line or its legend entry brings it forward, fades the others and shows its name at the line's end.
+// Hovering a line or band brings it forward and fades the others; its row in the hover popup is highlighted too
+// (see sortedTooltip). triggerLineEvent lets the line itself, not only its points, register the hover.
 export const highlightSeries = {
 	triggerLineEvent: true,
-	emphasis: { focus: 'series', lineStyle: { width: 3 }, endLabel: { show: true, formatter: '{a}', fontWeight: 'bold' } },
+	emphasis: { focus: 'series', lineStyle: { width: 3 } },
 	blur: { lineStyle: { opacity: 0.12 }, areaStyle: { opacity: 0.12 } }
 };
-
-// Stacked areas: the same, without end labels (hovering highlights every band at once, so all labels would show).
-export const highlightArea = {
-	emphasis: { focus: 'series' },
-	blur: { lineStyle: { opacity: 0.12 }, areaStyle: { opacity: 0.12 } }
-};
+export const highlightArea = highlightSeries;
 
 // Zoom into a time range: scroll or pinch on the chart, or drag the slider under it (drag it back out to reset).
 // filterMode 'none' keeps every point, so lines run to the edges of the window instead of stopping at the last
@@ -25,10 +22,14 @@ export const zoomTime = {
 	],
 	// The time axis ends at the latest week with data, not at a rounded date after it.
 	xAxis: { min: 'dataMin', max: 'dataMax' },
-	grid: { bottom: 44, right: 90 }
+	grid: { bottom: 44 }
 };
 
-// Hover tooltip that lists the series largest first (Evidence's own lists them in reverse series order).
+// The series under the mouse, if any (one chart is hovered at a time). Set by wireChartHover.
+let hovered = null;
+
+// Hover popup that lists the series largest first (Evidence's own lists them in reverse series order), with the
+// hovered series in bold and the others faded.
 // fmt: 'pct' (shares stored as fractions), 'num' (counts) or 'pts' (signed percentage points).
 // swap: true for horizontal bar charts (swapXY), where the value is the first coordinate.
 const formats = {
@@ -45,17 +46,20 @@ export function sortedTooltip(fmt, swap = false) {
 				const rows = params
 					.filter((p) => p.seriesName !== 'stackTotal' && valueOf(p) != null)
 					.sort((a, b) => valueOf(b) - valueOf(a));
+				const focus = rows.some((p) => p.seriesName === hovered) ? hovered : null;
 				// Dates are stored at midnight UTC, so format them in UTC (the local label can show the day before).
 				const axis = params[0]?.axisValue;
 				const title = typeof axis === 'number' ? new Date(axis).toISOString().slice(0, 10) : (axis ?? '');
 				return (
-					`<span style='font-weight: 600;'>${title}</span>` +
+					`<div style='font-weight: 600;'>${title}</div>` +
 					rows
-						.map(
-							(p) =>
-								`<br> <span style='font-size: 11px;'>${p.marker} ${p.seriesName}</span>` +
-								`<span style='float: right; margin-left: 10px; font-size: 12px;'>${show(valueOf(p))}</span>`
-						)
+						.map((p) => {
+							const style = focus === null ? '' : p.seriesName === focus ? 'font-weight: 700;' : 'opacity: 0.35;';
+							return (
+								`<div style='${style}'><span style='font-size: 11px;'>${p.marker} ${p.seriesName}</span>` +
+								`<span style='float: right; margin-left: 10px; font-size: 12px;'>${show(valueOf(p))}</span></div>`
+							);
+						})
 						.join('')
 				);
 			}
@@ -65,3 +69,36 @@ export function sortedTooltip(fmt, swap = false) {
 
 // Time charts with several series: zoom plus the sorted tooltip.
 export const timeChart = (fmt) => ({ ...zoomTime, ...sortedTooltip(fmt) });
+
+// Listen for hovers on every chart on the page, so the popup knows which series the mouse is on. When that
+// changes, the popup is redrawn at the mouse position (ECharts doesn't redraw it while the hovered week stays the
+// same). Called from +layout.svelte whenever charts are added or rebuilt.
+const wired = new WeakSet();
+export function wireChartHover(root = document) {
+	for (const el of root.querySelectorAll('[_echarts_instance_]')) {
+		const chart = getInstanceByDom(el);
+		if (!chart || wired.has(chart)) continue;
+		wired.add(chart);
+		const redraw = (e) => {
+			const ev = e?.event;
+			if (!ev) return;
+			chart.dispatchAction({ type: 'hideTip' });
+			chart.dispatchAction({ type: 'showTip', x: ev.offsetX, y: ev.offsetY });
+		};
+		chart.on('mouseover', (e) => {
+			if (e.componentType === 'series' && hovered !== e.seriesName) {
+				hovered = e.seriesName;
+				redraw(e);
+			}
+		});
+		chart.on('mouseout', (e) => {
+			if (e.componentType === 'series') {
+				hovered = null;
+				redraw(e);
+			}
+		});
+		chart.getZr().on('globalout', () => {
+			hovered = null;
+		});
+	}
+}
