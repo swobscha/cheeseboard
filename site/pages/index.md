@@ -280,6 +280,16 @@ still overstated. Treat pre-change levels as estimates.
 
 ### Cost per run
 
-Everything runs on free tiers; `docs/costs.md` logs every billed query and API call.
+Everything runs on free tiers; `docs/costs.md` logs every billed query and API call. One weekly run, measured on
+29 Nov 2026 for 1,129 tools:
+
+| Step | Usage | Time | Cost |
+|---|---|---|---|
+| Downloads (ClickPy) | 10 queries, 8,547 rows | 7 s | $0 (public server) |
+| Stars (GitHub API) | ~1,090 calls, one per repository | up to an hour: over the 1,000 calls an hour allowed, so it waits once for the reset | $0 |
+| Package metadata (BigQuery) | ~0.2 GB scanned, capped at 20 GB per query | ~10 s | $0 (1 TB a month free) |
+| Transformations (dbt) | adds one week; the stars analysis is recomputed on all weeks | ~7 min (6.8 of them the stars analysis) | $0 |
+| Dashboard build | 102 MB site | ~1 min | $0 |
+| Storage between runs | 144 MB warehouse (zipped), two copies kept | | $0 (500 MB free) |
 
 </Details>

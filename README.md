@@ -1,10 +1,10 @@
 # Dev Tool Tracker
 
-A dashboard of adoption trends for 150 Python developer tools across 10 categories, refreshed every week. It is
+A dashboard of adoption trends for 1,129 Python developer tools across 10 categories, refreshed every week. It is
 built from PyPI download logs, GitHub stars and PyPI package metadata. It answers questions such as which tools are
-gaining share and whether GitHub stars predict downloads.
+gaining share, which packages new projects depend on, and whether GitHub stars predict downloads.
 
-![Categories page](docs/img/categories.png)
+![Market share page](docs/img/market-share.png)
 
 **Live site:** not public yet. The repository is private until the dashboard is final. Then it will be published at
 `data.samwobschall.dev` (see the go-live steps in `docs/decisions.md`).
@@ -61,10 +61,10 @@ Measured locally on 2026-11-29 for the coverage-based list.
 | Rows covered | 844,882 package-days of downloads (501.8 billion reported downloads), 760,658 repo-days of stars, 2.8 million PyPI releases with a tracked dependency |
 | Data per weekly run | ClickPy: 10 queries, 8,547 rows. GitHub API: ~1,090 calls. BigQuery: 0.2 GB |
 | Extract time per weekly run | ClickPy 7 s; GitHub stars: above the Actions token's 1,000 calls an hour, so the step waits once for the hourly reset (up to an hour); BigQuery ~10 s |
-| dbt, weekly run (incremental) | 3.6 s of dbt time (9 s wall clock) |
-| dbt, full rebuild | 8.5 s of dbt time (16 s wall clock), 86 nodes (3 seeds, 12 models, 71 tests) |
-| Dashboard build | 5.6 min locally, 1,129 prerendered tool pages; site 145.5 MB (56 MB zipped) |
-| Workflow artifacts | warehouse 412 MB as built, 187 MB compacted, 115 MB zipped; three warehouse copies and one or two sites fit the 500 MB free artifact storage |
+| dbt, weekly run (incremental) | 412 s of dbt time, of which 408 s is `mart_lead_lag` (rebuilt every week, 10,000 shuffles per tool); everything else ~4 s |
+| dbt, full rebuild | 433 s of dbt time (`mart_lead_lag` 422 s), 131 nodes (3 seeds, 17 models, 111 tests) |
+| Dashboard build | 63 s locally (one tool page with a picker); site 102 MB (41 MB zipped) |
+| Workflow artifacts | warehouse 469 MB as built, 255 MB compacted, 144 MB zipped; two warehouse copies (14-day retention) and one or two sites fit the 500 MB free artifact storage |
 | One-time backfill | ClickPy 13 h 11 min (14 waits for the hourly quota), GitHub stars 4,203 API calls in 14 min, BigQuery 4.5 GB |
 | Cost | $0: ClickPy public server, GitHub API, BigQuery sandbox (~162 GB of the free 1 TB used in Nov 2026, mostly one-off validation) |
 
@@ -77,4 +77,7 @@ Measured locally on 2026-11-29 for the coverage-based list.
 - **Stars.** GitHub only exposes stars that still exist, so past weeks can shrink slightly.
 - **Canada is a small, CI-heavy slice** (under 1% of downloads).
 
-Details and the validation numbers are on the site's Methodology page.
+- **Top-10 countries** come from ClickPy's country field, which reflects where the download request came from
+  (often a CI or cloud region), not where developers live.
+
+Details and the validation numbers are in the Methodology section at the bottom of the site's Overview page.

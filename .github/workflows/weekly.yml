@@ -78,9 +78,9 @@ jobs:
       - name: dbt build (fails the run if any test fails)
         run: dbt build --project-dir dbt
 
-      # Rewriting the DuckDB file drops free space (1,129 tools: 412 MB -> 187 MB, 115 MB zipped). Artifact storage for
-      # private repos on the free plan is 500 MB: three weekly warehouse copies (345 MB) plus one or two sites
-      # (56 MB zipped each) fit.
+      # Rewriting the DuckDB file drops free space (1,129 tools: 469 MB -> 255 MB, 144 MB zipped). Artifact storage for
+      # private repos on the free plan is 500 MB: two weekly warehouse copies (288 MB) plus one or two sites
+      # (41 MB zipped each) fit with room to grow; three copies (432 MB) would not.
       - name: Compact warehouse
         run: |
           python -c "import duckdb; c = duckdb.connect(); c.execute(\"attach 'warehouse/tracker.duckdb' as src (read_only)\"); c.execute(\"attach 'warehouse/compact.duckdb' as dst\"); c.execute('copy from database src to dst')"
@@ -91,7 +91,7 @@ jobs:
         with:
           name: warehouse
           path: warehouse/tracker.duckdb
-          retention-days: 21
+          retention-days: 14
 
       - name: Commit refreshed marts
         run: |

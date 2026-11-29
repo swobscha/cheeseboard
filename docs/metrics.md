@@ -80,6 +80,8 @@ host install in three adds it. Above 1, other packages pull it in too.
 - Only computed when both windows have all 13 weeks and the base median is above zero. With 104 weeks of history,
   YoY exists for the latest 40 weeks.
 - `yoy_rank` and `qoq_rank` rank the category's choice tools above the floor (1 = fastest growth).
+- The site's YoY gainers and losers only show tools with `median_13wk_year_ago` of at least 10,000 a week; below
+  that, growth from almost nothing (tracecov +233,667% from 3 a week) fills the list. Up and coming covers those.
 - YoY usually compares adjusted pre-change downloads with current ones, so it carries the adjustment's error
   (typically 7-13% per tool, see above). A YoY change smaller than ~15% is within that error.
 
