@@ -31,14 +31,15 @@ Adoption trends for <Value data={latest} column=tools fmt=num0/> Python develope
 GitHub stars, through the week of <Value data={latest} column=week_start fmt="mmm d, yyyy"/>
 (<Value data={latest} column=week/>). Updated every Monday.
 
-<div class="page-grain">
-
-<ButtonGroup name=grain title="Time grain for this page">
+<div class="controls">
+<div class="control">
+<span class="control-label">Time grain</span>
+<ButtonGroup name=grain>
     <ButtonGroupItem valueLabel="Week" value="week"/>
     <ButtonGroupItem valueLabel="Month" value="month" default/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
-
+</div>
 </div>
 
 ## Year-over-year gainers and losers
@@ -95,9 +96,8 @@ from tracker.up_and_coming
 where week = (select max(week) from tracker.up_and_coming)
 ```
 
-Newer and faster-rising tools are on <a href="/up-and-coming">Up and coming</a>:
-<Value data={up_and_coming} column=tools/> tools grew at least twice as fast as the rest of their category over the
-last year.
+Newer and faster-rising tools are on <a href="/up-and-coming">Up and coming</a>: this week <Value data={up_and_coming} column=tools/> tools
+grew at least twice as fast as the rest of their category over the last year.
 
 ## Biggest share changes
 
@@ -130,9 +130,8 @@ order by abs(change_pts) desc
 ```
 
 From <Value data={share_periods} column=period row=1/> to <Value data={share_periods} column=period/>, the biggest move
-in category share was **<Value data={share_changes} column=tool/>**:
-<Value data={share_changes} column=change_pts fmt='+0.0;-0.0'/> points within
-<Value data={share_changes} column=category/>.
+in category share was **<Value data={share_changes} column=tool/>**: a change of <Value data={share_changes} column=change_pts fmt='+0.0;-0.0'/>
+points within the <Value data={share_changes} column=category/> category.
 
 <DataTable data={share_changes} link=link search=true rows=15>
     <Column id=tool/>
@@ -166,7 +165,7 @@ limit 1
 ```
 
 uv makes <Value data={installers_latest} column=uv fmt=pct1/> of these tools' downloads now, against
-<Value data={installers_latest} column=pip fmt=pct1/> for pip.
+pip's <Value data={installers_latest} column=pip fmt=pct1/>.
 
 <LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 

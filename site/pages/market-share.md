@@ -26,19 +26,24 @@ order by region_order, downloads desc
 How each category's downloads split between the tools people choose between. Dependencies and add-ons are left
 out of the shares and get their own tables at the bottom.
 
-<Dropdown data={categories} name=category value=category defaultValue="dataframes" title="Category"/>
-
-<div class="page-grain">
-
-<ButtonGroup name=grain title="Time grain for this page">
+<div class="controls">
+<div class="control">
+<span class="control-label">Category</span>
+<Dropdown data={categories} name=category value=category defaultValue="dataframes"/>
+</div>
+<div class="control">
+<span class="control-label">Region</span>
+<Dropdown data={regions} name=region value=region_code label=region_name order=region_order defaultValue="WORLD"/>
+</div>
+<div class="control">
+<span class="control-label">Time grain</span>
+<ButtonGroup name=grain>
     <ButtonGroupItem valueLabel="Week" value="week"/>
     <ButtonGroupItem valueLabel="Month" value="month" default/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
-
 </div>
-
-<Dropdown data={regions} name=region value=region_code label=region_name order=region_order defaultValue="WORLD" title="Region (applies to the share charts and ranking)"/>
+</div>
 
 ## Share over time
 
@@ -63,10 +68,14 @@ group by all
 order by period_start, downloads desc
 ```
 
+<div class="controls section">
+<div class="control">
 <ButtonGroup name=share_chart>
     <ButtonGroupItem valueLabel="Line" value="line" default/>
     <ButtonGroupItem valueLabel="Stacked area" value="area"/>
 </ButtonGroup>
+</div>
+</div>
 
 {#if inputs.share_chart === 'area'}
 <AreaChart data={share_over_time} x=period_start y=downloads series=tool type=stacked100 yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={timeChart('pct')} seriesOptions={highlightArea}/>
@@ -96,13 +105,17 @@ group by 1
 order by name like 'Other%', share desc
 ```
 
+The leader in {inputs.category.value} in <Value data={single_period} column=period/> is **<Value data={single_share} column=name/>**,
+with <Value data={single_share} column=share fmt=pct1/> of the category's downloads in {inputs.region.label}.
+
+<div class="controls section">
+<div class="control">
 <ButtonGroup name=single_chart>
     <ButtonGroupItem valueLabel="Bar" value="bar" default/>
     <ButtonGroupItem valueLabel="Pie" value="pie"/>
 </ButtonGroup>
-
-**<Value data={single_share} column=name/>** leads {inputs.category.value} in <Value data={single_period} column=period/>
-with <Value data={single_share} column=share fmt=pct1/> of the category's downloads in {inputs.region.label}.
+</div>
+</div>
 
 {#if inputs.single_chart === 'pie'}
 <ECharts height="420px" config={{
@@ -146,8 +159,8 @@ where s.region_code = '${inputs.region.value}' and s.category = '${inputs.catego
 order by share desc
 ```
 
-All <Value data={ranking} column=tools/> choice tools in {inputs.category.value},
-<Value data={ranking_period} column=period/>, {inputs.region.label}. YoY and QoQ are worldwide.
+All <Value data={ranking} column=tools/> choice tools in {inputs.category.value} in {inputs.region.label}, in <Value data={ranking_period} column=period/>.
+YoY and QoQ are worldwide.
 
 <DataTable data={ranking} link=link search=true rows=20>
     <Column id=tool/>
@@ -184,7 +197,9 @@ select * from ${attach} where role = 'add-on'
 Worldwide. The attach ratio is the tool's downloads divided by its host's: near 1 means nearly every install of
 the host brings it; above 1 means other packages pull it in too.
 
-**Dependencies**: mostly installed because another tool needs them.
+### Dependencies
+
+Mostly installed because another tool needs them.
 
 <DataTable data={dependencies} link=link rows=all>
     <Column id=tool/>
@@ -194,7 +209,9 @@ the host brings it; above 1 means other packages pull it in too.
     <Column id=attach_ratio title="Attach ratio" fmt=num2/>
 </DataTable>
 
-**Add-ons**: extend one tool.
+### Add-ons
+
+Extend one tool.
 
 <DataTable data={addons} link=link rows=all>
     <Column id=tool/>

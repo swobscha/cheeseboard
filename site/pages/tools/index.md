@@ -16,10 +16,15 @@ from tracker.tool_profile
 order by lower(tool)
 ```
 
+<!-- The picker is rendered in the browser only: a prerendered picker would keep its fallback and ignore ?tool= -->
+<div class="controls">
+<div class="control">
+<span class="control-label">Tool</span>
 {#if browser}
-<!-- Rendered in the browser only: a prerendered picker would keep its fallback and ignore ?tool= -->
-<Dropdown data={tool_list} name=tool value=slug label=tool defaultValue={wanted ?? 'pytest'} title="Tool"/>
+<Dropdown data={tool_list} name=tool value=slug label=tool defaultValue={wanted ?? 'pytest'}/>
 {/if}
+</div>
+</div>
 
 ```sql tool_weeks
 -- The chosen tool's weekly rows.
@@ -55,9 +60,7 @@ select * from tracker.lead_lag
 where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
 ```
 
-# <Value data={tool_summary} column=tool/>
-
-Category: <Value data={tool_summary} column=category/> (<Value data={tool_summary} column=role/>) · <a href="/market-share">market share</a>
+**<Value data={tool_summary} column=tool/>**, in the <Value data={tool_summary} column=category/> category (role: <Value data={tool_summary} column=role/>). Its rivals are on <a href="/market-share">Market share</a>.
 
 ## Downloads
 

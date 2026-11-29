@@ -21,16 +21,6 @@ Tools that are taking off: their downloads grew at least twice as much as the re
 last year (or they are new since), they are ahead of last year in most recent weeks, and they have at least 500
 downloads a week. Dependencies are left out; add-ons and tools below the usual 1,000-a-week floor are in.
 
-<div class="page-grain">
-
-<ButtonGroup name=grain title="Time grain for this page">
-    <ButtonGroupItem valueLabel="Week" value="week" default/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
-
-</div>
-
 ```sql uac_categories
 -- Categories with at least one qualifying tool in the week shown, with how many qualify.
 select category, category || ' (' || count(*) || ')' as label
@@ -40,9 +30,22 @@ group by category
 order by category
 ```
 
-<Dropdown data={uac_categories} name=category value=category label=label defaultValue="all" title="Category">
+<div class="controls">
+<div class="control">
+<span class="control-label">Category</span>
+<Dropdown data={uac_categories} name=category value=category label=label defaultValue="all">
     <DropdownOption value="all" valueLabel="All categories"/>
 </Dropdown>
+</div>
+<div class="control">
+<span class="control-label">Time grain</span>
+<ButtonGroup name=grain>
+    <ButtonGroupItem valueLabel="Week" value="week" default/>
+    <ButtonGroupItem valueLabel="Month" value="month"/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
+</div>
+</div>
 
 ## Who qualifies
 
@@ -83,9 +86,9 @@ As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/>
 
 {#if top_growing.length > 0}
 
-**<Value data={top_growing} column=tool/>** grew most against its category: its median week over the last 13 weeks
-is <Value data={top_growing} column=ratio fmt=num1/> times the same 13 weeks a year earlier, while the rest of
-<Value data={top_growing} column=category/> grew <Value data={top_growing} column=category_ratio fmt=num1/> times.
+The fastest against its category is **<Value data={top_growing} column=tool/>**: its median week over the last 13
+weeks is <Value data={top_growing} column=ratio fmt=num1/> times the same 13 weeks a year earlier, while the rest of
+its category (<Value data={top_growing} column=category/>) grew <Value data={top_growing} column=category_ratio fmt=num1/> times.
 
 <BarChart data={top_growing} x=tool y=ratio_vs_category swapXY=true sort=false yFmt=num1 chartAreaHeight=420 title="Growth vs the rest of the category (times), top 20"/>
 

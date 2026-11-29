@@ -54,17 +54,23 @@ where grain = 'week'
 Compare each tool's share of its category in one region with its share in another, for example Canada with the
 rest of the world, or the United States with Japan.
 
-<Dropdown data={regions_a} name=region_a value=region_code label=region_name order=region_order defaultValue="CA" title="Compare"/>
-<Dropdown data={regions_b} name=region_b value=region_code label=region_name order=region_order defaultValue="REST" title="with"/>
-
-<div class="page-grain">
-
-<ButtonGroup name=grain title="Time grain for this page">
+<div class="controls">
+<div class="control">
+<span class="control-label">Compare</span>
+<Dropdown data={regions_a} name=region_a value=region_code label=region_name order=region_order defaultValue="CA"/>
+</div>
+<div class="control">
+<span class="control-label">With</span>
+<Dropdown data={regions_b} name=region_b value=region_code label=region_name order=region_order defaultValue="REST"/>
+</div>
+<div class="control">
+<span class="control-label">Time grain</span>
+<ButtonGroup name=grain>
     <ButtonGroupItem valueLabel="Week" value="week"/>
     <ButtonGroupItem valueLabel="Month" value="month" default/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
-
+</div>
 </div>
 
 {inputs.region_a.label} accounts for <Value data={region_totals} column=a_pct fmt=pct1/> of all downloads of the
@@ -102,9 +108,9 @@ order by abs(diff_pts) desc
 limit 15
 ```
 
-**<Value data={standout} column=tool/>** differs most: <Value data={standout} column=a_share fmt=pct1/> of
-<Value data={standout} column=category/> downloads in {inputs.region_a.label} against
-<Value data={standout} column=b_share fmt=pct1/> in {pair[0]?.b_label}.
+The biggest difference is **<Value data={standout} column=tool/>**: it has <Value data={standout} column=a_share fmt=pct1/>
+of its category (<Value data={standout} column=category/>) in {inputs.region_a.label}, against
+the <Value data={standout} column=b_share fmt=pct1/> it has in {pair[0]?.b_label}.
 
 <DataTable data={standout} link=link rows=15>
     <Column id=tool/>
@@ -151,7 +157,19 @@ order by category
 select distinct category from tracker.country_share order by category
 ```
 
-<Dropdown data={categories} name=category value=category defaultValue="testing" title="Category (applies to the charts below)"/>
+<div class="controls section">
+<div class="control">
+<span class="control-label">Category</span>
+<Dropdown data={categories} name=category value=category defaultValue="testing"/>
+</div>
+<div class="control">
+<span class="control-label">Chart</span>
+<ButtonGroup name=compare_chart>
+    <ButtonGroupItem valueLabel="Side by side" value="bar" default/>
+    <ButtonGroupItem valueLabel="Pie ({inputs.region_a.label})" value="pie"/>
+</ButtonGroup>
+</div>
+</div>
 
 ```sql compare
 -- Shares in both regions for the category in the latest complete period; tools under 1% in both are grouped as
@@ -190,11 +208,6 @@ where period = (select max(period) from s where is_complete)
 group by 1
 order by name like 'Other%', value desc
 ```
-
-<ButtonGroup name=compare_chart>
-    <ButtonGroupItem valueLabel="Side by side" value="bar" default/>
-    <ButtonGroupItem valueLabel="Pie ({inputs.region_a.label})" value="pie"/>
-</ButtonGroup>
 
 {#if inputs.compare_chart === 'pie'}
 <ECharts height="420px" config={{

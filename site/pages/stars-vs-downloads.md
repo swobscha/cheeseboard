@@ -17,9 +17,9 @@ from tracker.lead_lag
 ```sql funnel
 -- The steps as rows, for the chart.
 select 1 as step, 'Tested' as stage, tested as tools from ${summary}
-union all select 2, 'Best lag beats 95% of shuffles (p ≤ 0.05)', p_05 from ${summary}
-union all select 3, 'Still significant across all tools (q ≤ 0.05)', q_05 from ${summary}
-union all select 4, 'Holds up on later data (passes)', passing from ${summary}
+union all select 2, 'p ≤ 0.05', p_05 from ${summary}
+union all select 3, 'q ≤ 0.05 (corrected)', q_05 from ${summary}
+union all select 4, 'Holds on later weeks', passing from ${summary}
 order by step
 ```
 
@@ -38,11 +38,10 @@ whether that could be chance.
 
 ## <Value data={summary} column=passing/> of <Value data={summary} column=tested fmt=num0/> tools pass the permutation test
 
-<Value data={summary} column=p_05/> tools have a best lag that beats 95% of random shuffles of their own data,
-about what chance alone gives (<Value data={summary} column=expected_by_chance fmt=num0/> of
-<Value data={summary} column=tested fmt=num0/>). After correcting for testing that many tools,
-<Value data={summary} column=q_05/> remain, and <Value data={summary} column=passing/> also hold up on the later
-weeks they weren't picked on.
+In all, <Value data={summary} column=p_05/> tools have a best lag that beats 95% of random shuffles of their own
+data, about what chance alone gives (<Value data={summary} column=expected_by_chance fmt=num0/> of
+the <Value data={summary} column=tested fmt=num0/> tested). After correcting for testing that many tools, only <Value data={summary} column=q_05/>
+remain, and <Value data={summary} column=passing/> also hold up on the later weeks they weren't picked on.
 
 <BarChart data={funnel} x=stage y=tools swapXY=true sort=false chartAreaHeight=220 labels=true title="Tools left after each check"/>
 

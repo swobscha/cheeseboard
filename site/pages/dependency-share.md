@@ -15,16 +15,19 @@ select distinct category from tracker.dependency_share order by category
 What package authors build on. Of the PyPI packages released in a period that declare a dependency on at least
 one tool of a category, the share that depend on each tool. Each package counts once, whatever its downloads.
 
-<Dropdown data={categories} name=category value=category defaultValue="HTTP clients" title="Category"/>
-
-<div class="page-grain">
-
-<ButtonGroup name=grain title="Time grain for this page">
+<div class="controls">
+<div class="control">
+<span class="control-label">Category</span>
+<Dropdown data={categories} name=category value=category defaultValue="HTTP clients"/>
+</div>
+<div class="control">
+<span class="control-label">Time grain</span>
+<ButtonGroup name=grain>
     <ButtonGroupItem valueLabel="Week" value="week"/>
     <ButtonGroupItem valueLabel="Month" value="month"/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter" default/>
 </ButtonGroup>
-
+</div>
 </div>
 
 ## Over time
