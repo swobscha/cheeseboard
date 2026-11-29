@@ -17,3 +17,29 @@
 <EvidenceDefaultLayout {data}>
 	<slot slot="content" />
 </EvidenceDefaultLayout>
+
+<style>
+	/* Larger, easier-to-click controls on every page (Evidence's defaults are 12px text, 32px tall). */
+	:global(div.inline-flex.rounded-md.border.h-8) {
+		height: auto;
+	}
+	:global(div.inline-flex.rounded-md.border.h-8 > button) {
+		font-size: 0.875rem;
+		padding: 0.5rem 1rem;
+	}
+	:global(button[data-popover-trigger]) {
+		font-size: 0.875rem;
+		height: 2.5rem;
+		padding: 0 1rem;
+	}
+	/* The page's time grain is the main control: larger still. Pages wrap it in <div class="page-grain">. */
+	:global(.page-grain div.inline-flex.rounded-md.border.h-8 > button) {
+		font-size: 1rem;
+		padding: 0.625rem 1.5rem;
+	}
+	:global(.page-grain span),
+	:global(.page-grain p) {
+		font-size: 0.875rem;
+		font-weight: 600;
+	}
+</style>

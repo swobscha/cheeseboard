@@ -3,6 +3,10 @@ title: Overview
 sidebar_position: 1
 ---
 
+<script>
+    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+</script>
+
 ```sql latest
 -- The latest extracted week and how many tools are tracked.
 select max(week) as week, max(week_start) as week_start, count(distinct tool) as tools
@@ -27,11 +31,15 @@ Adoption trends for <Value data={latest} column=tools fmt=num0/> Python develope
 GitHub stars, through the week of <Value data={latest} column=week_start fmt="mmm d, yyyy"/>
 (<Value data={latest} column=week/>). Updated every Monday.
 
+<div class="page-grain">
+
 <ButtonGroup name=grain title="Time grain for this page">
     <ButtonGroupItem valueLabel="Week" value="week"/>
     <ButtonGroupItem valueLabel="Month" value="month" default/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
+
+</div>
 
 ## Year-over-year gainers and losers
 
@@ -39,7 +47,7 @@ GitHub stars, through the week of <Value data={latest} column=week_start fmt="mm
 -- The week the momentum charts show: the latest week, or the last week of the latest complete month or quarter.
 select max(week) as week, max(week_start) as week_start
 from ${momentum_weeks}
-where case coalesce(nullif('${inputs.g_momentum}', 'page'), '${inputs.grain}')
+where case '${inputs.grain}'
           when 'week' then true when 'month' then ends_month else ends_quarter end
 ```
 
@@ -61,13 +69,6 @@ select * from ${momentum_latest} order by yoy desc limit 10
 -- The 10 fastest-shrinking tools year over year.
 select *, -yoy as decline from ${momentum_latest} order by yoy asc limit 10
 ```
-
-<ButtonGroup name=g_momentum display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
 
 As of <Value data={momentum_as_of} column=week/>, **<Value data={gainers} column=tool/>** grew fastest: its median
 weekly downloads over the last 13 weeks are <Value data={gainers} column=yoy fmt=pct0/> above the same 13 weeks a
@@ -104,7 +105,7 @@ last year.
 -- The latest complete period at the chosen grain and the one before it.
 select period, period_start
 from (select distinct period, period_start from tracker.category_share
-      where grain = coalesce(nullif('${inputs.g_changes}', 'page'), '${inputs.grain}') and is_complete)
+      where grain = '${inputs.grain}' and is_complete)
 order by period desc
 limit 2
 ```
@@ -114,7 +115,7 @@ limit 2
 with s as (
     select tool, category, period, share_pct
     from tracker.category_share
-    where grain = coalesce(nullif('${inputs.g_changes}', 'page'), '${inputs.grain}')
+    where grain = '${inputs.grain}'
       and period in (select period from ${share_periods})
 )
 select tool, category,
@@ -127,13 +128,6 @@ group by tool, category
 having count(*) = 2
 order by abs(change_pts) desc
 ```
-
-<ButtonGroup name=g_changes display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
 
 From <Value data={share_periods} column=period row=1/> to <Value data={share_periods} column=period/>, the biggest move
 in category share was **<Value data={share_changes} column=tool/>**:
@@ -153,7 +147,7 @@ in category share was **<Value data={share_changes} column=tool/>**:
 -- Share of tracked downloads by installer, since PyPI's counting change.
 with i as (
     select * from tracker.installer_share
-    where on_current_basis and grain = coalesce(nullif('${inputs.g_installers}', 'page'), '${inputs.grain}')
+    where on_current_basis and grain = '${inputs.grain}'
 )
 select period_start, 'uv' as installer, uv_pct / 100.0 as share from i
 union all select period_start, 'pip', pip_pct / 100.0 from i
@@ -171,17 +165,10 @@ order by period desc
 limit 1
 ```
 
-<ButtonGroup name=g_installers display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
-
 uv makes <Value data={installers_latest} column=uv fmt=pct1/> of these tools' downloads now, against
 <Value data={installers_latest} column=pip fmt=pct1/> for pip.
 
-<LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer"/>
+<LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 

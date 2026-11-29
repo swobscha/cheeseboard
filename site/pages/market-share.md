@@ -3,6 +3,10 @@ title: Market share
 sidebar_position: 2
 ---
 
+<script>
+    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+</script>
+
 ```sql categories
 -- Categories with a market share.
 select distinct category from tracker.category_share order by category
@@ -24,11 +28,15 @@ out of the shares and get their own tables at the bottom.
 
 <Dropdown data={categories} name=category value=category defaultValue="dataframes" title="Category"/>
 
+<div class="page-grain">
+
 <ButtonGroup name=grain title="Time grain for this page">
     <ButtonGroupItem valueLabel="Week" value="week"/>
     <ButtonGroupItem valueLabel="Month" value="month" default/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
+
+</div>
 
 <Dropdown data={regions} name=region value=region_code label=region_name order=region_order defaultValue="WORLD" title="Region (applies to the share charts and ranking)"/>
 
@@ -40,7 +48,7 @@ with s as (
     select tool, period_start, weekly_downloads, share_pct
     from tracker.country_share
     where region_code = '${inputs.region.value}' and category = '${inputs.category.value}'
-      and grain = coalesce(nullif('${inputs.g_time}', 'page'), '${inputs.grain}')
+      and grain = '${inputs.grain}'
 ),
 window_share as (
     select tool, sum(weekly_downloads) / sum(sum(weekly_downloads)) over () as share
@@ -60,17 +68,10 @@ order by period_start, downloads desc
     <ButtonGroupItem valueLabel="Stacked area" value="area"/>
 </ButtonGroup>
 
-<ButtonGroup name=g_time display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
-
 {#if inputs.share_chart === 'area'}
-<AreaChart data={share_over_time} x=period_start y=downloads series=tool type=stacked100 yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}"/>
+<AreaChart data={share_over_time} x=period_start y=downloads series=tool type=stacked100 yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
 {:else}
-<LineChart data={share_over_time} x=period_start y=share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}"/>
+<LineChart data={share_over_time} x=period_start y=share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
 {/if}
 
 ## Share in one period
@@ -80,7 +81,7 @@ order by period_start, downloads desc
 select max(period) as period
 from tracker.country_share
 where region_code = '${inputs.region.value}' and category = '${inputs.category.value}'
-  and grain = coalesce(nullif('${inputs.g_single}', 'page'), '${inputs.grain}') and is_complete
+  and grain = '${inputs.grain}' and is_complete
 ```
 
 ```sql single_share
@@ -89,7 +90,7 @@ select case when share_pct < 1 then 'Other (under 1%)' else tool end as name,
        sum(share_pct) / 100.0 as share, sum(share_pct) as value
 from tracker.country_share
 where region_code = '${inputs.region.value}' and category = '${inputs.category.value}'
-  and grain = coalesce(nullif('${inputs.g_single}', 'page'), '${inputs.grain}')
+  and grain = '${inputs.grain}'
   and period = (select period from ${single_period})
 group by 1
 order by name like 'Other%', share desc
@@ -98,13 +99,6 @@ order by name like 'Other%', share desc
 <ButtonGroup name=single_chart>
     <ButtonGroupItem valueLabel="Bar" value="bar" default/>
     <ButtonGroupItem valueLabel="Pie" value="pie"/>
-</ButtonGroup>
-
-<ButtonGroup name=g_single display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
 
 **<Value data={single_share} column=name/>** leads {inputs.category.value} in <Value data={single_period} column=period/>
@@ -126,7 +120,7 @@ with <Value data={single_share} column=share fmt=pct1/> of the category's downlo
 select max(period) as period
 from tracker.country_share
 where region_code = '${inputs.region.value}'
-  and grain = coalesce(nullif('${inputs.g_rank}', 'page'), '${inputs.grain}') and is_complete
+  and grain = '${inputs.grain}' and is_complete
 ```
 
 ```sql ranking
@@ -134,7 +128,7 @@ where region_code = '${inputs.region.value}'
 with momentum as (
     select tool, arg_max(yoy_pct, week) as yoy_pct, arg_max(qoq_pct, week) as qoq_pct
     from tracker.momentum
-    where case coalesce(nullif('${inputs.g_rank}', 'page'), '${inputs.grain}')
+    where case '${inputs.grain}'
               when 'week' then week
               when 'month' then strftime(week_start + interval 3 day, '%Y-%m')
               else strftime(week_start + interval 3 day, '%Y') || '-Q' || quarter(week_start + interval 3 day) end
@@ -147,17 +141,10 @@ select s.tool, s.share_pct / 100.0 as share, s.weekly_downloads,
 from tracker.country_share as s
 left join momentum as m using (tool)
 where s.region_code = '${inputs.region.value}' and s.category = '${inputs.category.value}'
-  and s.grain = coalesce(nullif('${inputs.g_rank}', 'page'), '${inputs.grain}')
+  and s.grain = '${inputs.grain}'
   and s.period = (select period from ${ranking_period})
 order by share desc
 ```
-
-<ButtonGroup name=g_rank display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
 
 All <Value data={ranking} column=tools/> choice tools in {inputs.category.value},
 <Value data={ranking_period} column=period/>, {inputs.region.label}. YoY and QoQ are worldwide.
@@ -178,9 +165,9 @@ select tool, role, attached_to, weekly_downloads, host_weekly_downloads, attach_
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from tracker.attach_ratio
 where category = '${inputs.category.value}'
-  and grain = coalesce(nullif('${inputs.g_attach}', 'page'), '${inputs.grain}')
+  and grain = '${inputs.grain}'
   and period = (select max(period) from tracker.attach_ratio
-                where grain = coalesce(nullif('${inputs.g_attach}', 'page'), '${inputs.grain}') and is_complete)
+                where grain = '${inputs.grain}' and is_complete)
 order by weekly_downloads desc
 ```
 
@@ -193,13 +180,6 @@ select * from ${attach} where role = 'dependency'
 -- Add-ons only.
 select * from ${attach} where role = 'add-on'
 ```
-
-<ButtonGroup name=g_attach display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
 
 Worldwide. The attach ratio is the tool's downloads divided by its host's: near 1 means nearly every install of
 the host brings it; above 1 means other packages pull it in too.

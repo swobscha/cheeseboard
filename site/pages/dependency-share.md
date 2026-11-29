@@ -3,6 +3,10 @@ title: Dependency share
 sidebar_position: 4
 ---
 
+<script>
+    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+</script>
+
 ```sql categories
 -- Categories with dependency share.
 select distinct category from tracker.dependency_share order by category
@@ -13,11 +17,15 @@ one tool of a category, the share that depend on each tool. Each package counts 
 
 <Dropdown data={categories} name=category value=category defaultValue="HTTP clients" title="Category"/>
 
+<div class="page-grain">
+
 <ButtonGroup name=grain title="Time grain for this page">
     <ButtonGroupItem valueLabel="Week" value="week"/>
     <ButtonGroupItem valueLabel="Month" value="month"/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter" default/>
 </ButtonGroup>
+
+</div>
 
 ## Over time
 
@@ -26,7 +34,7 @@ one tool of a category, the share that depend on each tool. Each package counts 
 with s as (
     select * from tracker.dependency_share
     where category = '${inputs.category.value}'
-      and grain = coalesce(nullif('${inputs.g_time}', 'page'), '${inputs.grain}')
+      and grain = '${inputs.grain}'
 )
 select period_start, tool, dependent_pct / 100.0 as dependent_share, dependents
 from s
@@ -34,14 +42,7 @@ where tool in (select tool from s group by tool having max(dependent_pct) >= 1)
 order by period_start
 ```
 
-<ButtonGroup name=g_time display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
-
-<LineChart data={dependency_over_time} x=period_start y=dependent_share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of dependent packages, {inputs.category.value}"/>
+<LineChart data={dependency_over_time} x=period_start y=dependent_share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of dependent packages, {inputs.category.value}" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
 
 ## Latest period
 
@@ -50,7 +51,7 @@ order by period_start
 with s as (
     select * from tracker.dependency_share
     where category = '${inputs.category.value}'
-      and grain = coalesce(nullif('${inputs.g_latest}', 'page'), '${inputs.grain}')
+      and grain = '${inputs.grain}'
 )
 select tool, period, dependents, category_dependents, dependent_pct / 100.0 as dependent_share,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
@@ -63,13 +64,6 @@ order by dependents desc
 -- The same, without tools under 1%.
 select * from ${latest} where dependent_share >= 0.01
 ```
-
-<ButtonGroup name=g_latest display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
 
 In <Value data={latest} column=period/>, <Value data={latest} column=category_dependents fmt=num0/> released
 packages depended on at least one tool in {inputs.category.value}; <Value data={latest} column=dependent_share fmt=pct0/> of them

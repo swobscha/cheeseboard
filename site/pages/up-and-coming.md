@@ -3,6 +3,10 @@ title: Up and coming
 sidebar_position: 5
 ---
 
+<script>
+    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+</script>
+
 ```sql uac_weeks
 -- Each week, and whether it is the last week of its month and quarter (weeks belong to the month and quarter
 -- containing their Thursday).
@@ -17,11 +21,15 @@ Tools that are taking off: their downloads grew at least twice as much as the re
 last year (or they are new since), they are ahead of last year in most recent weeks, and they have at least 500
 downloads a week. Dependencies are left out; add-ons and tools below the usual 1,000-a-week floor are in.
 
+<div class="page-grain">
+
 <ButtonGroup name=grain title="Time grain for this page">
     <ButtonGroupItem valueLabel="Week" value="week" default/>
     <ButtonGroupItem valueLabel="Month" value="month"/>
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
+
+</div>
 
 ## Who qualifies
 
@@ -29,7 +37,7 @@ downloads a week. Dependencies are left out; add-ons and tools below the usual 1
 -- The week shown: the latest week, or the last week of the latest complete month or quarter.
 select max(week) as week
 from ${uac_weeks}
-where case coalesce(nullif('${inputs.g_list}', 'page'), '${inputs.grain}')
+where case '${inputs.grain}'
           when 'week' then true when 'month' then ends_month else ends_quarter end
 ```
 
@@ -49,13 +57,6 @@ order by median_13wk_year_ago = 0, ratio_vs_category desc, median_13wk desc
 -- The 20 qualifying tools growing fastest against their category.
 select * from ${qualifying} where kind = 'growing' order by ratio_vs_category desc limit 20
 ```
-
-<ButtonGroup name=g_list display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
 
 As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/> tools qualify.
 **<Value data={top_growing} column=tool/>** grew most against its category: its median week over the last 13 weeks
@@ -87,25 +88,22 @@ w as (
     where tool in (select tool from top5)
 )
 select tool,
-       case coalesce(nullif('${inputs.g_time}', 'page'), '${inputs.grain}')
+       case '${inputs.grain}'
            when 'week' then week
            when 'month' then strftime(thursday, '%Y-%m')
            else strftime(thursday, '%Y') || '-Q' || quarter(thursday) end as period,
-       min(thursday) - interval 3 day as period_start,
+       -- The same date for every tool (the period's start), so the lines share x values and don't break.
+       min(case '${inputs.grain}'
+               when 'week' then thursday - interval 3 day
+               when 'month' then date_trunc('month', thursday)
+               else date_trunc('quarter', thursday) end) as period_start,
        median(downloads) as weekly_downloads
 from w
 group by 1, 2
 order by period_start
 ```
 
-<ButtonGroup name=g_time display=tabs>
-    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
-    <ButtonGroupItem valueLabel="Week" value="week"/>
-    <ButtonGroupItem valueLabel="Month" value="month"/>
-    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
-</ButtonGroup>
-
-<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 largest qualifying tools"/>
+<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 largest qualifying tools" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 

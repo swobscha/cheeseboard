@@ -1,0 +1,224 @@
+---
+title: Regional comparison
+sidebar_position: 3
+---
+
+<script>
+    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+</script>
+
+```sql regions
+-- Regions to compare: Canada, World excluding Canada and World first, then the other countries by downloads.
+select region_code, region_name,
+       case region_code when 'CA' then 0 when 'WORLD_EX_CA' then 1 when 'WORLD' then 2 else 3 end as region_order,
+       sum(weekly_downloads) as downloads
+from tracker.country_share
+where grain = 'quarter'
+group by all
+order by region_order, downloads desc
+```
+
+```sql region_totals
+-- Each chosen region's share of all tracked downloads over the last 8 weeks.
+select sum(weekly_downloads) filter (where region_code = '${inputs.region_a.value}')
+       / sum(weekly_downloads) filter (where region_code = 'WORLD') as a_pct,
+       sum(weekly_downloads) filter (where region_code = '${inputs.region_b.value}')
+       / sum(weekly_downloads) filter (where region_code = 'WORLD') as b_pct
+from tracker.country_share
+where grain = 'week'
+  and period_start > (select max(period_start) from tracker.country_share where grain = 'week') - interval 56 day
+```
+
+Compare each tool's share of its category in one region with its share in another, for example Canada with the
+rest of the world, or the United States with Japan.
+
+<Dropdown data={regions} name=region_a value=region_code label=region_name order=region_order defaultValue="CA" title="Compare"/>
+<Dropdown data={regions} name=region_b value=region_code label=region_name order=region_order defaultValue="WORLD_EX_CA" title="with"/>
+
+<div class="page-grain">
+
+<ButtonGroup name=grain title="Time grain for this page">
+    <ButtonGroupItem valueLabel="Week" value="week"/>
+    <ButtonGroupItem valueLabel="Month" value="month" default/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
+
+</div>
+
+{inputs.region_a.label} accounts for <Value data={region_totals} column=a_pct fmt=pct1/> of all downloads of the
+tracked tools and {inputs.region_b.label} for <Value data={region_totals} column=b_pct fmt=pct1/> (last 8 weeks).
+
+## Where they differ most
+
+```sql standout
+-- Tools whose share differs most between the two regions, across all categories: the median over the last 8
+-- weeks at week grain, otherwise the latest complete month or quarter.
+with s as (
+    select * from tracker.country_share
+    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}')
+      and grain = '${inputs.grain}'
+),
+periods as (
+    select period, row_number() over (order by period desc) as n
+    from (select distinct period from s where is_complete)
+)
+select tool, category,
+       median(share_pct) filter (where region_code = '${inputs.region_a.value}') / 100.0 as a_share,
+       median(share_pct) filter (where region_code = '${inputs.region_b.value}') / 100.0 as b_share,
+       median(share_pct) filter (where region_code = '${inputs.region_a.value}')
+         - median(share_pct) filter (where region_code = '${inputs.region_b.value}') as diff_pts,
+       median(weekly_downloads) filter (where region_code = '${inputs.region_a.value}') as a_weekly,
+       '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
+from s
+where period in (select period from periods
+                 where n <= case '${inputs.grain}'
+                                when 'week' then 8 else 1 end)
+group by tool, category
+having count(*) filter (where region_code = '${inputs.region_a.value}') > 0
+   and count(*) filter (where region_code = '${inputs.region_b.value}') > 0
+order by abs(diff_pts) desc
+limit 15
+```
+
+**<Value data={standout} column=tool/>** differs most: <Value data={standout} column=a_share fmt=pct1/> of
+<Value data={standout} column=category/> downloads in {inputs.region_a.label} against
+<Value data={standout} column=b_share fmt=pct1/> in {inputs.region_b.label}.
+
+<DataTable data={standout} link=link rows=15>
+    <Column id=tool/>
+    <Column id=category/>
+    <Column id=a_share title={inputs.region_a.label} fmt=pct1/>
+    <Column id=b_share title={inputs.region_b.label} fmt=pct1/>
+    <Column id=diff_pts title="Gap (points)" fmt='+0.0;-0.0' contentType=delta/>
+    <Column id=a_weekly title="Weekly, {inputs.region_a.label}" fmt=num0/>
+</DataTable>
+
+## Category leaders
+
+```sql leaders
+-- The leading tool of each category in each region, in the latest complete period.
+with s as (
+    select * from tracker.country_share
+    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}') and grain = '${inputs.grain}'
+),
+latest as (
+    select * from s where period = (select max(period) from s where is_complete)
+)
+select category,
+       arg_max(tool, share_pct) filter (where region_code = '${inputs.region_a.value}') as a_leader,
+       max(share_pct) filter (where region_code = '${inputs.region_a.value}') / 100.0 as a_share,
+       arg_max(tool, share_pct) filter (where region_code = '${inputs.region_b.value}') as b_leader,
+       max(share_pct) filter (where region_code = '${inputs.region_b.value}') / 100.0 as b_share
+from latest
+group by category
+order by category
+```
+
+<DataTable data={leaders} rows=all>
+    <Column id=category/>
+    <Column id=a_leader title="Leader in {inputs.region_a.label}"/>
+    <Column id=a_share title="Share" fmt=pct1/>
+    <Column id=b_leader title="Leader in {inputs.region_b.label}"/>
+    <Column id=b_share title="Share" fmt=pct1/>
+</DataTable>
+
+## One category
+
+```sql categories
+-- Categories with a market share.
+select distinct category from tracker.country_share order by category
+```
+
+<Dropdown data={categories} name=category value=category defaultValue="testing" title="Category (applies to the charts below)"/>
+
+```sql compare
+-- Shares in both regions for the category in the latest complete period; tools under 1% in both are grouped as
+-- Other.
+with s as (
+    select * from tracker.country_share
+    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}')
+      and category = '${inputs.category.value}' and grain = '${inputs.grain}'
+),
+latest as (
+    select * from s where period = (select max(period) from s where is_complete)
+),
+small as (
+    select tool from latest group by tool having max(share_pct) < 1
+)
+select case when tool in (select tool from small) then 'Other (under 1%)' else tool end as name,
+       case region_code when '${inputs.region_a.value}' then '${inputs.region_a.label}'
+                        else '${inputs.region_b.label}' end as region,
+       sum(share_pct) / 100.0 as share,
+       any_value(period) as period
+from latest
+group by 1, 2
+order by name like 'Other%', max(share) over (partition by name) desc
+```
+
+```sql a_single
+-- The first region's shares in the category in the latest complete period, for the pie; tools under 1% are Other.
+with s as (
+    select * from tracker.country_share
+    where region_code = '${inputs.region_a.value}' and category = '${inputs.category.value}'
+      and grain = '${inputs.grain}'
+)
+select case when share_pct < 1 then 'Other (under 1%)' else tool end as name, sum(share_pct) as value
+from s
+where period = (select max(period) from s where is_complete)
+group by 1
+order by name like 'Other%', value desc
+```
+
+<ButtonGroup name=compare_chart>
+    <ButtonGroupItem valueLabel="Side by side" value="bar" default/>
+    <ButtonGroupItem valueLabel="Pie ({inputs.region_a.label})" value="pie"/>
+</ButtonGroup>
+
+{#if inputs.compare_chart === 'pie'}
+<ECharts height="420px" config={{
+    tooltip: { formatter: (p) => p.name + ': ' + p.value.toFixed(1) + '%' },
+    series: [{ type: 'pie', radius: ['35%', '70%'], data: [...a_single].map((r) => ({ name: r.name, value: r.value })) }]
+}}/>
+{:else}
+<BarChart data={compare} x=name y=share series=region type=grouped swapXY=true yFmt=pct0 sort=false chartAreaHeight=420 title="Share of {inputs.category.value} downloads, {inputs.region_a.label} vs {inputs.region_b.label}, {compare[0]?.period ?? ''}"/>
+{/if}
+
+```sql gap_over_time
+-- The gap between the two regions over time, for the category's 5 largest tools in the first region.
+with s as (
+    select * from tracker.country_share
+    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}')
+      and category = '${inputs.category.value}' and grain = '${inputs.grain}'
+),
+top5 as (
+    select tool from s where region_code = '${inputs.region_a.value}'
+    group by tool order by sum(weekly_downloads) desc limit 5
+)
+select period_start, tool,
+       max(share_pct) filter (where region_code = '${inputs.region_a.value}')
+         - max(share_pct) filter (where region_code = '${inputs.region_b.value}') as gap_pts
+from s
+where tool in (select tool from top5)
+group by all
+having count(*) = 2
+order by period_start
+```
+
+<LineChart data={gap_over_time} x=period_start y=gap_pts series=tool yFmt='+0.0;-0.0' chartAreaHeight=300 title="{inputs.region_a.label}'s share minus {inputs.region_b.label}'s, in points (5 largest tools in {inputs.region_a.label})" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+
+<Details title="Notes and caveats">
+
+- **Country comes from the download's IP address**, so CI runners and cloud servers count where their data centre
+  is. Singapore, Ireland and the Netherlands rank high because of cloud regions; developers' installs on US cloud
+  runners count as US.
+- **Regions:** World, World excluding Canada, Canada and the 10 countries with the most tracked downloads. The
+  default compares Canada with World excluding Canada, so Canada isn't partly compared with itself.
+- **Small regions swing more.** Canada is about 1% of downloads, and a few busy build systems can move its shares
+  a lot, which is why the week view uses the median of the last 8 weeks. Month or quarter grain suits small
+  countries best.
+- **At month and quarter grain** shares are ratios of median weekly downloads over the latest complete period.
+- **"Other"** groups tools under 1% (in both regions for the side-by-side chart). Tables list every tool.
+- **Before 24 Aug 2026** country downloads are adjusted with the package's overall factor, which is less exact
+  than the per-installer adjustment of the world totals.
+
+</Details>

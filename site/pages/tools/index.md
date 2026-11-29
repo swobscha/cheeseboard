@@ -4,6 +4,7 @@ sidebar_position: 7
 ---
 
 <script>
+    import { zoomTime } from '$lib/chartOptions.js';
     // Evidence already imports `browser` and `page` into every page. Links from other pages open /tools?tool=<slug>; the picker starts on that tool.
     const wanted = browser ? $page.url.searchParams.get('tool') : null;
 </script>
@@ -62,7 +63,7 @@ Category: <Value data={tool_summary} column=category/> (<Value data={tool_summar
 
 Over the last 4 weeks, <Value data={tool_summary} column=tool/> averaged <Value data={tool_summary} column=avg_downloads_4wk fmt=num0/> downloads a week (mirror installers excluded).
 
-<LineChart data={tool_weeks} x=week_start y=downloads yFmt=num0 title="Weekly downloads"/>
+<LineChart data={tool_weeks} x=week_start y=downloads yFmt=num0 title="Weekly downloads" echartsOptions={zoomTime}/>
 
 ## Share of category
 
@@ -71,7 +72,7 @@ Over the last 4 weeks, <Value data={tool_summary} column=tool/> averaged <Value 
 Its share of <Value data={tool_summary} column=category/> moved from <Value data={tool_summary} column=share_first fmt=pct1/>
 to <Value data={tool_summary} column=share_latest fmt=pct1/> over the period shown.
 
-<LineChart data={tool_weeks} x=week_start y=share yFmt=pct1 title="Share of category downloads"/>
+<LineChart data={tool_weeks} x=week_start y=share yFmt=pct1 title="Share of category downloads" echartsOptions={zoomTime}/>
 
 {:else}
 
