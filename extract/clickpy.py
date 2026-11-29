@@ -25,7 +25,8 @@ PACKAGES_CSV = ROOT / "dbt" / "seeds" / "tool_packages.csv"
 COUNTRIES_CSV = ROOT / "dbt" / "seeds" / "countries.csv"
 OUT_DIR = ROOT / "data" / "raw" / "clickpy"
 MIRRORS = ["bandersnatch", "Nexus", "Artifactory", "devpi", "z3c.pypimirror", "pep381client"]
-MAX_DIFF = 0.005  # pivoted total may differ from ClickPy's plain daily total by at most 0.5% per project-week
+MAX_DIFF = 0.005  # pivoted total may differ from ClickPy's plain daily total by at most 0.5% per project-week,
+MIN_DIFF = 20  # or by 20 downloads, so packages with ~1,000 a week don't fail on a handful of downloads
 CHUNK = 150  # packages per query
 # The public server silently stops reading past 1B rows by default; make it fail instead.
 SETTINGS = {"max_result_rows": 0, "read_overflow_mode": "throw"}
@@ -139,8 +140,8 @@ def query(weeks, names, ch):
     table = table.append_column("week", pa.array([iso_week(d) for d in table["date"].to_pylist()], pa.string()))
     sums = table.group_by(["week", "project"]).aggregate([("downloads", "sum"), ("check_total", "sum")])
     for w, p, got, want in zip(*(sums[c].to_pylist() for c in ["week", "project", "downloads_sum", "check_total_sum"])):
-        if want and abs(got - want) / want > MAX_DIFF:
-            raise SystemExit(f"{w} {p}: pivoted {got} vs daily total {want}, differs by more than {MAX_DIFF:.1%}")
+        if want and abs(got - want) > max(MAX_DIFF * want, MIN_DIFF):
+            raise SystemExit(f"{w} {p}: pivoted {got} vs daily total {want}, differs by more than {MAX_DIFF:.1%} and {MIN_DIFF}")
     cols = ["week", "date", "project", "downloads", "pip", "uv", "poetry", "mirror", "other"] + country_columns()
     return table.select(cols)
 

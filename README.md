@@ -53,19 +53,20 @@ npx serve build                   # http://localhost:3000
 
 ## Scale and cost
 
-All numbers were measured on the 2026-W46 refresh.
+Measured locally on 2026-11-29 for the coverage-based list.
 
 | | Value |
 |---|---|
-| Tools, weeks | 150 tools, 104 weeks (2024-W47 to 2026-W46) |
-| Rows covered | 109,178 tool-days of downloads (306.6 billion reported downloads), 108,964 repo-days of stars, 3.8 million PyPI releases with a tracked dependency |
-| Data per weekly run | ClickPy: 2 queries, 1,050 rows. GitHub API: 150 calls. BigQuery: 0.17 GB |
-| Extract time per weekly run | ClickPy 5 s, GitHub stars ~20 s, BigQuery 10 s |
-| dbt, weekly run (adds one week) | 20.3 s of dbt time (42 s wall clock), measured before the commits, releases and switching models were removed |
-| dbt, full rebuild (105 weeks, measured 2026-11-28) | 9.9 s of dbt time (23 s wall clock), 75 nodes (1 seed, 12 models, 62 tests) |
-| GitHub Actions, weekly workflow | 6 min 29 s end to end, measured before the ~6 min commits-and-releases extract was removed, and without the BigQuery step (~10 s locally). Artifacts: warehouse 92.5 MB, site 28 MB |
-| One-time backfill | ClickPy 119 min (hourly quota), GitHub stars 599 API calls, BigQuery 6.1 GB |
-| Cost | $0: ClickPy public server, GitHub API, BigQuery sandbox (148 GB of the free 1 TB used in Nov 2026, mostly one-off validation) |
+| Tools, weeks | 1,129 tools (1,221 PyPI packages, 1,087 GitHub repos), 104 weeks (2024-W48 to 2026-W47) |
+| Rows covered | 844,882 package-days of downloads (501.8 billion reported downloads), 760,658 repo-days of stars, 2.8 million PyPI releases with a tracked dependency |
+| Data per weekly run | ClickPy: 10 queries, 8,547 rows. GitHub API: ~1,090 calls. BigQuery: 0.2 GB |
+| Extract time per weekly run | ClickPy 7 s; GitHub stars: above the Actions token's 1,000 calls an hour, so the step waits once for the hourly reset (up to an hour); BigQuery ~10 s |
+| dbt, weekly run (incremental) | 3.6 s of dbt time (9 s wall clock) |
+| dbt, full rebuild | 8.5 s of dbt time (16 s wall clock), 86 nodes (3 seeds, 12 models, 71 tests) |
+| Dashboard build | 5.6 min locally, 1,129 prerendered tool pages; site 145.5 MB (56 MB zipped) |
+| Workflow artifacts | warehouse 412 MB as built, 187 MB compacted, 115 MB zipped; three warehouse copies and one or two sites fit the 500 MB free artifact storage |
+| One-time backfill | ClickPy 13 h 11 min (14 waits for the hourly quota), GitHub stars 4,203 API calls in 14 min, BigQuery 4.5 GB |
+| Cost | $0: ClickPy public server, GitHub API, BigQuery sandbox (~162 GB of the free 1 TB used in Nov 2026, mostly one-off validation) |
 
 ## Caveats
 

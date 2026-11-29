@@ -5,19 +5,18 @@ Free tiers: BigQuery sandbox (1 TB of scanning per month, no billing account), C
 (per IP, per hour: 60 queries, 60,000 result rows), GitHub REST API (5,000 calls/hour with a personal token,
 1,000/hour with the GitHub Actions token).
 
-## Weekly run (measured on the 2026-W46 refresh)
+## Weekly run (1,129 tools, measured locally 2026-11-29)
 
 | Step | Usage | Time |
 |---|---|---|
-| ClickPy downloads (`extract/clickpy.py`) | 2 queries, 1,050 result rows | 5 s |
-| GitHub stars (`extract/github_stars.py`) | 150 API calls | about 1 min |
-| `dbt build` (incremental, 69 models and tests, measured before commits and releases were removed) | adds 1 week: 1,050 download rows, 1,050 star rows, 150 rows per weekly model | 9.8 s dbt time, ~27 s wall |
-| BigQuery | 0 GB | |
-| Dashboard build (Evidence, 155 pages) | | 4 to 9 min locally |
+| ClickPy downloads (`extract/clickpy.py`) | 10 queries, 8,547 result rows | 7 s |
+| GitHub stars (`extract/github_stars.py`) | ~1,090 API calls (one per repo) | over the Actions token's 1,000/hour, so one wait for the hourly reset (up to 60 min) |
+| BigQuery (`extract/pypi_releases.py`) | ~0.2 GB | ~10 s |
+| `dbt build` (incremental, 86 seeds, models and tests) | adds 1 week: 8,547 download rows, ~7,600 star rows, 1,129 rows per weekly model | 3.6 s dbt time, 9 s wall |
+| Dashboard build (Evidence, 1,129 tool pages) | | 5.6 min locally |
 
-**Full rebuild vs weekly run** (dbt, 104 weeks): a full rebuild took 20.5 s of dbt time (53 thread-seconds of
-model work) against 9.8 s (12 thread-seconds) for a weekly run. Wall times are closer (~35 s vs ~27 s) because dbt
-startup and the tests, which always scan whole tables, are fixed costs at this size.
+**Full rebuild vs weekly run** (dbt, 104 weeks): a full rebuild took 8.5 s of dbt time (16 s wall) against 3.6 s
+(9 s wall) for a weekly run. dbt startup and the tests, which always scan whole tables, are fixed costs at this size.
 
 ## Backfill (one-time, 104 weeks, 2024-W47 to 2026-W46)
 
@@ -25,6 +24,19 @@ startup and the tests, which always scan whole tables, are fixed costs at this s
 |---|---|---|
 | ClickPy | 13 queries (8 weeks each), ~109k result rows; limited by the 60,000 rows/hour quota | 119 min |
 | GitHub stars | 599 API calls | 2.5 min |
+
+## Re-backfill for the coverage-based list (one-time, 104 weeks, 2024-W48 to 2026-W47, 2026-11-29)
+
+1,129 tools, 1,221 packages, 1,087 repos, 11 countries.
+
+| Source | Usage | Wall time |
+|---|---|---|
+| ClickPy (`extract/backfill_clickpy.py`) | 130 queries (13 runs of 8 weeks; per run 1 completeness check and 9 package chunks of up to 150), 844,882 result rows; 14 waits for the hourly 60,000-row quota; one restart after the reconciliation stopped on amd-gaia (see `decisions.md`) | 13 h 11 min |
+| GitHub stars (`extract/github_stars.py --weeks 104`) | 4,203 API calls (personal token) | 14 min |
+| BigQuery (`extract/pypi_releases.py --weeks 104`) | 4.511 GB, logged below | |
+
+**Weekly ClickPy extract on the new list** (2026-W47 re-run): 10 queries, 8,547 rows, 7 s; identical to the
+backfilled file.
 
 ## Tool list research (one-time, 2026-11-28, `extract/find_candidates.py`)
 
