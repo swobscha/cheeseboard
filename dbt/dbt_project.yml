@@ -15,6 +15,8 @@ vars:
   # PyPI stopped counting .metadata requests on this date; earlier downloads are scaled down (int_metadata_factors).
   pypi_count_change_date: "2026-08-24"
   adjustment_window_days: 28
+  # Shuffles per tool in mart_lead_lag's permutation test; the smallest possible p-value is 1 / (shuffles + 1).
+  lead_lag_shuffles: 10000
 
 # Every model is incremental by ISO week: a weekly run only inserts weeks newer than what the table holds.
 models:
@@ -22,8 +24,9 @@ models:
     +materialized: incremental
     +incremental_strategy: delete+insert
     marts:
-      # Export each mart to Parquet for the dashboard after every run.
-      +post-hook: "COPY (SELECT * FROM {{ this }} ORDER BY ALL) TO '{{ var('marts_path') }}/{{ this.name }}.parquet' (FORMAT parquet)"
+      # Export each mart to Parquet for the dashboard after every run. The unique-key columns (`*_key`) only serve
+      # dbt's incremental merge, so they are left out: unique strings don't compress, and they made up ~30% of the file.
+      +post-hook: "COPY (SELECT COLUMNS(lambda c: c NOT LIKE '%\\_key' ESCAPE '\\') FROM {{ this }} ORDER BY ALL) TO '{{ var('marts_path') }}/{{ this.name }}.parquet' (FORMAT parquet, COMPRESSION zstd)"
 
 seeds:
   tracker:

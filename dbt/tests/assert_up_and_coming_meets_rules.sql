@@ -1,0 +1,8 @@
+-- Fails for any row whose `qualifies` flag disagrees with the rules: ratio >= 2 (or nothing a year ago),
+-- at least 9 of 13 weeks beating the year before, and a current 13-week median of at least 500.
+select *
+from {{ ref('mart_up_and_coming') }}
+where qualifies <> (
+    (median_13wk_year_ago = 0 or median_13wk >= 2 * median_13wk_year_ago)
+    and weeks_beating_year_ago >= 9 and median_13wk >= 500
+)

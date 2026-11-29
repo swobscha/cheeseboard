@@ -31,18 +31,6 @@ models:
       - name: downloads_reported
         data_tests: [not_null]
 
-  - name: mart_category_share
-    description: Each tool's share of its category's downloads per ISO week.
-    columns:
-      - name: tool_week_key
-        data_tests: [unique, not_null]
-      - name: downloads
-        data_tests: [not_null]
-      - name: category_downloads
-        data_tests: [not_null]
-      - name: share_pct
-        data_tests: [not_null]
-
   - name: stg_github_stars
     description: New GitHub stars per repo per day (stars that still exist; GitHub keeps no record of unstars).
     columns:
@@ -59,20 +47,170 @@ models:
       - name: new_stars
         data_tests: [not_null]
 
+  - name: stg_pypi_releases
+    description: PyPI releases in the extracted window that declare a tracked package as a core dependency.
+    columns:
+      - name: release_key
+        data_tests: [unique, not_null]
+      - name: uploaded_at
+        data_tests: [not_null]
+
+  - name: int_week_periods
+    description: Each extracted ISO week's week, month and quarter (a week belongs to the month and quarter containing its Thursday), with is_complete.
+    columns:
+      - name: week_grain_key
+        data_tests: [unique, not_null]
+      - name: grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month, quarter]
+      - name: period
+        data_tests: [not_null]
+      - name: is_complete
+        data_tests: [not_null]
+
+  - name: int_country_weekly
+    description: Downloads per tool, ISO week and region (World, World excluding Canada, each country in the countries seed).
+    columns:
+      - name: tool_week_region_key
+        data_tests: [unique, not_null]
+      - name: downloads
+        data_tests: [not_null]
+
+  - name: mart_category_share
+    description: Each choice tool's share of its category's downloads, per week, month and quarter (ratio of medians for month and quarter).
+    columns:
+      - name: share_key
+        data_tests: [unique, not_null]
+      - name: grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month, quarter]
+      - name: weekly_downloads
+        data_tests: [not_null]
+      - name: category_weekly_downloads
+        data_tests: [not_null]
+      - name: share_pct
+        data_tests: [not_null]
+      - name: is_complete
+        data_tests: [not_null]
+
+  - name: mart_country_share
+    description: Each choice tool's share of its category among one region's downloads, per week, month and quarter.
+    columns:
+      - name: share_key
+        data_tests: [unique, not_null]
+      - name: grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month, quarter]
+      - name: region_code
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [WORLD, WORLD_EX_CA, CA, US, DE, SG, NL, IE, GB, IN, SE, JP, FR]
+      - name: weekly_downloads
+        data_tests: [not_null]
+      - name: region_category_weekly_downloads
+        data_tests: [not_null]
+      - name: share_pct
+        data_tests: [not_null]
+      - name: is_complete
+        data_tests: [not_null]
+
+  - name: mart_attach_ratio
+    description: Downloads of each dependency and add-on relative to its host tool, per week, month and quarter.
+    columns:
+      - name: ratio_key
+        data_tests: [unique, not_null]
+      - name: grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month, quarter]
+      - name: weekly_downloads
+        data_tests: [not_null]
+      - name: host_weekly_downloads
+        data_tests: [not_null]
+      - name: attach_ratio
+        data_tests: [not_null]
+
+  - name: mart_dependency_share
+    description: Of the packages released in a period that depend on a category's choice tools, the % depending on each tool (unweighted, non-exclusive).
+    columns:
+      - name: dependency_key
+        data_tests: [unique, not_null]
+      - name: grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month, quarter]
+      - name: dependents
+        data_tests: [not_null]
+      - name: category_dependents
+        data_tests: [not_null]
+      - name: dependent_pct
+        data_tests: [not_null]
+
+  - name: mart_installer_share
+    description: Share of tracked downloads by installer, per week, month and quarter; use on_current_basis = true for installer comparisons.
+    columns:
+      - name: installer_key
+        data_tests: [unique, not_null]
+      - name: grain
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [week, month, quarter]
+      - name: uv_pct
+        data_tests: [not_null]
+      - name: pip_pct
+        data_tests: [not_null]
+      - name: poetry_pct
+        data_tests: [not_null]
+      - name: other_pct
+        data_tests: [not_null]
+      - name: on_current_basis
+        data_tests: [not_null]
+
+  - name: mart_momentum
+    description: YoY and QoQ % change of 13-week median downloads per tool per week; ranks among choice tools above the floor.
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: median_13wk
+        data_tests: [not_null]
+
+  - name: mart_up_and_coming
+    description: Choice tools (below-floor included) and add-ons per week, with the year-on-year ratio of 13-week medians and whether they qualify as up and coming.
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: median_13wk
+        data_tests: [not_null]
+      - name: median_13wk_year_ago
+        data_tests: [not_null]
+      - name: weeks_beating_year_ago
+        data_tests: [not_null]
+      - name: qualifies
+        data_tests: [not_null]
+
   - name: mart_tool_profile
-    description: One row per tool per ISO week joining downloads, share, momentum and new GitHub stars. Momentum is empty for a tool's first 15 weeks.
+    description: One row per tool per ISO week with downloads, weekly share (choice tools above the floor only), YoY/QoQ momentum and new GitHub stars.
     columns:
       - name: tool_week_key
         data_tests: [unique, not_null]
       - name: downloads
         data_tests: [not_null]
-      - name: share_pct
-        data_tests: [not_null]
       - name: new_stars
         data_tests: [not_null]
 
   - name: mart_lead_lag
-    description: Per tool, the lag (0-12 weeks) at which weekly new stars best correlate with the week-over-week % change in downloads.
+    description: Per tool, the best lag (0-12 weeks) between new stars and download changes, with a permutation p-value, a Benjamini-Hochberg q-value and an out-of-sample check.
     columns:
       - name: tool
         data_tests: [unique, not_null]
@@ -84,47 +222,9 @@ models:
         data_tests: [not_null]
       - name: correlation_lag_0
         data_tests: [not_null]
-
-  - name: stg_pypi_releases
-    description: PyPI releases (2023 onward) that declare a tracked tool as a core dependency.
-    columns:
-      - name: release_key
-        data_tests: [unique, not_null]
-      - name: uploaded_at
+      - name: p_value
         data_tests: [not_null]
-
-  - name: mart_canada_share
-    description: Category share among downloads from Canada vs the world, per tool per ISO week.
-    columns:
-      - name: tool_week_key
-        data_tests: [unique, not_null]
-      - name: ca_share_pct
+      - name: q_value
         data_tests: [not_null]
-      - name: world_share_pct
-        data_tests: [not_null]
-      - name: ca_minus_world_pts
-        data_tests: [not_null]
-
-  - name: mart_installer_share
-    description: Share of tracked downloads by installer per ISO week; use weeks with on_current_basis = true for installer comparisons.
-    columns:
-      - name: week
-        data_tests: [unique, not_null]
-      - name: uv_pct
-        data_tests: [not_null]
-      - name: pip_pct
-        data_tests: [not_null]
-
-  - name: mart_momentum
-    description: Latest 4-week average downloads vs the 4-week average 12 weeks earlier, ranked within category.
-    columns:
-      - name: tool_week_key
-        data_tests: [unique, not_null]
-      - name: avg_4wk
-        data_tests: [not_null]
-      - name: avg_4wk_12_weeks_earlier
-        data_tests: [not_null]
-      - name: momentum_pct
-        data_tests: [not_null]
-      - name: category_rank
+      - name: passes
         data_tests: [not_null]
