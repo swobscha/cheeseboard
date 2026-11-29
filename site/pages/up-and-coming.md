@@ -31,6 +31,19 @@ downloads a week. Dependencies are left out; add-ons and tools below the usual 1
 
 </div>
 
+```sql uac_categories
+-- Categories with at least one qualifying tool in the week shown, with how many qualify.
+select category, category || ' (' || count(*) || ')' as label
+from tracker.up_and_coming
+where qualifies and week = (select week from ${as_of})
+group by category
+order by category
+```
+
+<Dropdown data={uac_categories} name=category value=category label=label defaultValue="all" title="Category">
+    <DropdownOption value="all" valueLabel="All categories"/>
+</Dropdown>
+
 ## Who qualifies
 
 ```sql as_of
@@ -42,7 +55,8 @@ where case '${inputs.grain}'
 ```
 
 ```sql qualifying
--- Tools that qualify in that week, fastest-growing first; tools with no downloads a year ago are listed as new.
+-- Tools that qualify in that week, in the chosen category, fastest-growing first; tools with no downloads a year
+-- ago are listed as new.
 select tool, category, role, below_floor, median_13wk, median_13wk_year_ago, ratio, category_ratio,
        ratio_vs_category, weeks_beating_year_ago,
        case when median_13wk_year_ago = 0 then 'new' else 'growing' end as kind,
@@ -50,6 +64,7 @@ select tool, category, role, below_floor, median_13wk, median_13wk_year_ago, rat
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from tracker.up_and_coming
 where qualifies and week = (select week from ${as_of})
+  and ('${inputs.category.value}' = 'all' or category = '${inputs.category.value}')
 order by median_13wk_year_ago = 0, ratio_vs_category desc, median_13wk desc
 ```
 
@@ -58,12 +73,27 @@ order by median_13wk_year_ago = 0, ratio_vs_category desc, median_13wk desc
 select * from ${qualifying} where kind = 'growing' order by ratio_vs_category desc limit 20
 ```
 
-As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/> tools qualify.
+```sql scope
+-- Wording for the chosen category.
+select case when '${inputs.category.value}' = 'all' then 'across all categories'
+            else 'in ' || '${inputs.category.value}' end as scope
+```
+
+As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/> tools qualify <Value data={scope} column=scope/>.
+
+{#if top_growing.length > 0}
+
 **<Value data={top_growing} column=tool/>** grew most against its category: its median week over the last 13 weeks
 is <Value data={top_growing} column=ratio fmt=num1/> times the same 13 weeks a year earlier, while the rest of
 <Value data={top_growing} column=category/> grew <Value data={top_growing} column=category_ratio fmt=num1/> times.
 
 <BarChart data={top_growing} x=tool y=ratio_vs_category swapXY=true sort=false yFmt=num1 chartAreaHeight=420 title="Growth vs the rest of the category (times), top 20"/>
+
+{:else}
+
+All of them are new: nothing was downloaded a year ago, so there is no growth to compare.
+
+{/if}
 
 <DataTable data={qualifying} link=link search=true rows=20>
     <Column id=tool/>
@@ -115,6 +145,8 @@ order by period_start
 - **The rest of the category** is the other choice and add-on tools' medians summed, so the large tools set the pace.
 - **Medians and the 9-of-13 rule** keep a single spike week from qualifying a tool.
 - **Weeks without downloads count as 0**, so a tool published in the last year qualifies as new.
+- **The category picker** lists only categories with a qualifying tool in the week shown, with how many; it filters
+  the chart, the table and the downloads-over-time chart.
 - **At month and quarter grain** the list is as of the last week of the latest complete month or quarter.
 - **Year-ago downloads are adjusted estimates** (before PyPI's counting change on 24 Aug 2026), with a typical error
   of 7-13% per tool: small next to the growth required, but borderline cases near the threshold can be wrong.
