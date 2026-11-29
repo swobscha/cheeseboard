@@ -4,7 +4,7 @@ sidebar_position: 3
 ---
 
 <script>
-    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+    import { highlightSeries, sortedTooltip, timeChart } from '$lib/chartOptions.js';
 </script>
 
 ```sql regions_a
@@ -202,7 +202,7 @@ order by name like 'Other%', value desc
     series: [{ type: 'pie', radius: ['35%', '70%'], data: [...a_single].map((r) => ({ name: r.name, value: r.value })) }]
 }}/>
 {:else}
-<BarChart data={compare} x=name y=share series=region type=grouped swapXY=true yFmt=pct0 sort=false chartAreaHeight=420 title="Share of {inputs.category.value} downloads, {inputs.region_a.label} vs {pair[0]?.b_title ?? ''}, {compare[0]?.period ?? ''}"/>
+<BarChart data={compare} x=name y=share series=region type=grouped swapXY=true echartsOptions={sortedTooltip('pct', true)} yFmt=pct0 sort=false chartAreaHeight=420 title="Share of {inputs.category.value} downloads, {inputs.region_a.label} vs {pair[0]?.b_title ?? ''}, {compare[0]?.period ?? ''}"/>
 {/if}
 
 ```sql gap_over_time
@@ -226,7 +226,7 @@ having count(*) = 2
 order by period_start
 ```
 
-<LineChart data={gap_over_time} x=period_start y=gap_pts series=tool yFmt='+0.0;-0.0' chartAreaHeight=300 title="Gap in points: {inputs.region_a.label} minus {pair[0]?.b_title ?? ''} (5 largest tools in {inputs.region_a.label})" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+<LineChart data={gap_over_time} x=period_start y=gap_pts series=tool yFmt='+0.0;-0.0' chartAreaHeight=300 title="Gap in points: {inputs.region_a.label} minus {pair[0]?.b_title ?? ''} (5 largest tools in {inputs.region_a.label})" echartsOptions={timeChart('pts')} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 

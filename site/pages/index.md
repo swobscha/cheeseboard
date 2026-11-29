@@ -4,7 +4,7 @@ sidebar_position: 1
 ---
 
 <script>
-    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+    import { highlightSeries, timeChart } from '$lib/chartOptions.js';
 </script>
 
 ```sql latest
@@ -168,7 +168,7 @@ limit 1
 uv makes <Value data={installers_latest} column=uv fmt=pct1/> of these tools' downloads now, against
 <Value data={installers_latest} column=pip fmt=pct1/> for pip.
 
-<LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+<LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 

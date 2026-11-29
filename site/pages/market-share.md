@@ -4,7 +4,7 @@ sidebar_position: 2
 ---
 
 <script>
-    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+    import { highlightArea, highlightSeries, timeChart } from '$lib/chartOptions.js';
 </script>
 
 ```sql categories
@@ -69,9 +69,9 @@ order by period_start, downloads desc
 </ButtonGroup>
 
 {#if inputs.share_chart === 'area'}
-<AreaChart data={share_over_time} x=period_start y=downloads series=tool type=stacked100 yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+<AreaChart data={share_over_time} x=period_start y=downloads series=tool type=stacked100 yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={timeChart('pct')} seriesOptions={highlightArea}/>
 {:else}
-<LineChart data={share_over_time} x=period_start y=share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+<LineChart data={share_over_time} x=period_start y=share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 {/if}
 
 ## Share in one period

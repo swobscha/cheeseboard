@@ -4,7 +4,7 @@ sidebar_position: 5
 ---
 
 <script>
-    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+    import { highlightSeries, timeChart } from '$lib/chartOptions.js';
 </script>
 
 ```sql uac_weeks
@@ -103,7 +103,7 @@ group by 1, 2
 order by period_start
 ```
 
-<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 largest qualifying tools" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 largest qualifying tools" echartsOptions={timeChart('num')} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 

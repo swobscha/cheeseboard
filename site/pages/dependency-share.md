@@ -4,7 +4,7 @@ sidebar_position: 4
 ---
 
 <script>
-    import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
+    import { highlightSeries, timeChart } from '$lib/chartOptions.js';
 </script>
 
 ```sql categories
@@ -42,7 +42,7 @@ where tool in (select tool from s group by tool having max(dependent_pct) >= 1)
 order by period_start
 ```
 
-<LineChart data={dependency_over_time} x=period_start y=dependent_share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of dependent packages, {inputs.category.value}" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+<LineChart data={dependency_over_time} x=period_start y=dependent_share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of dependent packages, {inputs.category.value}" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 
 ## Latest period
 
