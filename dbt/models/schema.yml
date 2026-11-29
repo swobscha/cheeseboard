@@ -186,13 +186,15 @@ models:
         data_tests: [not_null]
 
   - name: mart_up_and_coming
-    description: Choice tools (below-floor included) and add-ons per week, with the year-on-year ratio of 13-week medians and whether they qualify as up and coming.
+    description: Choice tools (below-floor included) and add-ons per week, with the year-on-year ratio of 13-week medians, the same ratio for the rest of the category, and whether they qualify as up and coming.
     columns:
       - name: tool_week_key
         data_tests: [unique, not_null]
       - name: median_13wk
         data_tests: [not_null]
       - name: median_13wk_year_ago
+        data_tests: [not_null]
+      - name: category_ratio
         data_tests: [not_null]
       - name: weeks_beating_year_ago
         data_tests: [not_null]

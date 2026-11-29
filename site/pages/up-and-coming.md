@@ -13,9 +13,9 @@ select week, week_start,
 from w
 ```
 
-Tools that are taking off: at least double their downloads of a year ago (or new since), ahead of last
-year in most recent weeks, and with at least 500 downloads a week. Dependencies are left out; add-ons and tools
-below the usual 1,000-a-week floor are in.
+Tools that are taking off: their downloads grew at least twice as much as the rest of their category's over the
+last year (or they are new since), they are ahead of last year in most recent weeks, and they have at least 500
+downloads a week. Dependencies are left out; add-ons and tools below the usual 1,000-a-week floor are in.
 
 <ButtonGroup name=grain title="Time grain for this page">
     <ButtonGroupItem valueLabel="Week" value="week" default/>
@@ -35,18 +35,19 @@ where case coalesce(nullif('${inputs.g_list}', 'page'), '${inputs.grain}')
 
 ```sql qualifying
 -- Tools that qualify in that week, fastest-growing first; tools with no downloads a year ago are listed as new.
-select tool, category, role, below_floor, median_13wk, median_13wk_year_ago, ratio, weeks_beating_year_ago,
+select tool, category, role, below_floor, median_13wk, median_13wk_year_ago, ratio, category_ratio,
+       ratio_vs_category, weeks_beating_year_ago,
        case when median_13wk_year_ago = 0 then 'new' else 'growing' end as kind,
        count(*) over () as tools,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from tracker.up_and_coming
 where qualifies and week = (select week from ${as_of})
-order by median_13wk_year_ago = 0, ratio desc, median_13wk desc
+order by median_13wk_year_ago = 0, ratio_vs_category desc, median_13wk desc
 ```
 
 ```sql top_growing
--- The 20 qualifying tools with the highest ratio.
-select * from ${qualifying} where kind = 'growing' order by ratio desc limit 20
+-- The 20 qualifying tools growing fastest against their category.
+select * from ${qualifying} where kind = 'growing' order by ratio_vs_category desc limit 20
 ```
 
 <ButtonGroup name=g_list display=tabs>
@@ -57,10 +58,11 @@ select * from ${qualifying} where kind = 'growing' order by ratio desc limit 20
 </ButtonGroup>
 
 As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/> tools qualify.
-**<Value data={top_growing} column=tool/>** grew most: its median week over the last 13 weeks is
-<Value data={top_growing} column=ratio fmt=num1/> times the same 13 weeks a year earlier.
+**<Value data={top_growing} column=tool/>** grew most against its category: its median week over the last 13 weeks
+is <Value data={top_growing} column=ratio fmt=num1/> times the same 13 weeks a year earlier, while the rest of
+<Value data={top_growing} column=category/> grew <Value data={top_growing} column=category_ratio fmt=num1/> times.
 
-<BarChart data={top_growing} x=tool y=ratio swapXY=true sort=false yFmt=num1 chartAreaHeight=420 title="Median weekly downloads vs a year earlier (times), top 20"/>
+<BarChart data={top_growing} x=tool y=ratio_vs_category swapXY=true sort=false yFmt=num1 chartAreaHeight=420 title="Growth vs the rest of the category (times), top 20"/>
 
 <DataTable data={qualifying} link=link search=true rows=20>
     <Column id=tool/>
@@ -69,6 +71,8 @@ As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/>
     <Column id=median_13wk title="Median weekly downloads, last 13 weeks" fmt=num0/>
     <Column id=median_13wk_year_ago title="Same 13 weeks, a year earlier" fmt=num0/>
     <Column id=ratio title="Times a year earlier" fmt=num1/>
+    <Column id=category_ratio title="Rest of category, times a year earlier" fmt=num1/>
+    <Column id=ratio_vs_category title="Growth vs category (times)" fmt=num1/>
     <Column id=weeks_beating_year_ago title="Weeks ahead of last year (of 13)"/>
 </DataTable>
 
@@ -105,14 +109,17 @@ order by period_start
 
 <Details title="Notes and caveats">
 
-- **The rules:** the median of the last 13 weeks is at least 2 times the same 13 weeks a year earlier (or nothing
-  was downloaded then), at least 9 of those 13 weeks beat their own week a year earlier, and the median is at least
-  500 downloads a week.
+- **The rules:** the tool's growth (median of the last 13 weeks against the same 13 weeks a year earlier) is at least
+  2 times the rest of its category's growth (or nothing was downloaded a year ago), at least 9 of those 13 weeks beat
+  their own week a year earlier, and the median is at least 500 downloads a week.
+- **Why against the category:** tracked downloads roughly doubled in a year, so a fixed "2 times a year ago" caught
+  about half of all tools. Category growth differs a lot (about 2 times in ML, over 4 times in AI/LLM SDKs).
+- **The rest of the category** is the other choice and add-on tools' medians summed, so the large tools set the pace.
 - **Medians and the 9-of-13 rule** keep a single spike week from qualifying a tool.
 - **Weeks without downloads count as 0**, so a tool published in the last year qualifies as new.
 - **At month and quarter grain** the list is as of the last week of the latest complete month or quarter.
 - **Year-ago downloads are adjusted estimates** (before PyPI's counting change on 24 Aug 2026), with a typical error
-  of 7-13% per tool: small next to a doubling, but borderline cases near 2 times can be wrong.
+  of 7-13% per tool: small next to the growth required, but borderline cases near the threshold can be wrong.
 - **Downloads aren't users.** A tool newly added to a popular package's dependencies can double overnight.
 
 </Details>

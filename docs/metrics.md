@@ -85,11 +85,16 @@ host install in three adds it. Above 1, other packages pull it in too.
 
 **Up and coming** (`mart_up_and_coming.qualifies`)
 For choice tools (below-floor ones included) and add-ons, per week. A tool qualifies when all of these hold:
-- `ratio = median_13wk / median_13wk_year_ago` is at least 2, or nothing was downloaded a year ago;
+- `ratio = median_13wk / median_13wk_year_ago` is at least 2 × `category_ratio`, or nothing was downloaded a year
+  ago. `category_ratio` is the same ratio for the rest of the category: the other choice and add-on tools' 13-week
+  medians summed, now against a year ago (1 if they had nothing a year ago). `ratio_vs_category = ratio /
+  category_ratio`;
 - `weeks_beating_year_ago` (of the last 13 weeks, those above their own week 52 weeks earlier) is at least 9;
 - `median_13wk` is at least 500.
 
-Weeks without downloads count as 0, so new tools can qualify.
+Weeks without downloads count as 0, so new tools can qualify. Growth is measured against the category because
+tracked downloads as a whole roughly doubled in a year: a fixed "2× a year ago" let 522 of 1,078 tools qualify in
+2026-W47, against 202 with the category rule (category growth there runs from 1.9× in ML to 4.4× in AI/LLM SDKs).
 
 ## Dependency share
 

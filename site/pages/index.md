@@ -95,7 +95,8 @@ where week = (select max(week) from tracker.up_and_coming)
 ```
 
 Newer and faster-rising tools are on <a href="/up-and-coming">Up and coming</a>:
-<Value data={up_and_coming} column=tools/> tools at least doubled their downloads in a year.
+<Value data={up_and_coming} column=tools/> tools grew at least twice as fast as the rest of their category over the
+last year.
 
 ## Biggest share changes
 
@@ -236,8 +237,8 @@ repository.
 - **Attach ratio:** a dependency's or add-on's downloads divided by its host tool's.
 - **YoY and QoQ:** the median weekly downloads of the last 13 weeks against the same 13 weeks a year earlier (YoY)
   or the 13 weeks before (QoQ).
-- **Up and coming:** at least double the downloads of a year ago (or new), beating the year-earlier week in at
-  least 9 of the last 13 weeks, with a median of at least 500 a week.
+- **Up and coming:** downloads grew at least twice as much as the rest of the category's over a year (or the tool is
+  new), beating the year-earlier week in at least 9 of the last 13 weeks, with a median of at least 500 a week.
 - **Dependency share:** of the packages released in a period that depend on a category's tools, the % that depend
   on each tool. Each package counts once, whatever its downloads.
 - **Country share:** market share computed on one country's downloads; the country is that of the downloading IP

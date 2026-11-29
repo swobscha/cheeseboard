@@ -1,9 +1,13 @@
--- Up and coming: choice tools (below-floor ones included) and add-ons whose downloads at least doubled on a year
--- earlier, consistently. Per tool per ISO week:
+-- Up and coming: choice tools (below-floor ones included) and add-ons growing at least twice as fast as the rest of
+-- their category, consistently. Per tool per ISO week:
 --   median_13wk / median_13wk_year_ago   medians of weeks t-12..t and of the same 13 weeks a year earlier
+--   ratio                                median_13wk / median_13wk_year_ago
+--   category_ratio                       the same ratio for the rest of the category (sum of the other tools' medians,
+--                                        choice and add-on tools); 1 if the rest had nothing a year ago
+--   ratio_vs_category                    ratio / category_ratio
 --   weeks_beating_year_ago               how many of the 13 weeks beat their own week 52 weeks earlier
---   qualifies                            ratio >= 2 (or nothing a year ago), >= 9 of 13 weeks beat the year before,
---                                        and median_13wk >= 500
+--   qualifies                            ratio >= 2 x category_ratio (or nothing a year ago), >= 9 of 13 weeks beat the
+--                                        year before, and median_13wk >= 500
 -- Weeks without downloads count as 0, so tools that did not exist a year ago can qualify. Rows start once the
 -- year-ago window is inside the extracted history (the 65th week).
 {{ config(unique_key='tool_week_key') }}
@@ -40,6 +44,24 @@ windows as (
         sum(case when downloads > downloads_year_ago then 1 else 0 end) over last_13 as weeks_beating_year_ago
     from paired
     window last_13 as (partition by tool order by week_start rows between 12 preceding and current row)
+),
+
+rest_of_category as (
+    select
+        *,
+        sum(median_13wk) over same_week - median_13wk as rest_13wk,
+        sum(median_13wk_year_ago) over same_week - median_13wk_year_ago as rest_13wk_year_ago
+    from windows
+    where weeks_with_year_ago = 13
+    window same_week as (partition by category, week)
+),
+
+ratios as (
+    select
+        *,
+        case when median_13wk_year_ago > 0 then round(median_13wk / median_13wk_year_ago, 2) end as ratio,
+        case when rest_13wk_year_ago > 0 then round(rest_13wk / rest_13wk_year_ago, 2) else 1 end as category_ratio
+    from rest_of_category
 )
 
 select
@@ -52,12 +74,13 @@ select
     week_start,
     round(median_13wk, 1) as median_13wk,
     round(median_13wk_year_ago, 1) as median_13wk_year_ago,
-    case when median_13wk_year_ago > 0 then round(median_13wk / median_13wk_year_ago, 2) end as ratio,
+    ratio,
+    category_ratio,
+    round(ratio / category_ratio, 2) as ratio_vs_category,
     weeks_beating_year_ago,
-    (median_13wk_year_ago = 0 or median_13wk / median_13wk_year_ago >= 2)
+    (median_13wk_year_ago = 0 or median_13wk >= 2 * category_ratio * median_13wk_year_ago)
         and weeks_beating_year_ago >= 9 and median_13wk >= 500 as qualifies
-from windows
-where weeks_with_year_ago = 13
+from ratios
 {% if is_incremental() %}
-    and week > (select max(week) from {{ this }})
+    where week > (select max(week) from {{ this }})
 {% endif %}
