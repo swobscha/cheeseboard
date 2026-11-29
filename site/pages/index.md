@@ -1,87 +1,284 @@
 ---
-title: This week
+title: Overview
+sidebar_position: 1
 ---
 
 ```sql latest
-select max(week) as week, max(week_start) as week_start from tracker.momentum
+-- The latest extracted week and how many tools are tracked.
+select max(week) as week, max(week_start) as week_start, count(distinct tool) as tools
+from tracker.tool_profile
+```
+
+```sql momentum_weeks
+-- Each week with YoY values, and whether it is the last week of its month and quarter (a week belongs to the
+-- month and quarter that contain its Thursday).
+with w as (
+    select distinct week, week_start, week_start + interval 3 day as thursday
+    from tracker.momentum
+    where yoy_pct is not null
+)
+select week, week_start,
+       strftime(thursday, '%Y-%m') != strftime(thursday + interval 7 day, '%Y-%m') as ends_month,
+       quarter(thursday) != quarter(thursday + interval 7 day) as ends_quarter
+from w
+```
+
+Adoption trends for <Value data={latest} column=tools fmt=num0/> Python developer tools from PyPI downloads and
+GitHub stars, through the week of <Value data={latest} column=week_start fmt="mmm d, yyyy"/>
+(<Value data={latest} column=week/>). Updated every Monday.
+
+<ButtonGroup name=grain title="Time grain for this page">
+    <ButtonGroupItem valueLabel="Week" value="week"/>
+    <ButtonGroupItem valueLabel="Month" value="month" default/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
+
+## Year-over-year gainers and losers
+
+```sql momentum_as_of
+-- The week the momentum charts show: the latest week, or the last week of the latest complete month or quarter.
+select max(week) as week, max(week_start) as week_start
+from ${momentum_weeks}
+where case coalesce(nullif('${inputs.g_momentum}', 'page'), '${inputs.grain}')
+          when 'week' then true when 'month' then ends_month else ends_quarter end
+```
+
+```sql momentum_latest
+-- YoY and QoQ in that week for choice tools that already had 10,000+ downloads a week a year earlier (newer tools
+-- are on the Up and coming page).
+select tool, category, yoy_pct / 100.0 as yoy, qoq_pct / 100.0 as qoq, median_13wk,
+       '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
+from tracker.momentum
+where week = (select week from ${momentum_as_of}) and yoy_rank is not null and median_13wk_year_ago >= 10000
 ```
 
 ```sql gainers
-select tool, category, momentum_pct / 100.0 as momentum, avg_4wk
-from tracker.momentum
-where week = (select max(week) from tracker.momentum)
-order by momentum_pct desc
-limit 10
+-- The 10 fastest-growing tools year over year.
+select * from ${momentum_latest} order by yoy desc limit 10
 ```
 
 ```sql losers
-select tool, category, momentum_pct / 100.0 as momentum, -momentum_pct / 100.0 as decline, avg_4wk
-from tracker.momentum
-where week = (select max(week) from tracker.momentum)
-order by momentum_pct asc
-limit 10
+-- The 10 fastest-shrinking tools year over year.
+select *, -yoy as decline from ${momentum_latest} order by yoy asc limit 10
+```
+
+<ButtonGroup name=g_momentum display=tabs>
+    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
+    <ButtonGroupItem valueLabel="Week" value="week"/>
+    <ButtonGroupItem valueLabel="Month" value="month"/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
+
+As of <Value data={momentum_as_of} column=week/>, **<Value data={gainers} column=tool/>** grew fastest: its median
+weekly downloads over the last 13 weeks are <Value data={gainers} column=yoy fmt=pct0/> above the same 13 weeks a
+year earlier. **<Value data={losers} column=tool/>** shrank the most (<Value data={losers} column=yoy fmt=pct0/>).
+
+<BarChart data={gainers} x=tool y=yoy swapXY=true yFmt=pct0 sort=false chartAreaHeight=320 title="Top 10 by year-over-year growth"/>
+
+<BarChart data={losers} x=tool y=yoy swapXY=true yFmt=pct0 sort=false chartAreaHeight=320 title="Bottom 10 by year-over-year growth" fillColor="#dc2626"/>
+
+Quarter over quarter (the last 13 weeks against the 13 before) reacts faster but dips every December and summer:
+
+<DataTable data={momentum_latest} link=link search=true rows=10 sort="yoy desc">
+    <Column id=tool/>
+    <Column id=category/>
+    <Column id=yoy title="YoY" fmt=pct0 contentType=delta/>
+    <Column id=qoq title="QoQ" fmt=pct0 contentType=delta/>
+    <Column id=median_13wk title="Median weekly downloads, 13 weeks" fmt=num0/>
+</DataTable>
+
+```sql up_and_coming
+-- How many tools qualify as up and coming in the latest week.
+select count(*) filter (where qualifies) as tools
+from tracker.up_and_coming
+where week = (select max(week) from tracker.up_and_coming)
+```
+
+Newer and faster-rising tools are on <a href="/up-and-coming">Up and coming</a>:
+<Value data={up_and_coming} column=tools/> tools at least doubled their downloads in a year.
+
+## Biggest share changes
+
+```sql share_periods
+-- The latest complete period at the chosen grain and the one before it.
+select period, period_start
+from (select distinct period, period_start from tracker.category_share
+      where grain = coalesce(nullif('${inputs.g_changes}', 'page'), '${inputs.grain}') and is_complete)
+order by period desc
+limit 2
 ```
 
 ```sql share_changes
+-- Each tool's change in category share between those two periods, in percentage points.
 with s as (
-    select tool, category, week, share_pct,
-           share_pct - lag(share_pct) over (partition by tool order by week) as change_pts
+    select tool, category, period, share_pct
     from tracker.category_share
+    where grain = coalesce(nullif('${inputs.g_changes}', 'page'), '${inputs.grain}')
+      and period in (select period from ${share_periods})
 )
-select tool, category, share_pct / 100.0 as share, change_pts
+select tool, category,
+       max(share_pct) filter (where period = (select max(period) from ${share_periods})) / 100.0 as share,
+       max(share_pct) filter (where period = (select max(period) from ${share_periods}))
+         - max(share_pct) filter (where period = (select min(period) from ${share_periods})) as change_pts,
+       '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from s
-where week = (select max(week) from s) and change_pts is not null
+group by tool, category
+having count(*) = 2
 order by abs(change_pts) desc
-limit 10
 ```
 
-Adoption trends for 150 Python developer tools from PyPI downloads and GitHub stars, for the week of <Value data={latest} column=week_start fmt="mmm d, yyyy"/> (<Value data={latest} column=week/>). Updated every Monday.
+<ButtonGroup name=g_changes display=tabs>
+    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
+    <ButtonGroupItem valueLabel="Week" value="week"/>
+    <ButtonGroupItem valueLabel="Month" value="month"/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
 
-## Momentum gainers
+From <Value data={share_periods} column=period row=1/> to <Value data={share_periods} column=period/>, the biggest move
+in category share was **<Value data={share_changes} column=tool/>**:
+<Value data={share_changes} column=change_pts fmt='+0.0;-0.0'/> points within
+<Value data={share_changes} column=category/>.
 
-**<Value data={gainers} column=tool/>** has the strongest momentum: its last 4 weeks averaged <Value data={gainers} column=momentum fmt=pct1/> more downloads than the same stretch 12 weeks earlier.
-
-<BarChart data={gainers} x=tool y=momentum swapXY=true yFmt=pct0 sort=false title="Top 10 by momentum"/>
-
-## Momentum losers
-
-**<Value data={losers} column=tool/>** lost the most ground: its last 4 weeks averaged <Value data={losers} column=decline fmt=pct1/> fewer downloads than the same stretch 12 weeks earlier.
-
-<BarChart data={losers} x=tool y=momentum swapXY=true yFmt=pct0 sort=false title="Bottom 10 by momentum" fillColor="#dc2626"/>
-
-## Biggest share changes this week
-
-The biggest weekly move in category share was **<Value data={share_changes} column=tool/>**: <Value data={share_changes} column=change_pts fmt='+0.00;-0.00'/> points within <Value data={share_changes} column=category/>.
-
-<DataTable data={share_changes} rows=10>
+<DataTable data={share_changes} link=link search=true rows=15>
     <Column id=tool/>
     <Column id=category/>
     <Column id=share title="Share" fmt=pct1/>
-    <Column id=change_pts title="Change (points)" fmt='+0.00;-0.00' contentType=delta/>
+    <Column id=change_pts title="Change (points)" fmt='+0.0;-0.0' contentType=delta/>
 </DataTable>
 
 ## Installers
 
 ```sql installers
-select week_start, 'uv' as installer, uv_pct / 100.0 as share from tracker.installer_share where on_current_basis
-union all
-select week_start, 'pip', pip_pct / 100.0 from tracker.installer_share where on_current_basis
-union all
-select week_start, 'poetry', poetry_pct / 100.0 from tracker.installer_share where on_current_basis
-order by week_start
+-- Share of tracked downloads by installer, since PyPI's counting change.
+with i as (
+    select * from tracker.installer_share
+    where on_current_basis and grain = coalesce(nullif('${inputs.g_installers}', 'page'), '${inputs.grain}')
+)
+select period_start, 'uv' as installer, uv_pct / 100.0 as share from i
+union all select period_start, 'pip', pip_pct / 100.0 from i
+union all select period_start, 'poetry', poetry_pct / 100.0 from i
+union all select period_start, 'other', other_pct / 100.0 from i
+order by period_start
 ```
 
 ```sql installers_latest
-select uv_pct / 100.0 as uv, pip_pct / 100.0 as pip, week
+-- uv and pip in the latest week.
+select uv_pct / 100.0 as uv, pip_pct / 100.0 as pip
 from tracker.installer_share
-order by week desc
+where grain = 'week'
+order by period desc
 limit 1
 ```
 
-uv installs <Value data={installers_latest} column=uv fmt=pct1/> of these tools now, against <Value data={installers_latest} column=pip fmt=pct1/> for pip. The two were level in early September 2026, and a check against PyPI's logs found pip still slightly ahead in mid-May (48.7% vs 46.5%).
+<ButtonGroup name=g_installers display=tabs>
+    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
+    <ButtonGroupItem valueLabel="Week" value="week"/>
+    <ButtonGroupItem valueLabel="Month" value="month"/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
 
-<LineChart data={installers} x=week_start y=share series=installer yFmt=pct0 title="Share of downloads by installer (since PyPI's counting change)"/>
+uv makes <Value data={installers_latest} column=uv fmt=pct1/> of these tools' downloads now, against
+<Value data={installers_latest} column=pip fmt=pct1/> for pip.
 
-Weeks before 24 Aug 2026 are left out: their installer split can't be corrected reliably. See [Methodology](/methodology).
+<LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer"/>
 
-Momentum compares the latest 4-week average with the 4-week average 12 weeks earlier. See [Methodology](/methodology).
+<Details title="Notes and caveats">
+
+- **Year over year** compares a tool's median weekly downloads over the last 13 weeks with the same 13 weeks a year
+  earlier. Medians keep one spike week from moving it. Only choice tools that had at least 10,000 downloads a week
+  a year earlier are ranked here, so tools growing from almost nothing don't fill the list; they are on Up and
+  coming.
+- **At month and quarter grain**, YoY and QoQ are shown as of the last week of the latest complete month or quarter.
+- **Most YoY values span PyPI's counting change** (24 Aug 2026), so the year-ago figures are adjusted estimates with
+  a typical error of 7-13% per tool. A YoY change under about 15% is within that error.
+- **Share changes** compare the latest two complete periods. At month and quarter grain each tool's value is its
+  median week in the period, so one busy week doesn't count as a shift.
+- **Installers** are only shown from September 2026: before the counting change the split between installers
+  can't be corrected reliably. A check against PyPI's logs on 13 May 2026, for the original 150 tools, found pip
+  still slightly ahead (48.7% vs 46.5% for uv).
+
+</Details>
+
+<Details title="Methodology">
+
+How the numbers on this site are made and what they leave out. The definitions mirror `docs/metrics.md` in the
+repository.
+
+### Sources
+
+- **Downloads:** PyPI's download logs as aggregated by [ClickPy](https://clickpy.clickhouse.com/), ClickHouse's
+  free public PyPI dataset, per package per day, split by installer and country.
+- **GitHub:** daily new stars from the GitHub REST API (`stargazers/history`).
+- **Package metadata:** PyPI's package metadata in BigQuery (`bigquery-public-data.pypi.distribution_metadata`),
+  for which packages depend on which tools.
+- Weeks are ISO weeks (Monday to Sunday); only complete weeks are extracted. The history covers 104 weeks.
+
+### The tool list
+
+- Each category includes every real alternative found with at least about 1,000 downloads a week. Candidates came
+  from curated lists, PyPI classifiers and the packages most often declared next to the category's tools; every
+  candidate considered is listed in `docs/tool-candidates.csv`.
+- A tool can be several packages (TensorFlow is `tensorflow` + `tensorflow-cpu`); their downloads are summed.
+- Each tool has a role: **choice** (a real alternative), **dependency** (mostly installed because another tool
+  needs it, e.g. httpcore for HTTPX) or **add-on** (extends one tool, e.g. pytest-cov). Only choice tools get a
+  market share.
+- Alternatives with about 500-1,000 downloads a week are kept as **below the floor**: they appear in Up and coming
+  and the tool profiles, but not in shares, rankings or the stars analysis.
+
+### Metrics
+
+- **Weekly downloads:** a tool's downloads over one week, mirror installers excluded, on PyPI's current counting
+  basis.
+- **Time grains:** a week belongs to the month and quarter containing its Thursday. At month and quarter grain a
+  tool's value is its median weekly downloads over the period.
+- **Market share:** a choice tool's downloads divided by the total of its category's choice tools (ratio of
+  medians at month and quarter grain). Shares are of the tracked tools, not the whole ecosystem.
+- **Attach ratio:** a dependency's or add-on's downloads divided by its host tool's.
+- **YoY and QoQ:** the median weekly downloads of the last 13 weeks against the same 13 weeks a year earlier (YoY)
+  or the 13 weeks before (QoQ).
+- **Up and coming:** at least double the downloads of a year ago (or new), beating the year-earlier week in at
+  least 9 of the last 13 weeks, with a median of at least 500 a week.
+- **Dependency share:** of the packages released in a period that depend on a category's tools, the % that depend
+  on each tool. Each package counts once, whatever its downloads.
+- **Country share:** market share computed on one country's downloads; the country is that of the downloading IP
+  address.
+- **Stars vs downloads:** the correlation between new stars and the next weeks' change in downloads, tested
+  with a permutation test, a false-discovery-rate correction and an out-of-sample check.
+
+### PyPI's counting change (24 Aug 2026)
+
+On 24 August 2026 PyPI stopped counting requests for `.metadata` files, which installers fetch while resolving
+dependencies without downloading the package. Before then these made up most "downloads" for many tools, so raw
+counts fall by up to 90% overnight.
+
+To keep two years comparable, downloads up to 24 Aug are scaled down. For each package and installer, the scale is
+the median daily downloads in the 4 weeks after the change divided by the 4 weeks before. Raw counts are kept.
+Checked against PyPI's real non-metadata counts in BigQuery for the original 150 tools on two sample days:
+
+| Sample day | Typical error, adjusted | Typical error, raw | All tools, adjusted vs real | All tools, raw vs real |
+|---|---|---|---|---|
+| 12 Mar 2025 | 7% | 55% | 102% | 155% |
+| 13 May 2026 | 13% | 64% | 114% | 175% |
+
+Much better than raw counts but not exact: the metadata share drifts over time, so some AI SDKs in spring 2026 are
+still overstated. Treat pre-change levels as estimates.
+
+### Exclusions and known biases
+
+- **Mirror installers** (bandersnatch, Nexus, Artifactory, devpi, z3c.pypimirror, pep381client) are removed.
+- **Downloads aren't users.** CI pipelines reinstall packages constantly, so heavy CI users weigh more than people.
+- **Mixed tools** (Pydantic, attrs, PyArrow) are both chosen and pulled in by other packages; they stay choice
+  tools, so their shares are partly dependency traffic.
+- **Multi-package tools** count one install more than once when one package installs another (LangChain); the sum
+  still tracks the trend.
+- **Unstars are invisible.** GitHub keeps no record of removed stars, so past weeks can shrink slightly.
+- **Monorepos.** PyArrow (`apache/arrow`) and PySpark (`apache/spark`) share a repository with a larger project.
+- **Countries are where installs run.** CI runners and cloud regions count where they are, which is why
+  Singapore, Ireland and the Netherlands rank high.
+- **Why not GH Archive?** Its star events collapsed from mid-2025; `docs/decisions.md` has the details.
+
+### Cost per run
+
+Everything runs on free tiers; `docs/costs.md` logs every billed query and API call.
+
+</Details>

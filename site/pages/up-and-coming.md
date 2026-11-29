@@ -1,0 +1,118 @@
+---
+title: Up and coming
+sidebar_position: 5
+---
+
+```sql uac_weeks
+-- Each week, and whether it is the last week of its month and quarter (weeks belong to the month and quarter
+-- containing their Thursday).
+with w as (select distinct week, week_start, week_start + interval 3 day as thursday from tracker.up_and_coming)
+select week, week_start,
+       strftime(thursday, '%Y-%m') != strftime(thursday + interval 7 day, '%Y-%m') as ends_month,
+       quarter(thursday) != quarter(thursday + interval 7 day) as ends_quarter
+from w
+```
+
+Tools that are taking off: at least double their downloads of a year ago (or new since), ahead of last
+year in most recent weeks, and with at least 500 downloads a week. Dependencies are left out; add-ons and tools
+below the usual 1,000-a-week floor are in.
+
+<ButtonGroup name=grain title="Time grain for this page">
+    <ButtonGroupItem valueLabel="Week" value="week" default/>
+    <ButtonGroupItem valueLabel="Month" value="month"/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
+
+## Who qualifies
+
+```sql as_of
+-- The week shown: the latest week, or the last week of the latest complete month or quarter.
+select max(week) as week
+from ${uac_weeks}
+where case coalesce(nullif('${inputs.g_list}', 'page'), '${inputs.grain}')
+          when 'week' then true when 'month' then ends_month else ends_quarter end
+```
+
+```sql qualifying
+-- Tools that qualify in that week, fastest-growing first; tools with no downloads a year ago are listed as new.
+select tool, category, role, below_floor, median_13wk, median_13wk_year_ago, ratio, weeks_beating_year_ago,
+       case when median_13wk_year_ago = 0 then 'new' else 'growing' end as kind,
+       count(*) over () as tools,
+       '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
+from tracker.up_and_coming
+where qualifies and week = (select week from ${as_of})
+order by median_13wk_year_ago = 0, ratio desc, median_13wk desc
+```
+
+```sql top_growing
+-- The 20 qualifying tools with the highest ratio.
+select * from ${qualifying} where kind = 'growing' order by ratio desc limit 20
+```
+
+<ButtonGroup name=g_list display=tabs>
+    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
+    <ButtonGroupItem valueLabel="Week" value="week"/>
+    <ButtonGroupItem valueLabel="Month" value="month"/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
+
+As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/> tools qualify.
+**<Value data={top_growing} column=tool/>** grew most: its median week over the last 13 weeks is
+<Value data={top_growing} column=ratio fmt=num1/> times the same 13 weeks a year earlier.
+
+<BarChart data={top_growing} x=tool y=ratio swapXY=true sort=false yFmt=num1 chartAreaHeight=420 title="Median weekly downloads vs a year earlier (times), top 20"/>
+
+<DataTable data={qualifying} link=link search=true rows=20>
+    <Column id=tool/>
+    <Column id=category/>
+    <Column id=role/>
+    <Column id=median_13wk title="Median weekly downloads, last 13 weeks" fmt=num0/>
+    <Column id=median_13wk_year_ago title="Same 13 weeks, a year earlier" fmt=num0/>
+    <Column id=ratio title="Times a year earlier" fmt=num1/>
+    <Column id=weeks_beating_year_ago title="Weeks ahead of last year (of 13)"/>
+</DataTable>
+
+## Downloads over time
+
+```sql top5_over_time
+-- Median weekly downloads per period for the 5 qualifying tools with the most downloads.
+with top5 as (select tool from ${qualifying} order by median_13wk desc limit 5),
+w as (
+    select tool, downloads, week_start + interval 3 day as thursday, week
+    from tracker.tool_profile
+    where tool in (select tool from top5)
+)
+select tool,
+       case coalesce(nullif('${inputs.g_time}', 'page'), '${inputs.grain}')
+           when 'week' then week
+           when 'month' then strftime(thursday, '%Y-%m')
+           else strftime(thursday, '%Y') || '-Q' || quarter(thursday) end as period,
+       min(thursday) - interval 3 day as period_start,
+       median(downloads) as weekly_downloads
+from w
+group by 1, 2
+order by period_start
+```
+
+<ButtonGroup name=g_time display=tabs>
+    <ButtonGroupItem valueLabel="Page grain" value="page" default/>
+    <ButtonGroupItem valueLabel="Week" value="week"/>
+    <ButtonGroupItem valueLabel="Month" value="month"/>
+    <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
+</ButtonGroup>
+
+<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 largest qualifying tools"/>
+
+<Details title="Notes and caveats">
+
+- **The rules:** the median of the last 13 weeks is at least 2 times the same 13 weeks a year earlier (or nothing
+  was downloaded then), at least 9 of those 13 weeks beat their own week a year earlier, and the median is at least
+  500 downloads a week.
+- **Medians and the 9-of-13 rule** keep a single spike week from qualifying a tool.
+- **Weeks without downloads count as 0**, so a tool published in the last year qualifies as new.
+- **At month and quarter grain** the list is as of the last week of the latest complete month or quarter.
+- **Year-ago downloads are adjusted estimates** (before PyPI's counting change on 24 Aug 2026), with a typical error
+  of 7-13% per tool: small next to a doubling, but borderline cases near 2 times can be wrong.
+- **Downloads aren't users.** A tool newly added to a popular package's dependencies can double overnight.
+
+</Details>

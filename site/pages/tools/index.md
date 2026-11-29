@@ -1,25 +1,95 @@
 ---
 title: Tool profiles
+sidebar_position: 7
 ---
 
-```sql tools
-select
-    tool,
-    category,
-    '/tools/' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link,
-    downloads,
-    share_pct / 100.0 as share,
-    momentum_pct / 100.0 as momentum
+<script>
+    // Evidence already imports `browser` and `page` into every page. Links from other pages open /tools?tool=<slug>; the picker starts on that tool.
+    const wanted = browser ? $page.url.searchParams.get('tool') : null;
+</script>
+
+```sql tool_list
+-- Every tool for the picker; the value is the URL slug.
+select distinct tool, regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as slug
 from tracker.tool_profile
-where week = (select max(week) from tracker.tool_profile)
-order by category, share desc
+order by lower(tool)
 ```
 
-Pick a tool to see its downloads, share and GitHub stars over time.
+{#if browser}
+<!-- Rendered in the browser only: a prerendered picker would keep its fallback and ignore ?tool= -->
+<Dropdown data={tool_list} name=tool value=slug label=tool defaultValue={wanted ?? 'pytest'} title="Tool"/>
+{/if}
 
-<DataTable data={tools} link=link search=true rows=all groupBy=category>
-    <Column id=tool/>
-    <Column id=downloads title="Weekly downloads" fmt=num0/>
-    <Column id=share title="Share of category" fmt=pct1/>
-    <Column id=momentum title="Momentum" fmt=pct1 contentType=delta/>
-</DataTable>
+```sql tool_weeks
+-- The chosen tool's weekly rows.
+select *, share_pct / 100.0 as share
+from tracker.tool_profile
+where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
+order by week_start
+```
+
+```sql tool_summary
+-- Headline numbers for the chosen tool.
+with p as (
+    select * from tracker.tool_profile
+    where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
+),
+latest as (select max(week_start) as w from p)
+select
+    any_value(tool) as tool,
+    any_value(category) as category,
+    any_value(role) as role,
+    avg(downloads) filter (where week_start > (select w from latest) - interval 28 day) as avg_downloads_4wk,
+    arg_max(share_pct, week_start) filter (where share_pct is not null) / 100.0 as share_latest,
+    arg_min(share_pct, week_start) filter (where share_pct is not null) / 100.0 as share_first,
+    sum(new_stars) filter (where week_start > (select w from latest) - interval 84 day) as stars_12wk,
+    max(new_stars) as max_week_stars,
+    arg_max(week_start, new_stars) as max_stars_week
+from p
+```
+
+```sql lead_lag
+-- The chosen tool's stars-vs-downloads result, if it was tested.
+select * from tracker.lead_lag
+where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
+```
+
+# <Value data={tool_summary} column=tool/>
+
+Category: <Value data={tool_summary} column=category/> (<Value data={tool_summary} column=role/>) · <a href="/market-share">market share</a>
+
+## Downloads
+
+Over the last 4 weeks, <Value data={tool_summary} column=tool/> averaged <Value data={tool_summary} column=avg_downloads_4wk fmt=num0/> downloads a week (mirror installers excluded).
+
+<LineChart data={tool_weeks} x=week_start y=downloads yFmt=num0 title="Weekly downloads"/>
+
+## Share of category
+
+{#if tool_summary[0]?.share_latest != null}
+
+Its share of <Value data={tool_summary} column=category/> moved from <Value data={tool_summary} column=share_first fmt=pct1/>
+to <Value data={tool_summary} column=share_latest fmt=pct1/> over the period shown.
+
+<LineChart data={tool_weeks} x=week_start y=share yFmt=pct1 title="Share of category downloads"/>
+
+{:else}
+
+Only choice tools with about 1,000 downloads a week or more get a category share. Dependencies and add-ons are
+compared with their host tool on the <a href="/market-share">Market share</a> page.
+
+{/if}
+
+## Stars
+
+It gained <Value data={tool_summary} column=stars_12wk fmt=num0/> stars in the last 12 weeks; the busiest week was <Value data={tool_summary} column=max_stars_week fmt="mmm d, yyyy"/> with <Value data={tool_summary} column=max_week_stars fmt=num0/>.
+
+<BarChart data={tool_weeks} x=week_start y=new_stars title="New stars per week"/>
+
+{#if lead_lag.length > 0}
+
+Stars lined up best with download changes at a lag of **<Value data={lead_lag} column=best_lag_weeks/> weeks**
+(correlation <Value data={lead_lag} column=best_correlation fmt=num2/>, permutation p = <Value data={lead_lag} column=p_value fmt=num4/>;
+{lead_lag[0].passes ? 'passes' : "doesn't pass"} the significance checks). See <a href="/stars-vs-downloads">Stars vs downloads</a>.
+
+{/if}

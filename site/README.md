@@ -9,5 +9,5 @@ npm run build     # static site in build/
 npx serve build   # preview locally
 ```
 
-Pages live in `pages/`. Each tool page is generated from `pages/tools/[tool].md`. The sources in
-`sources/tracker/*.sql` each read one mart.
+Pages live in `pages/`. All tool profiles share one page, `pages/tools/index.md`, with a tool picker; other pages
+link to it as `/tools?tool=<slug>`. The sources in `sources/tracker/*.sql` each read one mart.
