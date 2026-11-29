@@ -65,8 +65,9 @@ def get(url):
 
 
 def repos():
+    """Distinct GitHub repos of the tracked tools; tools without a repo are skipped."""
     with open(TOOLS_CSV, newline="", encoding="utf-8") as f:
-        return [row["github_repo"] for row in csv.DictReader(f)]
+        return sorted({row["github_repo"] for row in csv.DictReader(f) if row["github_repo"]})
 
 
 def iso_week(day):

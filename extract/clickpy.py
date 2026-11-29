@@ -1,7 +1,9 @@
-"""Extract PyPI downloads for the tracked tools from ClickPy (ClickHouse public server).
+"""Extract PyPI downloads for the tracked packages from ClickPy (ClickHouse public server).
 
-Grain: one row per date x project. Installers and Canada are pivoted into columns on the server, because the
-public `demo` user may only fetch 60,000 result rows and run 60 queries per hour.
+Grain: one row per date x project. Installers and countries are pivoted into columns on the server, because the
+public `demo` user may only fetch 60,000 result rows and run 60 queries per hour. Countries come from
+dbt/seeds/countries.csv: each gets `xx_downloads` and `xx_mirror` columns. Packages are queried in chunks of
+CHUNK, so no single query reads too many rows.
 
 Usage: python extract/clickpy.py --week 2026-W46
 Writes data/raw/clickpy/{week}.parquet
@@ -19,17 +21,18 @@ import pyarrow.compute as pc
 import pyarrow.parquet as pq
 
 ROOT = Path(__file__).resolve().parent.parent
-TOOLS_CSV = ROOT / "dbt" / "seeds" / "tools.csv"
+PACKAGES_CSV = ROOT / "dbt" / "seeds" / "tool_packages.csv"
+COUNTRIES_CSV = ROOT / "dbt" / "seeds" / "countries.csv"
 OUT_DIR = ROOT / "data" / "raw" / "clickpy"
 MIRRORS = ["bandersnatch", "Nexus", "Artifactory", "devpi", "z3c.pypimirror", "pep381client"]
 MAX_DIFF = 0.005  # pivoted total may differ from ClickPy's plain daily total by at most 0.5% per project-week
+CHUNK = 150  # packages per query
 # The public server silently stops reading past 1B rows by default; make it fail instead.
 SETTINGS = {"max_result_rows": 0, "read_overflow_mode": "throw"}
 
 SQL = """
 SELECT d.date AS date, d.project AS project,
-       d.downloads, d.pip, d.uv, d.poetry, d.mirror, d.other,
-       d.ca_downloads, d.ca_mirror, t.check_total
+       d.downloads, d.pip, d.uv, d.poetry, d.mirror, d.other, {country_cols}, t.check_total
 FROM (
     SELECT date, project,
            sum(count) AS downloads,
@@ -38,8 +41,7 @@ FROM (
            sumIf(count, installer = 'poetry') AS poetry,
            sumIf(count, installer IN %(mirrors)s) AS mirror,
            downloads - pip - uv - poetry - mirror AS other,
-           sumIf(count, country_code = 'CA') AS ca_downloads,
-           sumIf(count, country_code = 'CA' AND installer IN %(mirrors)s) AS ca_mirror
+           {country_sums}
     FROM pypi.pypi_downloads_per_day_by_version_by_installer_by_type_by_country
     WHERE project IN %(names)s AND date BETWEEN %(start)s AND %(end)s
     GROUP BY date, project
@@ -73,8 +75,32 @@ def iso_week(day):
 
 
 def tool_names():
-    with open(TOOLS_CSV, newline="", encoding="utf-8") as f:
-        return [row["pypi_name"] for row in csv.DictReader(f)]
+    """Every tracked PyPI package, sorted (a tool can have several, see dbt/seeds/tool_packages.csv)."""
+    with open(PACKAGES_CSV, newline="", encoding="utf-8") as f:
+        return sorted(row["pypi_name"] for row in csv.DictReader(f))
+
+
+def country_codes():
+    with open(COUNTRIES_CSV, newline="", encoding="utf-8") as f:
+        codes = [row["country_code"] for row in csv.DictReader(f)]
+    if not all(re.fullmatch(r"[A-Z]{2}", c) for c in codes):
+        raise SystemExit(f"countries.csv must hold two-letter codes, got {codes}")
+    return codes
+
+
+def country_columns():
+    """Output column names for the countries, e.g. ca_downloads, ca_mirror."""
+    return [f"{c.lower()}_{kind}" for c in country_codes() for kind in ("downloads", "mirror")]
+
+
+def sql():
+    codes = country_codes()
+    sums = ",\n           ".join(
+        f"sumIf(count, country_code = '{c}') AS {c.lower()}_downloads,\n"
+        f"           sumIf(count, country_code = '{c}' AND installer IN %(mirrors)s) AS {c.lower()}_mirror"
+        for c in codes)
+    cols = ", ".join(f"d.{c}" for c in country_columns())
+    return SQL.format(country_sums=sums, country_cols=cols)
 
 
 def run(fn, *args, **kwargs):
@@ -100,37 +126,48 @@ def latest_complete_date(ch):
     return dt.date.fromisoformat(str(run(ch.command, "SELECT max(date) FROM pypi.pypi_downloads_per_day WHERE project = 'requests'")))
 
 
-def extract_weeks(weeks, ch=None):
-    """Extract a run of consecutive ISO weeks in one query; write one Parquet file per week."""
-    ch = ch or client()
+def query(weeks, names, ch):
+    """One query for a run of consecutive ISO weeks and a chunk of packages, checked against the plain daily totals."""
     start, end = week_bounds(weeks[0])[0], week_bounds(weeks[-1])[1]
-    latest = latest_complete_date(ch)
-    if end > latest:
-        raise SystemExit(f"{weeks[-1]} ends {end}, but ClickPy data is only complete to {latest}")
-
-    names = tool_names()
     params = {"names": names, "mirrors": MIRRORS, "start": start, "end": end}
-    table = run(ch.query_arrow, SQL, parameters=params)
+    table = run(ch.query_arrow, sql(), parameters=params)
     # ClickHouse Date arrives as days since 1970-01-01 (uint16); make it a real date.
     i = table.schema.get_field_index("date")
     table = table.set_column(i, "date", table["date"].cast(pa.int32()).cast(pa.date32()))
 
     # The pivoted total must match ClickPy's plain daily total for each project-week.
-    week_col = pa.array([iso_week(d) for d in table["date"].to_pylist()])
-    table = table.append_column("week", week_col)
+    table = table.append_column("week", pa.array([iso_week(d) for d in table["date"].to_pylist()], pa.string()))
     sums = table.group_by(["week", "project"]).aggregate([("downloads", "sum"), ("check_total", "sum")])
     for w, p, got, want in zip(*(sums[c].to_pylist() for c in ["week", "project", "downloads_sum", "check_total_sum"])):
         if want and abs(got - want) / want > MAX_DIFF:
             raise SystemExit(f"{w} {p}: pivoted {got} vs daily total {want}, differs by more than {MAX_DIFF:.1%}")
+    cols = ["week", "date", "project", "downloads", "pip", "uv", "poetry", "mirror", "other"] + country_columns()
+    return table.select(cols)
 
-    cols = ["week", "date", "project", "downloads", "pip", "uv", "poetry", "mirror", "other", "ca_downloads", "ca_mirror"]
+
+def write_weeks(table, weeks, n_names):
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     for w in weeks:
-        part = table.filter(pc.equal(table["week"], w)).select(cols)
+        part = table.filter(pc.equal(table["week"], w))
         pq.write_table(part, OUT_DIR / f"{w}.parquet")
         total = pc.sum(part["downloads"]).as_py() or 0
         print(f"{w}: {part.num_rows} rows, {total:,} downloads, "
-              f"{len(set(part['project'].to_pylist()))}/{len(names)} tools", flush=True)
+              f"{len(set(part['project'].to_pylist()))}/{n_names} packages", flush=True)
+
+
+def check_complete(weeks, ch):
+    latest = latest_complete_date(ch)
+    if week_bounds(weeks[-1])[1] > latest:
+        raise SystemExit(f"{weeks[-1]} ends {week_bounds(weeks[-1])[1]}, but ClickPy data is only complete to {latest}")
+
+
+def extract_weeks(weeks, ch=None):
+    """Extract a run of consecutive ISO weeks for every tracked package; write one Parquet file per week."""
+    ch = ch or client()
+    check_complete(weeks, ch)
+    names = tool_names()
+    parts = [query(weeks, names[i:i + CHUNK], ch) for i in range(0, len(names), CHUNK)]
+    write_weeks(pa.concat_tables(parts), weeks, len(names))
 
 
 if __name__ == "__main__":

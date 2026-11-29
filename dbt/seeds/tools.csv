@@ -1,151 +1,1130 @@
-tool,category,pypi_name,github_repo
-pandas,dataframes,pandas,pandas-dev/pandas
-Polars,dataframes,polars,pola-rs/polars
-PyArrow,dataframes,pyarrow,apache/arrow
-DuckDB,dataframes,duckdb,duckdb/duckdb-python
-Dask,dataframes,dask,dask/dask
-Modin,dataframes,modin,modin-project/modin
-Vaex,dataframes,vaex,vaexio/vaex
-Ibis,dataframes,ibis-framework,ibis-project/ibis
-PySpark,dataframes,pyspark,apache/spark
-datatable,dataframes,datatable,h2oai/datatable
-Narwhals,dataframes,narwhals,narwhals-dev/narwhals
-Daft,dataframes,daft,Eventual-Inc/Daft
-DataFusion,dataframes,datafusion,apache/datafusion-python
-xarray,dataframes,xarray,pydata/xarray
-FireDucks,dataframes,fireducks,fireducks-dev/fireducks
-Django,web frameworks,django,django/django
-Flask,web frameworks,flask,pallets/flask
-FastAPI,web frameworks,fastapi,fastapi/fastapi
-Starlette,web frameworks,starlette,Kludex/starlette
-Tornado,web frameworks,tornado,tornadoweb/tornado
-CherryPy,web frameworks,cherrypy,cherrypy/cherrypy
-Sanic,web frameworks,sanic,sanic-org/sanic
-Falcon,web frameworks,falcon,falconry/falcon
-Bottle,web frameworks,bottle,bottlepy/bottle
-Pyramid,web frameworks,pyramid,Pylons/pyramid
-Litestar,web frameworks,litestar,litestar-org/litestar
-Quart,web frameworks,quart,pallets/quart
-Django Ninja,web frameworks,django-ninja,vitalik/django-ninja
-Django REST framework,web frameworks,djangorestframework,encode/django-rest-framework
-Robyn,web frameworks,robyn,sparckles/Robyn
-OpenAI SDK,AI/LLM SDKs,openai,openai/openai-python
-Anthropic SDK,AI/LLM SDKs,anthropic,anthropics/anthropic-sdk-python
-Google Gen AI SDK,AI/LLM SDKs,google-genai,googleapis/python-genai
-Cohere SDK,AI/LLM SDKs,cohere,cohere-ai/cohere-python
-Mistral SDK,AI/LLM SDKs,mistralai,mistralai/client-python
-Groq SDK,AI/LLM SDKs,groq,groq/groq-python
-Ollama SDK,AI/LLM SDKs,ollama,ollama/ollama-python
-LiteLLM,AI/LLM SDKs,litellm,BerriAI/litellm
-LangChain,AI/LLM SDKs,langchain,langchain-ai/langchain
-LangGraph,AI/LLM SDKs,langgraph,langchain-ai/langgraph
-LlamaIndex,AI/LLM SDKs,llama-index,run-llama/llama_index
-DSPy,AI/LLM SDKs,dspy,stanfordnlp/dspy
-Instructor,AI/LLM SDKs,instructor,567-labs/instructor
-Pydantic AI,AI/LLM SDKs,pydantic-ai,pydantic/pydantic-ai
-CrewAI,AI/LLM SDKs,crewai,crewAIInc/crewAI
-scikit-learn,ML,scikit-learn,scikit-learn/scikit-learn
-PyTorch,ML,torch,pytorch/pytorch
-TensorFlow,ML,tensorflow,tensorflow/tensorflow
-JAX,ML,jax,jax-ml/jax
-Keras,ML,keras,keras-team/keras
-XGBoost,ML,xgboost,dmlc/xgboost
-LightGBM,ML,lightgbm,lightgbm-org/LightGBM
-CatBoost,ML,catboost,catboost/catboost
-Transformers,ML,transformers,huggingface/transformers
-statsmodels,ML,statsmodels,statsmodels/statsmodels
-Lightning,ML,lightning,Lightning-AI/pytorch-lightning
-Optuna,ML,optuna,optuna/optuna
-MLflow,ML,mlflow,mlflow/mlflow
-spaCy,ML,spacy,explosion/spaCy
-Sentence Transformers,ML,sentence-transformers,huggingface/sentence-transformers
-pytest,testing,pytest,pytest-dev/pytest
-Hypothesis,testing,hypothesis,HypothesisWorks/hypothesis
-tox,testing,tox,tox-dev/tox
-nox,testing,nox,wntrblm/nox
-Coverage.py,testing,coverage,coveragepy/coveragepy
-pytest-cov,testing,pytest-cov,pytest-dev/pytest-cov
-pytest-xdist,testing,pytest-xdist,pytest-dev/pytest-xdist
-pytest-mock,testing,pytest-mock,pytest-dev/pytest-mock
-pytest-asyncio,testing,pytest-asyncio,pytest-dev/pytest-asyncio
-factory_boy,testing,factory-boy,FactoryBoy/factory_boy
-Faker,testing,faker,joke2k/faker
-responses,testing,responses,getsentry/responses
-freezegun,testing,freezegun,spulec/freezegun
-Locust,testing,locust,locustio/locust
-Playwright,testing,playwright,microsoft/playwright-python
-Matplotlib,plotting,matplotlib,matplotlib/matplotlib
-seaborn,plotting,seaborn,mwaskom/seaborn
-Plotly,plotting,plotly,plotly/plotly.py
-Bokeh,plotting,bokeh,bokeh/bokeh
-Altair,plotting,altair,vega/altair
-plotnine,plotting,plotnine,has2k1/plotnine
-HoloViews,plotting,holoviews,holoviz/holoviews
-hvPlot,plotting,hvplot,holoviz/hvplot
-pyecharts,plotting,pyecharts,pyecharts/pyecharts
-Pygal,plotting,pygal,Kozea/pygal
-VisPy,plotting,vispy,vispy/vispy
-PyQtGraph,plotting,pyqtgraph,pyqtgraph/pyqtgraph
-Folium,plotting,folium,python-visualization/folium
-Datashader,plotting,datashader,holoviz/datashader
-Lets-Plot,plotting,lets-plot,JetBrains/lets-plot
-Pydantic,data validation,pydantic,pydantic/pydantic
-marshmallow,data validation,marshmallow,marshmallow-code/marshmallow
-Cerberus,data validation,cerberus,pyeve/cerberus
-jsonschema,data validation,jsonschema,python-jsonschema/jsonschema
-Voluptuous,data validation,voluptuous,alecthomas/voluptuous
-attrs,data validation,attrs,python-attrs/attrs
-cattrs,data validation,cattrs,python-attrs/cattrs
-msgspec,data validation,msgspec,msgspec/msgspec
-Great Expectations,data validation,great-expectations,fivetran/great_expectations
-Pandera,data validation,pandera,unionai-oss/pandera
-schema,data validation,schema,keleshev/schema
-typeguard,data validation,typeguard,agronholm/typeguard
-beartype,data validation,beartype,beartype/beartype
-fastjsonschema,data validation,fastjsonschema,horejsek/python-fastjsonschema
-dataclasses-json,data validation,dataclasses-json,lidatong/dataclasses-json
-Apache Airflow,orchestration,apache-airflow,apache/airflow
-Prefect,orchestration,prefect,PrefectHQ/prefect
-Dagster,orchestration,dagster,dagster-io/dagster
-Luigi,orchestration,luigi,spotify/luigi
-Celery,orchestration,celery,celery/celery
-dbt,orchestration,dbt-core,dbt-labs/dbt
-Kedro,orchestration,kedro,kedro-org/kedro
-Metaflow,orchestration,metaflow,Netflix/metaflow
-Flyte,orchestration,flytekit,flyteorg/flytekit
-Ray,orchestration,ray,ray-project/ray
-ZenML,orchestration,zenml,zenml-io/zenml
-RQ,orchestration,rq,rq/rq
-Dramatiq,orchestration,dramatiq,Bogdanp/dramatiq
-Temporal SDK,orchestration,temporalio,temporalio/sdk-python
-APScheduler,orchestration,apscheduler,agronholm/apscheduler
-Click,CLI,click,pallets/click
-Typer,CLI,typer,fastapi/typer
-Rich,CLI,rich,Textualize/rich
-Textual,CLI,textual,Textualize/textual
-Python Fire,CLI,fire,google/python-fire
-docopt,CLI,docopt,docopt/docopt
-Cleo,CLI,cleo,python-poetry/cleo
-prompt_toolkit,CLI,prompt-toolkit,prompt-toolkit/python-prompt-toolkit
-questionary,CLI,questionary,tmbo/questionary
-tqdm,CLI,tqdm,tqdm/tqdm
-colorama,CLI,colorama,tartley/colorama
-Cyclopts,CLI,cyclopts,BrianPugh/cyclopts
-Plumbum,CLI,plumbum,tomerfiliba/plumbum
-Cement,CLI,cement,datafolklabs/cement
-argcomplete,CLI,argcomplete,kislyuk/argcomplete
-Requests,HTTP clients,requests,psf/requests
-HTTPX,HTTP clients,httpx,encode/httpx
-aiohttp,HTTP clients,aiohttp,aio-libs/aiohttp
-urllib3,HTTP clients,urllib3,urllib3/urllib3
-httpcore,HTTP clients,httpcore,encode/httpcore
-PycURL,HTTP clients,pycurl,pycurl/pycurl
-treq,HTTP clients,treq,twisted/treq
-Niquests,HTTP clients,niquests,jawah/niquests
-httplib2,HTTP clients,httplib2,httplib2/httplib2
-curl_cffi,HTTP clients,curl-cffi,lexiforest/curl_cffi
-requests-toolbelt,HTTP clients,requests-toolbelt,requests/toolbelt
-grequests,HTTP clients,grequests,spyoungtech/grequests
-requests-futures,HTTP clients,requests-futures,ross/requests-futures
-aiosonic,HTTP clients,aiosonic,sonic182/aiosonic
-Uplink,HTTP clients,uplink,prkumar/uplink
+tool,category,role,attached_to,below_floor,github_repo,note
+OpenAI SDK,AI/LLM SDKs,choice,,false,openai/openai-python,
+LangChain,AI/LLM SDKs,choice,,false,langchain-ai/langchain,
+MCP Python SDK,AI/LLM SDKs,choice,,false,modelcontextprotocol/python-sdk,"mixed: dependency of openai-agents, claude-agent-sdk, crewai, strands-agents, semantic-kernel, fastmcp"
+Anthropic SDK,AI/LLM SDKs,choice,,false,anthropics/anthropic-sdk-python,
+Google Gen AI SDK,AI/LLM SDKs,choice,,false,googleapis/python-genai,
+mcp-types,AI/LLM SDKs,dependency,MCP Python SDK,false,modelcontextprotocol/python-sdk,
+LiteLLM,AI/LLM SDKs,choice,,false,BerriAI/litellm,
+LangSmith SDK,AI/LLM SDKs,dependency,LangChain,false,langchain-ai/langsmith-python,dependency of langchain-core; also direct observability use; repo moved from langchain-ai/langsmith-sdk (archived Oct 2026)
+Vertex AI SDK,AI/LLM SDKs,choice,,false,googleapis/python-aiplatform,mixed and broad: whole Vertex AI ML platform SDK (not only LLM)
+FastMCP,AI/LLM SDKs,choice,,false,PrefectHQ/fastmcp,
+LangGraph,AI/LLM SDKs,choice,,false,langchain-ai/langgraph,
+langgraph-checkpoint,AI/LLM SDKs,dependency,LangGraph,false,langchain-ai/langgraph,
+Claude Agent SDK,AI/LLM SDKs,choice,,false,anthropics/claude-agent-sdk-python,
+Strands Agents,AI/LLM SDKs,choice,,false,strands-agents/harness-sdk,
+pydantic-graph,AI/LLM SDKs,dependency,Pydantic AI,false,pydantic/pydantic-ai,
+OpenAI Agents SDK,AI/LLM SDKs,choice,,false,openai/openai-agents-python,
+Groq SDK,AI/LLM SDKs,choice,,false,groq/groq-python,
+A2A SDK,AI/LLM SDKs,choice,,false,a2aproject/a2a-python,
+Mistral SDK,AI/LLM SDKs,choice,,false,mistralai/client-python,
+Ollama SDK,AI/LLM SDKs,choice,,false,ollama/ollama-python,
+Pydantic Evals,AI/LLM SDKs,add-on,Pydantic AI,false,pydantic/pydantic-ai,
+Google ADK,AI/LLM SDKs,choice,,false,google/adk-python,
+Cohere SDK,AI/LLM SDKs,choice,,false,cohere-ai/cohere-python,
+Instructor,AI/LLM SDKs,choice,,false,567-labs/instructor,
+TypeSafe AI SDK,AI/LLM SDKs,choice,,false,typesafe-ai/typesafe-sdk-python,CHECK: ~1.9M/week from a repo created in 2026-09; the count looks inflated
+Deep Agents,AI/LLM SDKs,choice,,false,langchain-ai/deepagents,
+AG-UI Protocol,AI/LLM SDKs,choice,,false,ag-ui-protocol/ag-ui,
+Google Generative AI SDK (legacy),AI/LLM SDKs,choice,,false,google-gemini/deprecated-generative-ai-python,deprecated predecessor of google-genai; separate SDK so separate row; repo renamed from google/generative-ai-python; GitHub repo archived
+Azure AI Projects (Foundry),AI/LLM SDKs,choice,,false,Azure/azure-sdk-for-python,mixed: dependency of semantic-kernel; monorepo
+Browser Use,AI/LLM SDKs,choice,,false,browser-use/browser-use,
+LlamaIndex,AI/LLM SDKs,choice,,false,run-llama/llama_index,
+Amazon Bedrock AgentCore SDK,AI/LLM SDKs,choice,,false,aws/bedrock-agentcore-sdk-python,
+Pydantic AI,AI/LLM SDKs,choice,,false,pydantic/pydantic-ai,
+DSPy,AI/LLM SDKs,choice,,false,stanfordnlp/dspy,
+Voyage AI,AI/LLM SDKs,choice,,false,voyage-ai/voyageai-python,
+LiveKit Agents,AI/LLM SDKs,choice,,false,livekit/agents,
+Azure AI Agents,AI/LLM SDKs,choice,,false,Azure/azure-sdk-for-python,mixed: dependency of semantic-kernel and azure-ai-projects; monorepo
+llama-index-workflows,AI/LLM SDKs,dependency,LlamaIndex,false,run-llama/llama-agents,dependency of llama-index-core; repo renamed from run-llama/workflows-py
+Portkey,AI/LLM SDKs,choice,,false,Portkey-AI/portkey-python-sdk,
+outlines-core,AI/LLM SDKs,dependency,Outlines,false,dottxt-ai/outlines-core,
+Azure AI Inference,AI/LLM SDKs,choice,,false,Azure/azure-sdk-for-python,monorepo
+xAI SDK,AI/LLM SDKs,choice,,false,xai-org/xai-sdk-python,
+LangGraph CLI,AI/LLM SDKs,add-on,LangGraph,false,langchain-ai/langgraph,
+LM Format Enforcer,AI/LLM SDKs,choice,,false,noamgat/lm-format-enforcer,
+Strands Agents Tools,AI/LLM SDKs,add-on,Strands Agents,false,strands-agents/tools,GitHub repo archived
+CrewAI,AI/LLM SDKs,choice,,false,crewAIInc/crewAI,
+Mem0,AI/LLM SDKs,choice,,false,mem0ai/mem0,
+Agno,AI/LLM SDKs,choice,,false,agno-agi/agno,
+OpenRouter SDK,AI/LLM SDKs,choice,,false,OpenRouterTeam/python-sdk,
+OpenAI Codex SDK,AI/LLM SDKs,choice,,false,openai/codex,
+Together AI,AI/LLM SDKs,choice,,false,togethercomputer/together-py,
+Perplexity SDK,AI/LLM SDKs,choice,,false,perplexityai/perplexity-py,
+CrewAI Tools,AI/LLM SDKs,add-on,CrewAI,false,crewAIInc/crewAI,monorepo
+Alibaba DashScope,AI/LLM SDKs,choice,,false,dashscope/dashscope-sdk-python,
+Pipecat,AI/LLM SDKs,choice,,false,pipecat-ai/pipecat,
+Fireworks AI,AI/LLM SDKs,choice,,false,fw-ai-external/python-sdk,
+Replicate,AI/LLM SDKs,choice,,false,replicate/replicate-python,
+LlamaParse,AI/LLM SDKs,add-on,LlamaIndex,false,run-llama/llama_cloud_services,thin wrapper over llama-cloud-services; GitHub repo archived
+Outlines,AI/LLM SDKs,choice,,false,dottxt-ai/outlines,
+trustcall,AI/LLM SDKs,add-on,LangGraph,false,hinthornw/trustcall,
+LlamaCloud Services,AI/LLM SDKs,add-on,LlamaIndex,false,run-llama/llama_cloud_services,depends on llama-index-core; GitHub repo archived
+Cerebras Cloud SDK,AI/LLM SDKs,choice,,false,Cerebras/cerebras-cloud-sdk-python,
+Haystack,AI/LLM SDKs,choice,,false,deepset-ai/haystack,farm-haystack is the 1.x legacy dist
+smolagents,AI/LLM SDKs,choice,,false,huggingface/smolagents,
+LangGraph Supervisor,AI/LLM SDKs,add-on,LangGraph,false,langchain-ai/langgraph-supervisor-py,GitHub repo archived
+IBM watsonx.ai,AI/LLM SDKs,choice,,false,IBM/watsonx-ai-python-sdk,
+AutoGen,AI/LLM SDKs,choice,,false,microsoft/autogen,autogen-agentchat depends on autogen-core; pyautogen was the 0.2-era name and is now a proxy for autogen-agentchat; PyPI 'autogen' belongs to AG2; maintenance mode (succeeded by Microsoft Agent Framework); GitHub repo archived
+LLM (Simon Willison),AI/LLM SDKs,choice,,false,simonw/llm,
+BAML,AI/LLM SDKs,choice,,false,BoundaryML/baml,
+A2UI Agent SDK,AI/LLM SDKs,choice,,false,a2ui-project/a2ui,
+OpenAI Guardrails,AI/LLM SDKs,choice,,false,openai/openai-guardrails-python,
+NeMo Guardrails,AI/LLM SDKs,choice,,false,NVIDIA-NeMo/Guardrails,
+LangExtract,AI/LLM SDKs,choice,,false,google/langextract,
+AgentScope,AI/LLM SDKs,choice,,false,agentscope-ai/agentscope,
+AutoGen Extensions,AI/LLM SDKs,add-on,AutoGen,false,microsoft/autogen,model clients and integrations; depends on autogen-core; GitHub repo archived
+Semantic Kernel,AI/LLM SDKs,choice,,false,microsoft/semantic-kernel,
+AG2,AI/LLM SDKs,choice,,false,ag2ai/ag2,
+Semantic Router,AI/LLM SDKs,choice,,false,aurelio-labs/semantic-router,
+Haystack Experimental,AI/LLM SDKs,add-on,Haystack,false,deepset-ai/haystack-experimental,GitHub repo archived
+AI21,AI/LLM SDKs,choice,,false,AI21Labs/ai21-python,
+any-llm,AI/LLM SDKs,choice,,false,mozilla-ai/any-llm,
+Cognee,AI/LLM SDKs,choice,,false,topoteretes/cognee,
+Z.ai SDK,AI/LLM SDKs,choice,,false,,
+Microsoft Agent Framework,AI/LLM SDKs,choice,,false,,agent-framework meta depends on agent-framework-core[all]; PyPI and Microsoft docs point to this repo but it returned 404 on 2026-11-28 (recheck)
+Vercel AI SDK for Python,AI/LLM SDKs,choice,,false,vercel-labs/ai-python,
+Vanna,AI/LLM SDKs,choice,,false,vanna-ai/vanna,text-to-SQL; GitHub repo archived
+LightRAG,AI/LLM SDKs,choice,,false,HKUDS/LightRAG,
+fast-agent,AI/LLM SDKs,choice,,false,evalstate/fast-agent,
+LangGraph Swarm,AI/LLM SDKs,add-on,LangGraph,false,langchain-ai/langgraph-swarm-py,
+Letta,AI/LLM SDKs,choice,,false,letta-ai/letta,
+Meta Llama API client,AI/LLM SDKs,choice,,false,meta-llama/llama-api-python,
+Zhipu AI SDK,AI/LLM SDKs,choice,,false,MetaGLM/zhipuai-sdk-python-v4,
+Writer SDK,AI/LLM SDKs,choice,,false,writer/writer-python,
+Guardrails AI,AI/LLM SDKs,choice,,false,guardrails-ai/guardrails,
+Qwen-Agent,AI/LLM SDKs,choice,,false,QwenLM/Qwen-Agent,
+PraisonAI,AI/LLM SDKs,choice,,false,MervinPraison/PraisonAI,
+NVIDIA NeMo Agent Toolkit,AI/LLM SDKs,choice,,false,NVIDIA/NeMo-Agent-Toolkit,
+Agent Framework Lab,AI/LLM SDKs,add-on,Microsoft Agent Framework,false,,
+Embedchain,AI/LLM SDKs,choice,,false,mem0ai/mem0,legacy predecessor of mem0; likely small
+mcp-agent,AI/LLM SDKs,choice,,false,lastmile-ai/mcp-agent,
+aisuite,AI/LLM SDKs,choice,,false,andrewyng/aisuite,
+Microsoft Amplifier,AI/LLM SDKs,choice,,false,microsoft/amplifier-core,
+Griptape,AI/LLM SDKs,choice,,false,griptape-ai/griptape,
+Baidu Qianfan,AI/LLM SDKs,choice,,false,baidubce/bce-qianfan-sdk,
+CAMEL,AI/LLM SDKs,choice,,false,camel-ai/camel,
+IBM watsonx Orchestrate ADK,AI/LLM SDKs,choice,,false,IBM/ibm-watsonx-orchestrate-adk,
+AMD GAIA,AI/LLM SDKs,choice,,false,amd/gaia,
+GraphRAG,AI/LLM SDKs,choice,,false,microsoft/graphrag,
+Langroid,AI/LLM SDKs,choice,,false,langroid/langroid,
+Rasa Pro,AI/LLM SDKs,choice,,false,RasaHQ/rasa,
+PandasAI,AI/LLM SDKs,choice,,false,sinaptik-ai/pandas-ai,
+Prompt flow,AI/LLM SDKs,choice,,false,microsoft/promptflow,
+Magentic,AI/LLM SDKs,choice,,false,jackmpcollins/magentic,
+Burr,AI/LLM SDKs,choice,,false,apache/burr,
+PocketFlow,AI/LLM SDKs,choice,,false,The-Pocket/PocketFlow,
+SambaNova,AI/LLM SDKs,choice,,false,sambanova/sambanova-python,
+ell,AI/LLM SDKs,choice,,false,MadcowD/ell,
+Marvin,AI/LLM SDKs,choice,,false,PrefectHQ/marvin,
+BeeAI Framework,AI/LLM SDKs,choice,,false,i-am-bee/beeai-framework,
+EverOS,AI/LLM SDKs,choice,,false,EverMind-AI/EverOS,
+openJiuwen,AI/LLM SDKs,choice,,false,openJiuwen-ai/agent-core,
+Mirascope,AI/LLM SDKs,choice,,false,Mirascope/mirascope,
+Atomic Agents,AI/LLM SDKs,choice,,false,Eigenwise/atomic-agents,
+KISS Agent Framework,AI/LLM SDKs,choice,,false,ksenxx/kiss_ai,
+Guidance,AI/LLM SDKs,choice,,false,guidance-ai/guidance,
+KohakuTerrarium,AI/LLM SDKs,choice,,false,Kohaku-Lab/KohakuTerrarium,
+Swarms,AI/LLM SDKs,choice,,false,kyegomez/swarms,
+txtai,AI/LLM SDKs,choice,,false,neuml/txtai,
+Mobilerun (formerly DroidRun),AI/LLM SDKs,choice,,false,droidrun/mobilerun,
+StrictJSON,AI/LLM SDKs,choice,,false,tanchongmin/strictjson,
+Agently,AI/LLM SDKs,choice,,false,AgentEra/Agently,
+AdalFlow,AI/LLM SDKs,choice,,false,SylphAI-Inc/AdalFlow,
+uAgents,AI/LLM SDKs,choice,,false,fetchai/uAgents,
+npcpy,AI/LLM SDKs,choice,,false,NPC-Worldwide/npcpy,
+Upsonic,AI/LLM SDKs,choice,,false,Upsonic/Upsonic,
+Genkit for Python,AI/LLM SDKs,choice,,false,genkit-ai/genkit-python,"Google Genkit framework, Python SDK (main monorepo genkit-ai/genkit)"
+TextGrad,AI/LLM SDKs,choice,,false,zou-group/textgrad,
+Agency Swarm,AI/LLM SDKs,choice,,false,VRSEN/agency-swarm,
+Dynamiq,AI/LLM SDKs,choice,,false,dynamiq-ai/dynamiq,
+MetaGPT,AI/LLM SDKs,choice,,false,FoundationAgents/MetaGPT,
+ControlFlow,AI/LLM SDKs,choice,,false,prefect-archive/ControlFlow,archived; likely small; GitHub repo archived
+Promptise Foundry,AI/LLM SDKs,choice,,true,promptise-com/Foundry,
+OpenAgents,AI/LLM SDKs,choice,,true,openagents-org/openagents,
+Click,CLI,choice,,false,pallets/click,
+Rich,CLI,choice,,false,Textualize/rich,mixed: also pulled in by Typer and pip-based tools
+tqdm,CLI,choice,,false,tqdm/tqdm,mixed: mostly pulled in as a dependency
+Typer,CLI,choice,,false,fastapi/typer,
+colorama,CLI,choice,,false,tartley/colorama,mixed: pulled in by Click and tqdm on Windows
+prompt_toolkit,CLI,choice,,false,prompt-toolkit/python-prompt-toolkit,mixed: pulled in by IPython
+Cyclopts,CLI,choice,,false,BrianPugh/cyclopts,
+termcolor,CLI,choice,,false,termcolor/termcolor,mixed (fire/pytest-sugar etc.)
+rich-rst,CLI,dependency,Cyclopts,false,wasi-master/rich-rst,
+invoke,CLI,choice,,false,pyinvoke/invoke,task runner/CLI toolkit; mixed (fabric)
+linkify-it-py,CLI,dependency,Textual,false,tsutsu3/linkify-it-py,
+argcomplete,CLI,choice,,false,kislyuk/argcomplete,
+Textual,CLI,choice,,false,Textualize/textual,
+click-plugins,CLI,add-on,Click,false,click-contrib/click-plugins,mostly via celery/fiona/rasterio
+click-repl,CLI,add-on,Click,false,click-contrib/click-repl,mostly via celery
+click-didyoumean,CLI,add-on,Click,false,click-contrib/click-didyoumean,mostly via celery
+absl-py,CLI,choice,,false,abseil/abseil-py,mixed; dominated by TensorFlow/JAX
+rich-toolkit,CLI,add-on,Rich,false,patrick91/rich-toolkit,mostly via fastapi-cli
+crashtest,CLI,dependency,Cleo,false,python-poetry/crashtest,
+Cleo,CLI,choice,,false,python-poetry/cleo,
+click-option-group,CLI,add-on,Click,false,click-contrib/click-option-group,
+questionary,CLI,choice,,false,tmbo/questionary,
+face,CLI,choice,,false,mahmoud/face,"CHECK: mostly pulled in by glom (semgrep); may be a dependency, not a choice"
+docopt,CLI,choice,,false,docopt/docopt,
+wasabi,CLI,choice,,false,explosion/wasabi,mixed; mostly via spaCy
+Python Fire,CLI,choice,,false,google/python-fire,
+configargparse,CLI,choice,,false,bw2/ConfigArgParse,mixed
+ansicolors,CLI,choice,,false,jonathaneunice/colors,
+hydra-core,CLI,choice,,false,hydra-ecosystem/hydra,
+python-utils,CLI,dependency,progressbar2,false,wolph/python-utils,
+progressbar2,CLI,choice,,false,wolph/python-progressbar,
+rich-argparse,CLI,add-on,Rich,false,hamdanal/rich-argparse,
+readchar,CLI,dependency,inquirer,false,magmax/python-readchar,
+rich-click,CLI,add-on,Click,false,ewels/rich-click,
+tyro,CLI,choice,,false,brentyi/tyro,
+inquirerpy,CLI,choice,,false,kazhala/InquirerPy,
+blessed,CLI,choice,,false,jquast/blessed,mixed (inquirer/enlighten)
+colorful,CLI,choice,,false,timofurrer/colorful,
+mando,CLI,choice,,false,rubik/mando,mixed; mostly via radon
+click-default-group,CLI,add-on,Click,false,click-contrib/click-default-group,
+Plumbum,CLI,choice,,false,tomerfiliba/plumbum,
+jinxed,CLI,dependency,blessed,false,Rockhopper-Technologies/jinxed,
+proglog,CLI,choice,,false,Edinburgh-Genome-Foundry/Proglog,"CHECK: mostly pulled in by moviepy; may be a dependency, not a choice"
+yaspin,CLI,choice,,false,pavdmyt/yaspin,
+urwid,CLI,choice,,false,urwid/urwid,
+click-log,CLI,add-on,Click,false,click-contrib/click-log,
+inquirer,CLI,choice,,false,magmax/python-inquirer,
+knack,CLI,choice,,false,microsoft/knack,"CHECK: mostly pulled in by azure-cli; may be a dependency, not a choice"
+shtab,CLI,choice,,false,tqdm/shtab,
+alive-progress,CLI,choice,,false,rsalmei/alive-progress,
+about-time,CLI,dependency,alive-progress,false,rsalmei/about-time,
+docopt-ng,CLI,choice,,false,jazzband/docopt-ng,
+cloup,CLI,add-on,Click,false,janluke/cloup,
+progress,CLI,choice,,false,verigak/progress,
+simple-parsing,CLI,choice,,false,lebrice/SimpleParsing,
+jsonargparse,CLI,choice,,false,mauvilsa/jsonargparse,mixed; via lightning CLI
+tqdm-loggable,CLI,add-on,tqdm,false,tradingstrategy-ai/tqdm-loggable,
+cmd2,CLI,choice,,false,python-cmd2/cmd2,
+iterfzf,CLI,choice,,false,dahlia/iterfzf,
+colored,CLI,choice,,false,,
+argh,CLI,choice,,false,neithere/argh,
+simple-term-menu,CLI,choice,,false,IngoMeyer441/simple-term-menu,
+cliff,CLI,choice,,false,openstack/cliff,mostly OpenStack
+autopage,CLI,dependency,cliff,false,zaneb/autopage,
+asyncclick,CLI,choice,,false,python-trio/asyncclick,
+plac,CLI,choice,,false,ialbert/plac,mixed
+halo,CLI,choice,,false,manrajgrover/halo,
+pyrepl,CLI,choice,,false,bretello/pyrepl,readline-replacement line editor; mostly a dependency (likely fancycompleter/pdbpp)
+click-help-colors,CLI,add-on,Click,false,click-contrib/click-help-colors,
+enlighten,CLI,choice,,false,Rockhopper-Technologies/enlighten,
+pydantic-argparse,CLI,choice,,false,SupImDos/pydantic-argparse,
+typed-argument-parser,CLI,choice,,false,swansonk14/typed-argument-parser,
+blessings,CLI,choice,,false,erikrose/blessings,legacy
+curtsies,CLI,choice,,false,bpython/curtsies,mixed; mostly via bpython
+Cement,CLI,choice,,false,datafolklabs/cement,
+cli-helpers,CLI,choice,,false,dbcli/cli_helpers,output/config helpers; mixed (pulled by pgcli/mycli/litecli)
+clint,CLI,choice,,false,kennethreitz/clint,abandoned (last release 2015); legacy pins; GitHub repo archived
+termflow-md,CLI,choice,,false,mpfaffenberger/termflow,
+ascii-colors,CLI,choice,,false,ParisNeo/ascii_colors,terminal colours + logging (ParisNeo/lollms); few stars so mostly a dependency
+pick,CLI,choice,,false,aisk/pick,
+pwinput,CLI,choice,,false,asweigart/pwinput,
+ansimarkup,CLI,choice,,false,gvalkov/python-ansimarkup,
+crayons,CLI,choice,,false,kennethreitz/crayons,
+sty,CLI,choice,,false,feluxe/sty,
+clize,CLI,choice,,false,epsy/clize,
+asciimatics,CLI,choice,,false,peterbrittain/asciimatics,
+beaupy,CLI,choice,,false,petereon/beaupy,
+cappa,CLI,choice,,false,DanCardin/cappa,
+argdantic,CLI,choice,,false,edornd/argdantic,
+pyinquirer,CLI,choice,,false,CITGuru/PyInquirer,legacy
+console-menu,CLI,choice,,false,aegirhall/console-menu,
+nanoargs,CLI,choice,,false,cusp-ai-oss/nanoargs,
+defopt,CLI,choice,,false,anntzer/defopt,
+npyscreen,CLI,choice,,false,npcole/npyscreen,
+termkit,CLI,choice,,false,,
+painter,CLI,choice,,false,,
+craft-cli,CLI,choice,,false,canonical/craft-cli,Canonical CLI framework; mixed (pulled by snapcraft/charmcraft/rockcraft)
+yachalk,CLI,choice,,false,bluenote10/yachalk,
+colorist,CLI,choice,,false,jakob-bagterp/colorist-for-python,
+piou,CLI,choice,,false,Andarius/piou,
+arclet-alconna,CLI,choice,,false,ArcletProject/Alconna,
+milc,CLI,choice,,false,clueboard/milc,
+barflow,CLI,choice,,false,NevermindNilas/barflow,
+radicli,CLI,choice,,false,explosion/radicli,
+atpbar,CLI,choice,,false,alphatwirl/atpbar,
+argopt,CLI,choice,,false,casperdcl/argopt,
+pytermgui,CLI,choice,,false,bczsalba/pytermgui,GitHub repo archived
+pyratatui,CLI,choice,,false,programmersd21/pyratatui,
+urllib3,HTTP clients,dependency,Requests,false,urllib3/urllib3,
+Requests,HTTP clients,choice,,false,psf/requests,
+HTTPX,HTTP clients,choice,,false,encode/httpx,
+httpcore,HTTP clients,dependency,HTTPX,false,encode/httpcore,
+yarl,HTTP clients,dependency,aiohttp,false,aio-libs/yarl,
+aiohttp,HTTP clients,choice,,false,aio-libs/aiohttp,
+httpx2,HTTP clients,choice,,false,pydantic/httpx2,"Pydantic's continuation of HTTPX (first release May 2026); separate distribution, consider grouping with httpx; mixed (reportedly used by the OpenAI/Anthropic SDKs, not verified)"
+httpcore2,HTTP clients,dependency,httpx2,false,pydantic/httpx2,
+requests-oauthlib,HTTP clients,add-on,Requests,false,requests/requests-oauthlib,
+requests-toolbelt,HTTP clients,add-on,Requests,false,requests/toolbelt,
+httpx-sse,HTTP clients,add-on,HTTPX,false,florimondmanca/httpx-sse,mostly via mcp
+httplib2,HTTP clients,choice,,false,httplib2/httplib2,
+cachecontrol,HTTP clients,add-on,Requests,false,psf/cachecontrol,mostly via poetry/firebase-admin
+requests-file,HTTP clients,add-on,Requests,false,dashea/requests-file,mostly via tldextract; GitHub repo archived
+aiohttp-retry,HTTP clients,add-on,aiohttp,false,inyutin/aiohttp_retry,mostly via twilio
+requests-aws4auth,HTTP clients,add-on,Requests,false,tedder/requests-aws4auth,
+curl_cffi,HTTP clients,choice,,false,lexiforest/curl_cffi,
+pyqwest,HTTP clients,choice,,false,curioswitch/pyqwest,CHECK: ~3.2M/week for a young client; the count looks inflated
+geventhttpclient,HTTP clients,choice,,false,geventhttpclient/geventhttpclient,mixed; mostly via locust
+primp,HTTP clients,choice,,false,deedy5/primp,TLS impersonation; mixed (pulled by ddgs/duckduckgo-search)
+curlify,HTTP clients,add-on,Requests,false,ofw/curlify,
+PycURL,HTTP clients,choice,,false,pycurl/pycurl,
+requests-cache,HTTP clients,add-on,Requests,false,requests-cache/requests-cache,
+requests-futures,HTTP clients,add-on,Requests,false,ross/requests-futures,
+impit,HTTP clients,choice,,false,apify/impit,
+urllib3-future,HTTP clients,dependency,Niquests,false,jawah/urllib3.future,
+Niquests,HTTP clients,choice,,false,jawah/niquests,
+aiohttp-client-cache,HTTP clients,add-on,aiohttp,false,requests-cache/aiohttp-client-cache,
+tls-client,HTTP clients,choice,,false,FlorianREGAZ/Python-Tls-Client,
+aiosonic,HTTP clients,choice,,false,sonic182/aiosonic,
+pyreqwest,HTTP clients,choice,,false,MarkusSintonen/pyreqwest,
+wreq,HTTP clients,choice,,false,0x676e67/wreq-python,
+httpr,HTTP clients,choice,,false,thomasht86/httpr,
+grequests,HTTP clients,add-on,Requests,false,spyoungtech/grequests,
+treq,HTTP clients,choice,,false,twisted/treq,
+httpcloak,HTTP clients,choice,,false,sardanioss/httpcloak,
+mechanize,HTTP clients,choice,,false,python-mechanize/mechanize,
+Uplink,HTTP clients,choice,,false,prkumar/uplink,
+zapros,HTTP clients,choice,,false,kap-sh/zapros,
+httpunk,HTTP clients,choice,,false,gi0baro/httpunk,
+hrequests,HTTP clients,choice,,false,daijro/hrequests,
+urlfetch,HTTP clients,choice,,false,ifduyue/urlfetch,
+rqx,HTTP clients,choice,,false,rodcochran/rqx,
+asks,HTTP clients,choice,,false,theelous3/asks,
+scikit-learn,ML,choice,,false,scikit-learn/scikit-learn,
+tokenizers,ML,dependency,Transformers,false,huggingface/tokenizers,Fast tokenizers required by transformers; mixed
+onnxruntime,ML,choice,,false,,Inference runtime; alternative builds; mixed (dep of faster-whisper and others); github.com/microsoft/onnxruntime returns 404 since ~Nov 2026 with no redirect - re-check
+Transformers,ML,choice,,false,huggingface/transformers,
+safetensors,ML,dependency,Transformers,false,safetensors/safetensors,
+datasets,ML,choice,,false,huggingface/datasets,Model-hub ecosystem: dataset hub/loading (Arrow-backed); mixed (dep of trl/evaluate)
+PyTorch,ML,choice,,false,pytorch/pytorch,
+nltk,ML,choice,,false,nltk/nltk,NLP: classic toolkit; mixed (dep of many)
+triton,ML,dependency,PyTorch,false,triton-lang/triton,
+statsmodels,ML,choice,,false,statsmodels/statsmodels,
+patsy,ML,dependency,statsmodels,false,pydata/patsy,
+XGBoost,ML,choice,,false,dmlc/xgboost,
+einops,ML,choice,,false,arogozhnikov/einops,DL tensor-rearrangement ops (torch/jax/tf); mixed (dep of many model repos)
+ctranslate2,ML,choice,,false,OpenNMT/CTranslate2,Inference: transformer engine; mixed (dep of faster-whisper)
+spaCy,ML,choice,,false,explosion/spaCy,
+thinc,ML,dependency,spaCy,false,explosion/thinc,
+accelerate,ML,choice,,false,huggingface/accelerate,"DL distributed training/launch for PyTorch; mixed: hard dep of peft, trl and the transformers Trainer"
+LightGBM,ML,choice,,false,lightgbm-org/LightGBM,
+MLflow,ML,choice,,false,mlflow/mlflow,
+Sentence Transformers,ML,choice,,false,huggingface/sentence-transformers,
+faster-whisper,ML,choice,,false,SYSTRAN/faster-whisper,
+wandb,ML,choice,,false,wandb/wandb,
+torchvision,ML,add-on,PyTorch,false,pytorch/vision,
+onnx,ML,choice,,false,onnx/onnx,Inference ecosystem: model format/IR + tooling; mixed (dep of many exporters)
+Lightning,ML,choice,,false,Lightning-AI/pytorch-lightning,
+Optuna,ML,choice,,false,optuna/optuna,
+JAX,ML,choice,,false,jax-ml/jax,
+torchmetrics,ML,dependency,Lightning,false,Lightning-AI/torchmetrics,Required by lightning/pytorch-lightning; also used directly (mixed)
+Keras,ML,choice,,false,keras-team/keras,mixed: TensorFlow requires it
+faiss,ML,choice,,false,facebookresearch/faiss,
+TensorFlow,ML,choice,,false,tensorflow/tensorflow,
+timm,ML,choice,,false,huggingface/pytorch-image-models,Model lib: vision models; mixed
+shap,ML,choice,,false,shap/shap,Explainability; mixed (dep of darts)
+peft,ML,add-on,Transformers,false,huggingface/peft,
+tritonclient,ML,choice,,false,triton-inference-server/client,"CHECK: client for NVIDIA Triton inference server, not a modelling library"
+fastembed,ML,choice,,false,qdrant/fastembed,Inference: ONNX embedding models; mixed (qdrant-client extra)
+umap-learn,ML,choice,,false,lmcinnes/umap,Classical ML: dimensionality reduction; mixed (dep of bertopic)
+CatBoost,ML,choice,,false,catboost/catboost,
+diffusers,ML,choice,,false,huggingface/diffusers,
+jieba,ML,choice,,false,fxsjy/jieba,
+openai-whisper,ML,choice,,false,openai/whisper,
+torchaudio,ML,add-on,PyTorch,false,pytorch/audio,
+imbalanced-learn,ML,add-on,scikit-learn,false,scikit-learn-contrib/imbalanced-learn,
+tensorboardx,ML,choice,,false,lanpa/tensorboardX,Experiment logging to TensorBoard without TF; mixed
+ultralytics,ML,choice,,false,ultralytics/ultralytics,
+gymnasium,ML,choice,,false,Farama-Foundation/Gymnasium,
+modelscope,ML,choice,,false,modelscope/modelscope,
+prophet,ML,choice,,false,meta/prophet,Time-series forecasting; fbprophet = legacy name (last release 2020); repo moved from facebook/prophet
+optax,ML,add-on,JAX,false,google-deepmind/optax,Optimizers for JAX; mixed (hard dep of flax)
+fasttext,ML,choice,,false,facebookresearch/fastText,NLP: text classification/embeddings; repo archived 2024; -wheel variants are prebuilt alternative distributions; GitHub repo archived
+evaluate,ML,choice,,false,huggingface/evaluate,
+bitsandbytes,ML,add-on,PyTorch,false,bitsandbytes-foundation/bitsandbytes,k-bit quantization/optimizers (mostly used via transformers)
+pyod,ML,choice,,false,yzhao062/pyod,Outlier/anomaly detection; mixed (dep of darts)
+vllm,ML,choice,,false,vllm-project/vllm,
+kornia,ML,choice,,false,kornia/kornia,
+mediapipe,ML,choice,,false,google-ai-edge/mediapipe,
+textblob,ML,choice,,false,sloria/TextBlob,
+gensim,ML,choice,,false,piskvorky/gensim,
+flax,ML,choice,,false,google/flax,
+hdbscan,ML,choice,,false,scikit-learn-contrib/hdbscan,Classical ML: density clustering; mixed (dep of bertopic)
+albumentations,ML,choice,,false,albumentations-team/AlbumentationsX,Vision: image augmentation; albumentations repo archived (last release 2.0.8 in 2025) and continued as AlbumentationsX with the same import name
+easyocr,ML,choice,,false,JaidedAI/EasyOCR,
+trl,ML,add-on,Transformers,false,huggingface/trl,
+lifelines,ML,choice,,false,CamDavidsonPilon/lifelines,
+open-clip,ML,choice,,false,mlfoundations/open_clip,
+statsforecast,ML,choice,,false,Nixtla/statsforecast,
+equinox,ML,choice,,false,patrick-kidger/equinox,
+dvc,ML,choice,,false,treeverse/dvc,
+category-encoders,ML,add-on,scikit-learn,false,scikit-learn-contrib/category_encoders,
+pmdarima,ML,choice,,false,alkaline-ml/pmdarima,
+hyperopt,ML,choice,,false,hyperopt/hyperopt,
+coremltools,ML,choice,,false,apple/coremltools,
+mlx,ML,choice,,false,ml-explore/mlx,
+torch-geometric,ML,choice,,false,pyg-team/pytorch_geometric,
+speechbrain,ML,choice,,false,speechbrain/speechbrain,
+pymc,ML,choice,,false,pymc-devs/pymc,Probabilistic programming; pymc3 = legacy name
+supervision,ML,choice,,false,roboflow/supervision,
+pyannote-audio,ML,choice,,false,pyannote/pyannote-audio,
+paddleocr,ML,choice,,false,PaddlePaddle/PaddleOCR,
+paddlepaddle,ML,choice,,false,PaddlePaddle/Paddle,DL framework (Baidu); GPU wheels mostly on Paddle's own index
+deepspeed,ML,choice,,false,deepspeedai/DeepSpeed,
+arch,ML,choice,,false,bashtage/arch,
+annoy,ML,choice,,false,spotify/annoy,Approximate nearest neighbours; mixed
+openvino,ML,choice,,false,openvinotoolkit/openvino,
+chronos-forecasting,ML,choice,,false,amazon-science/chronos-forecasting,
+pythainlp,ML,choice,,false,PyThaiNLP/pythainlp,
+insightface,ML,choice,,false,deepinsight/insightface,
+gym,ML,choice,,false,openai/gym,Legacy RL environment API (superseded by gymnasium); last release 2022; GitHub repo archived
+tensorflow-probability,ML,add-on,TensorFlow,false,tensorflow/probability,
+gpytorch,ML,choice,,false,cornellius-gp/gpytorch,Gaussian processes on PyTorch; mixed (dep of botorch)
+stanza,ML,choice,,false,stanfordnlp/stanza,
+optuna-integration,ML,add-on,Optuna,false,optuna/optuna-integration,
+tensorflow-hub,ML,add-on,TensorFlow,false,tensorflow/hub,
+xformers,ML,add-on,PyTorch,false,facebookresearch/xformers,
+bayesian-optimization,ML,choice,,false,bayesian-optimization/BayesianOptimization,
+numpyro,ML,choice,,false,pyro-ppl/numpyro,
+spark-nlp,ML,choice,,false,JohnSnowLabs/spark-nlp,
+unsloth,ML,choice,,false,unslothai/unsloth,
+pyro,ML,choice,,false,pyro-ppl/pyro,
+gliner,ML,choice,,false,urchade/GLiNER,
+mlxtend,ML,choice,,false,rasbt/mlxtend,
+stable-baselines3,ML,choice,,false,DLR-RM/stable-baselines3,
+pystan,ML,choice,,false,stan-dev/pystan,
+litert,ML,choice,,false,google-ai-edge/LiteRT,
+hmmlearn,ML,choice,,false,hmmlearn/hmmlearn,
+hnswlib,ML,choice,,false,nmslib/hnswlib,Approximate nearest neighbours; mixed
+clearml,ML,choice,,false,clearml/clearml,
+sktime,ML,choice,,false,sktime/sktime,
+megatron-core,ML,choice,,false,NVIDIA/Megatron-LM,
+scikit-optimize,ML,choice,,false,scikit-optimize/scikit-optimize,Hyperparameter optimization (Bayesian); archived 2024; GitHub repo archived
+llama-cpp-python,ML,choice,,false,abetlen/llama-cpp-python,
+botorch,ML,choice,,false,meta-pytorch/botorch,Bayesian optimization on PyTorch; mixed (dep of ax-platform); repo moved from pytorch/botorch
+nemo-toolkit,ML,choice,,false,NVIDIA-NeMo/Speech,
+timesfm,ML,choice,,false,google-research/timesfm,
+sglang,ML,choice,,false,sgl-project/sglang,
+pygam,ML,choice,,false,dswah/pyGAM,
+funasr,ML,choice,,false,modelscope/FunASR,
+nevergrad,ML,choice,,false,facebookresearch/nevergrad,
+mlforecast,ML,choice,,false,Nixtla/mlforecast,
+captum,ML,choice,,false,meta-pytorch/captum,Explainability for PyTorch; mixed (dep of neuralprophet); repo moved from pytorch/captum
+monai,ML,choice,,false,Project-MONAI/MONAI,
+ngboost,ML,choice,,false,stanfordmlgroup/ngboost,
+ncnn,ML,choice,,false,Tencent/ncnn,
+gluonts,ML,choice,,false,awslabs/gluonts,
+flaml,ML,choice,,false,microsoft/FLAML,
+comet-ml,ML,choice,,false,,
+scikit-survival,ML,choice,,false,sebp/scikit-survival,
+lime,ML,choice,,false,marcotcr/lime,
+tabpfn,ML,choice,,false,PriorLabs/TabPFN,
+bertopic,ML,choice,,false,MaartenGr/BERTopic,
+pgmpy,ML,choice,,false,pgmpy/pgmpy,
+keybert,ML,choice,,false,MaartenGr/KeyBERT,
+trackio,ML,choice,,false,gradio-app/trackio,
+neuralforecast,ML,choice,,false,Nixtla/neuralforecast,
+cuml,ML,choice,,false,NVIDIA/cuml,
+mxnet,ML,choice,,false,apache/mxnet,DL framework; retired to Apache Attic; last release 2022; GitHub repo archived
+tslearn,ML,choice,,false,tslearn-team/tslearn,
+torchtune,ML,choice,,false,meta-pytorch/torchtune,
+implicit,ML,choice,,false,benfred/implicit,
+darts,ML,choice,,false,unit8co/darts,
+pytorch-ignite,ML,choice,,false,pytorch/ignite,
+pytorch-forecasting,ML,choice,,false,sktime/pytorch-forecasting,
+river,ML,choice,,false,online-ml/river,
+tensorrt,ML,choice,,false,NVIDIA/TensorRT,
+fastai,ML,choice,,false,fastai/fastai,
+feature-engine,ML,choice,,false,feature-engine/feature_engine,
+dlib,ML,choice,,false,davisking/dlib,
+tsfresh,ML,choice,,false,blue-yonder/tsfresh,
+bentoml,ML,choice,,false,bentoml/BentoML,
+neptune,ML,choice,,false,neptune-ai/neptune-client,Experiment tracking; neptune-client = old name of neptune; neptune-scale = new 3.x client (repo neptune-ai/neptune-client-scale); company reportedly acquired by OpenAI in late 2025 so check service status; GitHub repo archived
+pycaret,ML,choice,,false,pycaret/pycaret,
+ax-platform,ML,choice,,false,meta/Ax,
+swanlab,ML,choice,,false,SwanHubX/SwanLab,
+h2o,ML,choice,,false,h2oai/h2o-3,
+interpret,ML,choice,,false,interpretml/interpret,
+autogluon,ML,choice,,false,autogluon/autogluon,
+aim,ML,choice,,false,aimhubio/aim,
+pytorch-frame,ML,choice,,false,pyg-team/pytorch-frame,
+featuretools,ML,choice,,false,alteryx/featuretools,
+dm-haiku,ML,choice,,false,google-deepmind/dm-haiku,
+rasa,ML,choice,,false,RasaHQ/rasa,
+mmdetection,ML,choice,,false,open-mmlab/mmdetection,
+setfit,ML,choice,,false,huggingface/setfit,
+opentsne,ML,choice,,false,pavlin-policar/openTSNE,
+skorch,ML,choice,,false,skorch-dev/skorch,
+ydf,ML,choice,,false,google/yggdrasil-decision-forests,
+executorch,ML,choice,,false,pytorch/executorch,
+dgl,ML,choice,,false,dmlc/dgl,
+skforecast,ML,choice,,false,skforecast/skforecast,
+deepface,ML,choice,,false,serengil/deepface,
+aeon,ML,choice,,false,aeon-toolkit/aeon,
+flair,ML,choice,,false,flairNLP/flair,
+scikit-surprise,ML,choice,,false,NicolasHug/Surprise,
+neuralprophet,ML,choice,,false,ourownstory/neural_prophet,
+lmdeploy,ML,choice,,false,InternLM/lmdeploy,
+mnn,ML,choice,,false,alibaba/MNN,
+litserve,ML,choice,,false,Lightning-AI/LitServe,
+pacmap,ML,choice,,false,YingfanWang/PaCMAP,
+physicsnemo,ML,choice,,false,NVIDIA/physicsnemo,
+vowpalwabbit,ML,choice,,false,VowpalWabbit/vowpal_wabbit,
+orange3,ML,choice,,false,biolab/orange3,
+underthesea,ML,choice,,false,undertheseanlp/underthesea,
+lightfm,ML,choice,,false,lyst/lightfm,
+brax,ML,choice,,false,google/brax,
+camel-tools,ML,choice,,false,CAMeL-Lab/camel_tools,
+simpletransformers,ML,choice,,false,ThilinaRajapakse/simpletransformers,
+tvm,ML,choice,,false,apache/tvm,
+torchserve,ML,choice,,false,pytorch/serve,Inference: PyTorch model serving; archived (last release 2024); GitHub repo archived
+perpetual,ML,choice,,false,perpetual-ml/perpetual,
+pomegranate,ML,choice,,false,jmschrei/pomegranate,
+pytorch-tabnet,ML,choice,,false,dreamquark-ai/tabnet,
+smac,ML,choice,,false,automl/SMAC3,
+sacred,ML,choice,,false,IDSIA/sacred,
+tract,ML,choice,,false,sonos/tract,
+allennlp,ML,choice,,false,allenai/allennlp,NLP research library; archived; last release 2022; GitHub repo archived
+tinygrad,ML,choice,,false,tinygrad/tinygrad,
+mindspore,ML,choice,,false,mindspore-ai/mindspore,
+horovod,ML,choice,,false,horovod/horovod,DL distributed training; low activity; GitHub repo archived
+tpot,ML,choice,,false,EpistasisLab/tpot,
+estnltk,ML,choice,,false,estnltk/estnltk,
+xinference,ML,choice,,false,xorbitsai/inference,
+libreyolo,ML,choice,,false,LibreYOLO/libreyolo,
+axolotl,ML,choice,,false,axolotl-ai-cloud/axolotl,
+lazypredict,ML,choice,,false,shankarpandala/lazypredict,
+forust,ML,choice,,false,jinlow/forust,
+d3rlpy,ML,choice,,false,takuseno/d3rlpy,
+mljar-supervised,ML,choice,,false,mljar/mljar-supervised,
+hazm,ML,choice,,false,roshan-research/hazm,
+tensorrt-llm,ML,choice,,false,NVIDIA/TensorRT-LLM,
+autokeras,ML,choice,,false,keras-team/autokeras,
+spikingjelly,ML,choice,,false,fangwei123456/spikingjelly,
+colossalai,ML,choice,,false,hpcaitech/ColossalAI,
+laonlp,ML,choice,,false,wannaphong/LaoNLP,
+litgpt,ML,choice,,false,Lightning-AI/litgpt,
+mlpack,ML,choice,,false,mlpack/mlpack,
+mosec,ML,choice,,false,mosecorg/mosec,
+ludwig,ML,choice,,false,ludwig-ai/ludwig,
+auto-sklearn,ML,choice,,false,automl/auto-sklearn,
+deepsparse,ML,choice,,false,neuralmagic/deepsparse,"Inference: CPU runtime (Neural Magic); deprecated, repo archived; GitHub repo archived"
+lightautoml,ML,choice,,true,sb-ai-lab/LightAutoML,
+jittor,ML,choice,,true,Jittor/jittor,
+Pydantic,data validation,choice,,false,pydantic/pydantic,"mixed: also pulled in by FastAPI, the OpenAI and Anthropic SDKs and many others"
+pydantic-core,data validation,dependency,Pydantic,false,pydantic/pydantic-core,GitHub repo archived
+attrs,data validation,choice,,false,python-attrs/attrs,"mixed: mostly pulled in as a dependency (jsonschema, aiohttp and others)"
+jsonschema,data validation,choice,,false,python-jsonschema/jsonschema,mixed: mostly pulled in as a dependency
+referencing,data validation,dependency,jsonschema,false,python-jsonschema/referencing,
+jsonschema-specifications,data validation,dependency,jsonschema,false,python-jsonschema/jsonschema-specifications,
+pydantic-settings,data validation,add-on,Pydantic,false,pydantic/pydantic-settings,
+fastjsonschema,data validation,choice,,false,horejsek/python-fastjsonschema,
+beartype,data validation,choice,,false,beartype/beartype,
+marshmallow,data validation,choice,,false,marshmallow-code/marshmallow,
+typedload,data validation,choice,,false,ltworf/typedload,GitHub repo archived
+typeguard,data validation,choice,,false,agronholm/typeguard,
+pydantic-extra-types,data validation,add-on,Pydantic,false,pydantic/pydantic-extra-types,
+dataclasses-json,data validation,choice,,false,lidatong/dataclasses-json,
+msgspec,data validation,choice,,false,msgspec/msgspec,
+cattrs,data validation,choice,,false,python-attrs/cattrs,
+StrictYAML,data validation,choice,,false,crdoconnor/strictyaml,
+mashumaro,data validation,choice,,false,Fatal1ty/mashumaro,
+dacite,data validation,choice,,false,konradhalas/dacite,
+openapi-schema-validator,data validation,choice,,false,python-openapi/openapi-schema-validator,mixed: dependency of openapi-spec-validator and openapi-core
+openapi-spec-validator,data validation,choice,,false,python-openapi/openapi-spec-validator,mixed: dependency of openapi-core and moto extras
+validators,data validation,choice,,false,python-validators/validators,
+schema,data validation,choice,,false,keleshev/schema,
+Great Expectations,data validation,choice,,false,fivetran/great_expectations,
+datamodel-code-generator,data validation,add-on,Pydantic,false,datamodel-code-generator/datamodel-code-generator,generates mostly Pydantic models (also dataclasses/msgspec); repo moved from koxudaxi/datamodel-code-generator
+PyDeequ,data validation,choice,,false,awslabs/python-deequ,
+Pandera,data validation,choice,,false,unionai-oss/pandera,
+jsonschema-rs,data validation,choice,,false,Stranger6667/jsonschema,
+marshmallow-enum,data validation,add-on,marshmallow,false,justanr/marshmallow_enum,obsolete since marshmallow 3.18 (built-in Enum field); GitHub repo archived
+xmlschema,data validation,choice,,false,sissaschool/xmlschema,XML Schema validation; mixed
+jaxtyping,data validation,choice,,false,patrick-kidger/jaxtyping,array shape/dtype annotations checked at runtime via beartype or typeguard; mixed (ML libraries)
+Databricks DQX,data validation,choice,,false,databrickslabs/dqx,data quality checks for PySpark/Databricks dataframes
+Voluptuous,data validation,choice,,false,alecthomas/voluptuous,
+prance,data validation,choice,,false,RonnyPfannschmidt/prance,mixed: dependency of semantic-kernel
+marshmallow-sqlalchemy,data validation,add-on,marshmallow,false,marshmallow-code/marshmallow-sqlalchemy,
+check-jsonschema,data validation,add-on,jsonschema,false,python-jsonschema/check-jsonschema,
+json-schema-to-pydantic,data validation,add-on,Pydantic,false,richard-gyiko/json-schema-to-pydantic,
+marshmallow-dataclass,data validation,add-on,marshmallow,false,lovasoa/marshmallow_dataclass,
+Cerberus,data validation,choice,,false,pyeve/cerberus,
+openapi-core,data validation,choice,,false,python-openapi/openapi-core,mixed: dependency of semantic-kernel
+runtype,data validation,choice,,false,erezsh/runtype,
+marshmallow-oneofschema,data validation,add-on,marshmallow,false,marshmallow-code/marshmallow-oneofschema,
+protovalidate,data validation,choice,,false,bufbuild/protovalidate-py,
+pykwalify,data validation,choice,,false,Grokzen/pykwalify,
+Yamale,data validation,choice,,false,23andMe/Yamale,
+pySHACL,data validation,choice,,false,RDFLib/pySHACL,
+webargs,data validation,add-on,marshmallow,false,marshmallow-code/webargs,
+dataclass-wizard,data validation,choice,,false,rnag/dataclass-wizard,
+Soda Core,data validation,choice,,false,sodadata/soda-core,
+DataComPy,data validation,choice,,false,capitalone/datacompy,
+flask-marshmallow,data validation,add-on,marshmallow,false,marshmallow-code/flask-marshmallow,
+Patito,data validation,choice,,false,JakobGM/patito,
+marshmallow-jsonschema,data validation,add-on,marshmallow,false,fuhrysteve/marshmallow-jsonschema,
+pyserde,data validation,choice,,false,yukinarit/pyserde,
+deal,data validation,choice,,false,life4/deal,
+dataclasses-avroschema,data validation,choice,,false,marcosschroh/dataclasses-avroschema,
+trafaret,data validation,choice,,false,Deepwalker/trafaret,
+Frictionless,data validation,choice,,false,frictionlessdata/frictionless-py,
+swagger-spec-validator,data validation,choice,,false,Yelp/swagger_spec_validator,mixed: dependency of bravado-core
+Truthound,data validation,choice,,false,seadonggyun4/truthound,
+zope.schema,data validation,choice,,false,zopefoundation/zope.schema,
+jsons,data validation,choice,,false,ramonhagenaars/jsons,
+serpyco-rs,data validation,choice,,false,ermakov-oleg/serpyco-rs,
+databind,data validation,choice,,false,NiklasRosenstein/python-databind,
+Probatio,data validation,choice,,false,frenck/probatio,
+Schematics,data validation,choice,,false,schematics/schematics,
+icontract,data validation,choice,,false,Parquery/icontract,
+jschon,data validation,choice,,false,marksparkza/jschon,GitHub repo archived
+Spark Expectations,data validation,choice,,false,Nike-Inc/spark-expectations,
+tdda,data validation,choice,,false,tdda/tdda,
+dataframely,data validation,choice,,false,Quantco/dataframely,
+warlock,data validation,choice,,false,bcwaldon/warlock,JSON-Schema-backed object models; mostly pulled by python-glanceclient (OpenStack)
+typing-validation,data validation,choice,,false,hashberg-io/typing-validation,runtime validation against type hints; mostly pulled by multiformats
+desert,data validation,choice,,false,python-desert/desert,
+adaptix,data validation,choice,,false,reagento/adaptix,
+cuallee,data validation,choice,,false,canimus/cuallee,
+apischema,data validation,choice,,false,wyfo/apischema,
+colander,data validation,choice,,false,Pylons/colander,
+FormEncode,data validation,choice,,false,formencode/formencode,
+dataclasses-jsonschema,data validation,choice,,false,s-knibbs/dataclasses-jsonschema,unmaintained; GitHub repo archived
+whylogs,data validation,choice,,false,whylabs/whylogs,
+Pointblank,data validation,choice,,false,posit-dev/pointblank,
+trycast,data validation,choice,,false,davidfstr/trycast,
+JSON Structure,data validation,choice,,false,json-structure/sdk,
+frfr,data validation,choice,,false,joshgreaves/frfr,
+typesystem,data validation,choice,,false,encode/typesystem,archived; GitHub repo archived
+Sourcemeta JSON Schema CLI,data validation,choice,,false,sourcemeta/jsonschema,JSON Schema validate/lint/test CLI (C++ binary shipped via PyPI)
+strictly_typed_pandas,data validation,choice,,false,nanne-aben/strictly_typed_pandas,typed DataFrame[Schema] annotations with runtime checks
+Data Validation Tool (Google),data validation,choice,,false,GoogleCloudPlatform/professional-services-data-validator,
+daffy,data validation,choice,,false,vertti/daffy,decorators that validate DataFrame columns and dtypes (pandas/Polars via narwhals)
+dhi,data validation,choice,,false,justrach/dhi,
+odin,data validation,choice,,true,python-odin/odin,
+pandas,dataframes,choice,,false,pandas-dev/pandas,
+PyArrow,dataframes,choice,,false,apache/arrow,"mixed: also pulled in by pandas users, Streamlit, datasets and others"
+Narwhals,dataframes,choice,,false,narwhals-dev/narwhals,
+DuckDB,dataframes,choice,,false,duckdb/duckdb,
+Polars,dataframes,choice,,false,pola-rs/polars,
+py4j,dataframes,dependency,PySpark,false,py4j/py4j,
+PySpark,dataframes,choice,,false,apache/spark,
+Dask,dataframes,choice,,false,dask/dask,
+pandas-stubs,dataframes,add-on,pandas,false,pandas-dev/pandas-stubs,
+swifter,dataframes,add-on,pandas,false,jmcarpenter2/swifter,
+dask-expr,dataframes,dependency,Dask,false,dask/dask-expr,
+geopandas,dataframes,add-on,pandas,false,geopandas/geopandas,
+xarray,dataframes,choice,,false,pydata/xarray,
+snowflake-snowpark-python,dataframes,choice,,false,snowflakedb/snowpark-python,
+distributed,dataframes,add-on,Dask,false,dask/distributed,
+chdb,dataframes,choice,,false,chdb-io/chdb,
+Ibis,dataframes,choice,,false,ibis-project/ibis,
+pandasql,dataframes,add-on,pandas,false,yhat/pandasql,SQL over pandas via SQLite; unmaintained; GitHub repo archived
+fugue,dataframes,choice,,false,fugue-project/fugue,
+findspark,dataframes,add-on,PySpark,false,minrk/findspark,
+apache-sedona,dataframes,choice,,false,apache/sedona,
+Modin,dataframes,choice,,false,modin-project/modin,
+petl,dataframes,choice,,false,petl-developers/petl,
+rioxarray,dataframes,add-on,xarray,false,vylor/rioxarray,
+ydata-profiling,dataframes,add-on,pandas,false,Data-Centric-AI-Community/fg-data-profiling,
+DataFusion,dataframes,choice,,false,apache/datafusion,
+Daft,dataframes,choice,,false,Eventual-Inc/Daft,
+pandarallel,dataframes,add-on,pandas,false,nalepae/pandarallel,
+typedspark,dataframes,add-on,PySpark,false,kaiko-ai/typedspark,
+koalas,dataframes,choice,,false,databricks/koalas,pandas API on Spark; archived (merged into pyspark.pandas); last release 2021
+cudf,dataframes,choice,,false,NVIDIA/cudf,
+bigframes,dataframes,choice,,false,google/bigframes,
+dataframe-image,dataframes,add-on,pandas,false,dexplo/dataframe_image,
+pyjanitor,dataframes,add-on,pandas,false,pyjanitor-devs/pyjanitor,
+sqlframe,dataframes,choice,,false,eakmanrq/sqlframe,
+opensearch-py-ml,dataframes,choice,,false,opensearch-project/opensearch-py-ml,
+sail,dataframes,choice,,false,lakehq/sail,
+opteryx,dataframes,choice,,false,mabel-dev/opteryx,
+pystarburst,dataframes,choice,,false,starburstdata/pystarburst-examples,
+bodo,dataframes,choice,,false,bodo-ai/Bodo,
+datatable,dataframes,choice,,false,h2oai/datatable,
+dfply,dataframes,choice,,false,kieferk/dfply,
+pathway,dataframes,choice,,false,pathwaycom/pathway,
+iris,dataframes,choice,,false,SciTools/iris,
+deephaven,dataframes,choice,,false,deephaven/deephaven-core,
+eland,dataframes,choice,,false,elastic/eland,
+FireDucks,dataframes,choice,,false,fireducks-dev/fireducks,
+sparkless,dataframes,choice,,false,eddiethedean/robin-sparkless,
+Vaex,dataframes,choice,,false,vaexio/vaex,
+siuba,dataframes,choice,,false,machow/siuba,
+datar,dataframes,choice,,false,pwwang/datar,
+static-frame,dataframes,choice,,false,static-frame/static-frame,
+smallpond,dataframes,choice,,false,deepseek-ai/smallpond,
+xorbits,dataframes,choice,,false,xorbitsai/xorbits,Distributed pandas/numpy API (successor of Mars); GitHub repo archived
+tabeline,dataframes,choice,,true,drhagen/tabeline,
+glaredb,dataframes,choice,,true,GlareDB/glaredb,
+riptable,dataframes,choice,,true,rtosholdings/riptable,
+kombu,orchestration,dependency,Celery,false,celery/kombu,
+billiard,orchestration,dependency,Celery,false,celery/billiard,
+Celery,orchestration,choice,,false,celery/celery,
+Temporal SDK,orchestration,choice,,false,temporalio/sdk-python,
+nexus-rpc,orchestration,dependency,Temporal SDK,false,nexus-rpc/sdk-python,dependency of recent temporalio (verify)
+APScheduler,orchestration,choice,,false,agronholm/apscheduler,
+dbt-adapters,orchestration,dependency,dbt,false,dbt-labs/dbt-adapters,
+dbt,orchestration,choice,,false,dbt-labs/dbt,
+Ray,orchestration,choice,,false,ray-project/ray,
+huey,orchestration,choice,,false,coleifer/huey,
+RQ,orchestration,choice,,false,rq/rq,
+kfp,orchestration,choice,,false,kubeflow/pipelines,
+Dagster,orchestration,choice,,false,dagster-io/dagster,
+Prefect,orchestration,choice,,false,PrefectHQ/prefect,
+flower,orchestration,add-on,Celery,false,mher/flower,
+dagster-webserver,orchestration,dependency,Dagster,false,dagster-io/dagster,
+django-celery-beat,orchestration,add-on,Celery,false,celery/django-celery-beat,
+dbt-snowflake,orchestration,add-on,dbt,false,dbt-labs/dbt-adapters,
+schedule,orchestration,choice,,false,dbader/schedule,
+dlt,orchestration,choice,,false,dlt-hub/dlt,
+Apache Airflow,orchestration,choice,,false,apache/airflow,
+apache-airflow-providers-snowflake,orchestration,add-on,Apache Airflow,false,apache/airflow,
+celery-redbeat,orchestration,add-on,Celery,false,sibson/redbeat,
+arq,orchestration,choice,,false,python-arq/arq,
+dbt-postgres,orchestration,add-on,dbt,false,dbt-labs/dbt-adapters,
+apache-airflow-providers-ssh,orchestration,add-on,Apache Airflow,false,apache/airflow,
+dbos,orchestration,choice,,false,dbos-inc/dbos-transact-py,
+apache-airflow-providers-slack,orchestration,add-on,Apache Airflow,false,apache/airflow,
+apache-airflow-providers-mysql,orchestration,add-on,Apache Airflow,false,apache/airflow,
+django-celery-results,orchestration,add-on,Celery,false,celery/django-celery-results,
+dbt-bigquery,orchestration,add-on,dbt,false,dbt-labs/dbt-adapters,
+apache-airflow-providers-cncf-kubernetes,orchestration,add-on,Apache Airflow,false,apache/airflow,
+procrastinate,orchestration,choice,,false,procrastinate-org/procrastinate,
+apache-beam,orchestration,choice,,false,apache/beam,
+apache-airflow-core,orchestration,dependency,Apache Airflow,false,apache/airflow,
+hatchet,orchestration,choice,,false,hatchet-dev/hatchet,
+taskiq,orchestration,choice,,false,taskiq-python/taskiq,
+Dramatiq,orchestration,choice,,false,Bogdanp/dramatiq,
+Kedro,orchestration,choice,,false,kedro-org/kedro,
+hera,orchestration,choice,,false,argoproj-labs/hera,
+inngest,orchestration,choice,,false,inngest/inngest-py,
+Flyte,orchestration,choice,,false,flyteorg/flytekit,
+Luigi,orchestration,choice,,false,spotify/luigi,
+restate-sdk,orchestration,choice,,false,restatedev/sdk-python,
+django-tasks,orchestration,choice,,false,RealOrangeOne/django-tasks,
+pgqueuer,orchestration,choice,,false,janbjorge/pgqueuer,
+azure-functions-durable,orchestration,choice,,false,Azure/azure-functions-durable-python,
+sqlmesh,orchestration,choice,,false,SQLMesh/sqlmesh,
+django-q2,orchestration,choice,,false,django-q2/django-q2,
+Metaflow,orchestration,choice,,false,Netflix/metaflow,
+doit,orchestration,choice,,false,pydoit/doit,
+airbyte,orchestration,choice,,false,airbytehq/PyAirbyte,
+hamilton,orchestration,choice,,false,apache/hamilton,
+saq,orchestration,choice,,false,tobymao/saq,
+faust-streaming,orchestration,choice,,false,faust-streaming/faust,
+snakemake,orchestration,choice,,false,snakemake/snakemake,
+ZenML,orchestration,choice,,false,zenml-io/zenml,
+apache-flink,orchestration,choice,,false,apache/flink,
+cwltool,orchestration,choice,,false,common-workflow-language/cwltool,
+cwl-utils,orchestration,dependency,cwltool,false,common-workflow-language/cwl-utils,
+aiocron,orchestration,choice,,false,gawel/aiocron,
+conductor-python,orchestration,choice,,false,conductor-oss/python-sdk,
+lithops,orchestration,choice,,false,lithops-cloud/lithops,
+spiffworkflow,orchestration,choice,,false,sartography/SpiffWorkflow,
+taskflow,orchestration,choice,,false,openstack/taskflow,OpenStack workflow library; mixed (pulled by OpenStack services)
+quixstreams,orchestration,choice,,false,quixio/quix-streams,
+django-background-tasks,orchestration,choice,,false,django-background-tasks/django-background-tasks,
+meltano,orchestration,choice,,false,meltano/meltano,
+dex-python-sdk,orchestration,choice,,false,superdurable/dex,
+oban,orchestration,choice,,false,oban-bg/oban-py,
+streaq,orchestration,choice,,false,tastyware/streaq,
+barca,orchestration,choice,,false,barca-orc/barca,
+django-q,orchestration,choice,,false,Koed00/django-q,
+bytewax,orchestration,choice,,false,bytewax/bytewax,
+pyzeebe,orchestration,choice,,false,camunda-community-hub/pyzeebe,
+chancy,orchestration,choice,,false,TkTech/chancy,
+polyaxon,orchestration,choice,,false,polyaxon/polyaxon,
+parsl,orchestration,choice,,false,Parsl/parsl,
+mage-ai,orchestration,choice,,false,mage-ai/mage-ai,
+mlrun,orchestration,choice,,false,mlrun/mlrun,
+rivers,orchestration,choice,,false,ion-elgreco/rivers,
+repid,orchestration,choice,,false,aleksul/repid,
+camunda-orchestration-sdk,orchestration,choice,,false,camunda/orchestration-cluster-api-python,
+datajoint,orchestration,choice,,false,datajoint/datajoint-python,
+dags,orchestration,choice,,false,OpenSourceEconomics/dags,
+tierkreis,orchestration,choice,,false,Quantinuum/tierkreis,
+hpcflow,orchestration,choice,,false,hpcflow/hpcflow,
+tfx,orchestration,choice,,false,tensorflow/tfx,
+covalent,orchestration,choice,,false,AgnostiqHQ/covalent,
+remoulade,orchestration,choice,,false,wiremind/remoulade,
+flowtask,orchestration,choice,,false,,
+pydflow,orchestration,choice,,false,deepmodeling/dflow,
+toil,orchestration,choice,,false,DataBiosphere/toil,
+pipefunc,orchestration,choice,,false,pipefunc/pipefunc,
+surreal-commands,orchestration,choice,,false,lfnovo/surreal-commands,Celery-like task queue on SurrealDB; mixed (pulled by open-notebook)
+opengris-scaler,orchestration,choice,,false,finos/opengris-scaler,
+flexiq,orchestration,choice,,false,ByteVeda/flexiq,
+pegasus-wms,orchestration,choice,,false,pegasus-isi/pegasus,
+postgres-tq,orchestration,choice,,false,flix-tech/postgres-tq,
+orchestrator-core,orchestration,choice,,false,workfloworchestrator/orchestrator-core,
+joeflow,orchestration,choice,,false,codingjoe/joeflow,
+radical-pilot,orchestration,choice,,false,radical-cybertools/radical.pilot,
+rocketry,orchestration,choice,,false,Miksus/rocketry,
+kew,orchestration,choice,,false,justrach/kew,
+tasktiger,orchestration,choice,,false,closeio/tasktiger,
+orca,orchestration,choice,,false,UDST/orca,
+horus-runtime,orchestration,choice,,false,temple-compute/horus-runtime,
+bamboo-engine,orchestration,choice,,false,TencentBlueKing/bamboo-engine,
+pytask,orchestration,choice,,false,pytask-dev/pytask,
+cylc-flow,orchestration,choice,,false,cylc/cylc-flow,
+ploomber,orchestration,choice,,false,ploomber/ploomber,GitHub repo archived
+cronstable,orchestration,choice,,false,ptweezy/cronstable,
+redun,orchestration,choice,,false,insitro/redun,
+kstreams,orchestration,choice,,true,kpn/kstreams,
+sayiir,orchestration,choice,,true,sayiir/sayiir,
+Matplotlib,plotting,choice,,false,matplotlib/matplotlib,
+kiwisolver,plotting,dependency,Matplotlib,false,nucleic/kiwi,
+contourpy,plotting,dependency,Matplotlib,false,contourpy/contourpy,
+cycler,plotting,dependency,Matplotlib,false,matplotlib/cycler,
+Plotly,plotting,choice,,false,plotly/plotly.py,
+Altair,plotting,choice,,false,vega/altair,
+seaborn,plotting,choice,,false,mwaskom/seaborn,
+pydeck,plotting,choice,,false,visgl/deck.gl,deck.gl maps/3D (lives in bindings/pydeck); mixed - hard dep of streamlit (most downloads)
+kaleido,plotting,add-on,Plotly,false,plotly/kaleido,Static image export for plotly via the plotly[kaleido] extra (not a hard dep of plotly); v1 drives Chrome via choreographer; also a hard dep of neuralprophet
+vtk,plotting,choice,,false,Kitware/VTK,3D visualization toolkit; mixed (hard dep of pyvista/mayavi/vedo)
+Bokeh,plotting,choice,,false,bokeh/bokeh,
+vl-convert-python,plotting,add-on,Altair,false,vega/vl-convert,
+branca,plotting,dependency,Folium,false,python-visualization/branca,
+Folium,plotting,choice,,false,python-visualization/folium,
+rerun,plotting,choice,,false,rerun-io/rerun,
+plotext,plotting,choice,,false,piccolomo/plotext,
+pyvis,plotting,choice,,false,WestHealth/pyvis,
+pyvista,plotting,choice,,false,pyvista/pyvista,
+mizani,plotting,dependency,plotnine,false,has2k1/mizani,
+plotnine,plotting,choice,,false,has2k1/plotnine,
+ipympl,plotting,add-on,Matplotlib,false,matplotlib/ipympl,
+wordcloud,plotting,choice,,false,amueller/word_cloud,
+viser,plotting,choice,,false,viser-project/viser,
+cartopy,plotting,choice,,false,SciTools/cartopy,
+PyQtGraph,plotting,choice,,false,pyqtgraph/pyqtgraph,
+corner,plotting,add-on,Matplotlib,false,dfm/corner.py,
+adjusttext,plotting,add-on,Matplotlib,false,Phlya/adjustText,
+pyecharts,plotting,choice,,false,pyecharts/pyecharts,
+HoloViews,plotting,choice,,false,holoviz/holoviews,
+VisPy,plotting,choice,,false,vispy/vispy,
+contextily,plotting,add-on,Matplotlib,false,geopandas/contextily,
+mplcursors,plotting,add-on,Matplotlib,false,anntzer/mplcursors,
+Datashader,plotting,choice,,false,holoviz/datashader,
+Pygal,plotting,choice,,false,Kozea/pygal,
+mpld3,plotting,choice,,false,mpld3/mpld3,
+vegafusion,plotting,add-on,Altair,false,vega/vegafusion,
+matplotlib-venn,plotting,add-on,Matplotlib,false,konstantint/matplotlib-venn,
+mplfinance,plotting,add-on,Matplotlib,false,matplotlib/mplfinance,
+hvPlot,plotting,choice,,false,holoviz/hvplot,
+keplergl,plotting,choice,,false,keplergl/kepler.gl,
+scienceplots,plotting,add-on,Matplotlib,false,garrettj403/SciencePlots,
+yellowbrick,plotting,choice,,false,DistrictDataLabs/yellowbrick,
+missingno,plotting,choice,,false,ResidentMario/missingno,
+pytest-mpl,plotting,add-on,Matplotlib,false,matplotlib/pytest-mpl,
+bqplot,plotting,choice,,false,bqplot/bqplot,Jupyter interactive plots; mixed (dep of geemap/leafmap)
+pygwalker,plotting,choice,,false,Kanaries/pygwalker,
+ipyleaflet,plotting,choice,,false,jupyter-widgets/ipyleaflet,Leaflet maps in Jupyter; mixed (dep of geemap/leafmap)
+pyldavis,plotting,choice,,false,bmabey/pyLDAvis,
+xy,plotting,choice,,false,reflex-dev/xy,
+plotille,plotting,choice,,false,tammoippen/plotille,
+uniplot,plotting,choice,,false,olavolav/uniplot,
+napari,plotting,choice,,false,napari/napari,
+highcharts-core,plotting,choice,,false,highcharts-for-python/highcharts-core,
+basemap,plotting,choice,,false,matplotlib/basemap,Legacy matplotlib maps (superseded by cartopy)
+sweetviz,plotting,choice,,false,fbdesignpro/sweetviz,
+k3d,plotting,choice,,false,K3D-tools/K3D-jupyter,
+Lets-Plot,plotting,choice,,false,JetBrains/lets-plot,
+fury,plotting,choice,,false,fury-gl/fury,
+perspective,plotting,choice,,false,perspective-dev/perspective,
+leafmap,plotting,choice,,false,opengeos/leafmap,
+geemap,plotting,choice,,false,gee-community/geemap,
+marsilea,plotting,choice,,false,Marsilea-viz/marsilea,
+dtreeviz,plotting,choice,,false,parrt/dtreeviz,
+ipyvolume,plotting,choice,,false,widgetti/ipyvolume,
+pygmt,plotting,choice,,false,GenericMappingTools/pygmt,
+pyx,plotting,choice,,false,pyx-project/pyx,
+visdom,plotting,choice,,false,fossasia/visdom,
+geoviews,plotting,choice,,false,holoviz/geoviews,
+pygfx,plotting,choice,,false,pygfx/pygfx,WGPU render engine; mixed (dep of fastplotlib)
+vedo,plotting,choice,,false,marcomusy/vedo,
+pycirclize,plotting,choice,,false,moshi4/pyCirclize,
+vpython,plotting,choice,,false,vpython/vpython-jupyter,
+lonboard,plotting,choice,,false,developmentseed/lonboard,
+scenepic,plotting,choice,,false,microsoft/scenepic,
+pyqt6-charts,plotting,choice,,false,,
+neo4j-viz,plotting,choice,,false,neo4j/python-graph-visualization,
+plotpy,plotting,choice,,false,PlotPyStack/PlotPy,
+livelossplot,plotting,choice,,false,stared/livelossplot,
+hiplot,plotting,choice,,false,facebookresearch/hiplot,Parallel-coordinates plots for HPO results; last release 2022; GitHub repo archived
+pyobsplot,plotting,choice,,false,juba/pyobsplot,
+graphistry,plotting,choice,,false,graphistry/pygraphistry,
+itkwidgets,plotting,choice,,false,InsightSoftwareConsortium/itkwidgets,
+iplotx,plotting,choice,,false,fabilab/iplotx,
+ultraplot,plotting,choice,,false,Ultraplot/UltraPlot,
+jupyter-scatter,plotting,choice,,false,flekschas/jupyter-scatter,
+pyqt6-datavisualization,plotting,choice,,false,,
+datamapplot,plotting,choice,,false,TutteInstitute/datamapplot,
+mayavi,plotting,choice,,false,enthought/mayavi,
+autoviz,plotting,choice,,false,AutoViML/AutoViz,
+fastplotlib,plotting,choice,,false,fastplotlib/fastplotlib,
+chartkick,plotting,choice,,false,ankane/chartkick.py,
+ggsql,plotting,choice,,false,posit-dev/ggsql,"Grammar-of-graphics SQL extension (Posit), renders via altair; new (Feb 2026); Python bindings in posit-dev/ggsql-python"
+chaco,plotting,choice,,false,enthought/chaco,
+chartify,plotting,choice,,true,spotify/chartify,
+toyplot,plotting,choice,,true,sandialabs/toyplot,
+geoplot,plotting,choice,,true,ResidentMario/geoplot,
+pluggy,testing,dependency,pytest,false,pytest-dev/pluggy,
+pytest,testing,choice,,false,pytest-dev/pytest,
+iniconfig,testing,dependency,pytest,false,pytest-dev/iniconfig,
+Coverage.py,testing,choice,,false,coveragepy/coveragepy,mixed: pytest-cov requires it
+pytest-asyncio,testing,add-on,pytest,false,pytest-dev/pytest-asyncio,
+pytest-cov,testing,add-on,pytest,false,pytest-dev/pytest-cov,
+pytest-xdist,testing,add-on,pytest,false,pytest-dev/pytest-xdist,
+Playwright,testing,choice,,false,microsoft/playwright-python,
+pytest-timeout,testing,add-on,pytest,false,pytest-dev/pytest-timeout,
+pytest-json-ctrf,testing,add-on,pytest,false,infopulse/pytest-common-test-report-json,CTRF JSON report; volume looks CI-inflated - check
+pytest-mock,testing,add-on,pytest,false,pytest-dev/pytest-mock,
+Faker,testing,choice,,false,joke2k/faker,
+Hypothesis,testing,choice,,false,HypothesisWorks/hypothesis,
+responses,testing,choice,,false,getsentry/responses,
+moto,testing,choice,,false,getmoto/moto,
+pytest-rerunfailures,testing,add-on,pytest,false,pytest-dev/pytest-rerunfailures,
+fakeredis,testing,choice,,false,cunla/fakeredis-py,mixed: also used as an in-memory Redis outside tests
+freezegun,testing,choice,,false,spulec/freezegun,
+Testcontainers,testing,choice,,false,testcontainers/testcontainers-python,
+pytest-split,testing,add-on,pytest,false,jerry-git/pytest-split,
+RESPX,testing,choice,,false,lundberg/respx,
+Selenium,testing,choice,,false,SeleniumHQ/selenium,mixed: much use is scraping/automation
+diff-cover,testing,choice,,false,Bachmann1234/diff_cover,
+pytest-django,testing,add-on,pytest,false,pytest-dev/pytest-django,
+factory_boy,testing,choice,,false,FactoryBoy/factory_boy,
+pytest-env,testing,add-on,pytest,false,pytest-dev/pytest-env,
+time-machine,testing,choice,,false,adamchainz/time-machine,
+mock,testing,choice,,false,testing-cabal/mock,backport of unittest.mock; many legacy dependency pins
+requests-mock,testing,choice,,false,jamielennox/requests-mock,
+tox,testing,choice,,false,tox-dev/tox,
+pytest-html,testing,add-on,pytest,false,pytest-dev/pytest-html,
+VCR.py,testing,choice,,false,kevin1024/vcrpy,
+parameterized,testing,choice,,false,wolever/parameterized,
+pytest-repeat,testing,add-on,pytest,false,pytest-dev/pytest-repeat,
+syrupy,testing,choice,,false,syrupy-project/syrupy,
+Polyfactory,testing,choice,,false,litestar-org/polyfactory,
+pyproject-api,testing,dependency,tox,false,tox-dev/pyproject-api,
+Locust,testing,choice,,false,locustio/locust,
+mongomock,testing,choice,,false,mongomock/mongomock,
+mutmut,testing,choice,,false,boxed/mutmut,
+unittest-xml-reporting,testing,choice,,false,xmlrunner/unittest-xml-reporting,
+Appium Python Client,testing,choice,,false,appium/python-client,
+Schemathesis,testing,choice,,false,schemathesis/schemathesis,
+aioresponses,testing,choice,,false,pnuckowski/aioresponses,
+nose,testing,choice,,false,nose-devs/nose,dead since 2015; legacy pins only
+nox,testing,choice,,false,wntrblm/nox,
+behave,testing,choice,,false,behave/behave,
+Robot Framework,testing,choice,,false,robotframework/robotframework,
+pyfakefs,testing,choice,,false,pytest-dev/pyfakefs,
+dirty-equals,testing,choice,,false,samuelcolvin/dirty-equals,
+pyATS,testing,choice,,false,CiscoTestAutomation/pyats,
+Mimesis,testing,choice,,false,lk-geimfari/mimesis,
+inline-snapshot,testing,choice,,false,15r10nk/inline-snapshot,
+PyHamcrest,testing,choice,,false,hamcrest/PyHamcrest,
+testfixtures,testing,choice,,false,simplistix/testfixtures,
+model_bakery,testing,choice,,false,model-bakers/model_bakery,
+chispa,testing,choice,,false,MrPowers/chispa,
+kgb,testing,choice,,false,beanbaginc/kgb,
+trustme,testing,choice,,false,python-trio/trustme,
+CrossHair,testing,choice,,false,pschanely/CrossHair,
+Pact,testing,choice,,false,pact-foundation/pact-python,
+ddt,testing,choice,,false,datadriventests/ddt,
+mockito,testing,choice,,false,kaste/mockito-python,
+testtools,testing,choice,,false,testing-cabal/testtools,
+pywinauto,testing,choice,,false,pywinauto/pywinauto,
+assertpy,testing,choice,,false,assertpy/assertpy,
+WebTest,testing,choice,,false,Pylons/webtest,
+SeleniumBase,testing,choice,,false,seleniumbase/SeleniumBase,
+Codecov CLI,testing,choice,,false,codecov/codecov-cli,
+xdoctest,testing,choice,,false,Erotemic/xdoctest,
+HTTPretty,testing,choice,,false,gabrielfalcao/HTTPretty,
+Cosmic Ray,testing,choice,,false,sixty-north/cosmic-ray,
+LocalStack,testing,choice,,false,localstack/localstack,"localstack; localstack-core; localstack-ext; local AWS emulator for tests; localstack = CLI (runs the Docker image); localstack-core/-ext are the runtime (ext installs core), mostly image builds - do not sum, use localstack; GitHub repo archived"
+Pyppeteer,testing,choice,,false,pyppeteer/pyppeteer,unmaintained; mostly scraping
+nose2,testing,choice,,false,nose-devs/nose2,
+WireMock Python,testing,choice,,false,wiremock/python-wiremock,
+cassetter,testing,choice,,false,Kludex/cassetter,
+fixtures,testing,choice,,false,testing-cabal/fixtures,
+Sybil,testing,choice,,false,simplistix/sybil,
+SlipCover,testing,choice,,false,plasma-umass/slipcover,
+rtest,testing,choice,,false,hughhan1/rtest,
+pook,testing,choice,,false,h2non/pook,
+fakesnow,testing,choice,,false,tekumara/fakesnow,
+testresources,testing,choice,,false,testing-cabal/testresources,
+snapshottest,testing,choice,,false,syrusakbary/snapshottest,
+Applitools Eyes,testing,choice,,false,,"eyes-selenium; eyes-playwright; eyes-images; eyes-robotframework; visual regression testing SDKs (commercial); separate entry packages, each pulls eyes-common; old repo applitools/eyes.sdk.python archived"
+testscenarios,testing,choice,,false,testing-cabal/testscenarios,
+Splinter,testing,choice,,false,cobrateam/splinter,
+Taurus,testing,choice,,false,Blazemeter/taurus,
+airspeed velocity,testing,choice,,false,airspeed-velocity/asv,
+concurrencytest,testing,choice,,false,cgoldberg/concurrencytest,
+unittest-parametrize,testing,choice,,false,adamchainz/unittest-parametrize,
+mixer,testing,choice,,false,klen/mixer,
+Atheris,testing,choice,,false,google/atheris,
+pytestarch,testing,choice,,false,zyskarch/pytestarch,
+expects,testing,choice,,false,jaimegildesagredo/expects,
+Tavern,testing,choice,,false,taverntesting/tavern,
+Mobly,testing,choice,,false,google/mobly,
+aiointercept,testing,choice,,false,Polandia94/aiointercept,aiohttp client mocking via a real test server (aioresponses alternative)
+TAP (tappy),testing,choice,,false,python-tap/tappy,
+Snowfakery,testing,choice,,false,SFDO-Tooling/Snowfakery,"relational fake-data generator (recipes), Salesforce.org; GitHub repo archived"
+mock-alchemy,testing,choice,,false,rajivsarvepalli/mock-alchemy,
+mocket,testing,choice,,false,mindflayer/python-mocket,
+stestr,testing,choice,,false,mtreinish/stestr,
+py-pglite,testing,choice,,false,wey-gu/py-pglite,
+mongomock-ng,testing,choice,,false,engFelipeMonteiro/mongomock-ng,
+pymongo-inmemory,testing,choice,,false,kaizendorks/pymongo_inmemory,
+ApprovalTests,testing,choice,,false,approvals/ApprovalTests.Python,
+flexmock,testing,choice,,false,flexmock/flexmock,
+oidc-provider-mock,testing,choice,,false,geigerzaehler/oidc-provider-mock,
+unittest-parallel,testing,choice,,false,craigahobbs/unittest-parallel,
+sure,testing,choice,,false,gabrielfalcao/sure,
+Mailosaur,testing,choice,,false,mailosaur/mailosaur-python,
+facebook-wda,testing,choice,,false,,
+zope.testbrowser,testing,choice,,false,zopefoundation/zope.testbrowser,
+radish,testing,choice,,false,radish-bdd/radish,
+python-dbusmock,testing,choice,,false,martinpitt/python-dbusmock,
+MiniStack,testing,choice,,false,ministackorg/ministack,
+zope.testrunner,testing,choice,,false,zopefoundation/zope.testrunner,
+labgrid,testing,choice,,false,labgrid-project/labgrid,
+async-solipsism,testing,choice,,false,bmerry/async-solipsism,
+testgres,testing,choice,,false,postgrespro/testgres,
+aioresponses-ng,testing,choice,,false,MountainGod2/aioresponses-ng,
+ArchUnitPython,testing,choice,,false,LukasNiessen/ArchUnitPython,
+Karva,testing,choice,,false,MatthewMckee4/karva,
+equals,testing,choice,,false,smartfastlabs/equals,
+asserts,testing,choice,,false,srittau/python-asserts,
+logot,testing,choice,,false,etianen/logot,
+Betamax,testing,choice,,false,betamaxpy/betamax,
+scripttest,testing,choice,,false,pypa/scripttest,
+mockafka-py,testing,choice,,false,alm0ra/mockafka-py,
+Pynguin,testing,choice,,false,se2p/pynguin,
+openmock,testing,choice,,false,matthewdeanmartin/openmock,
+tracecov,testing,choice,,false,schemathesis/tracecov,
+Hegel,testing,choice,,false,hegeldev/hegel,"hegeltest; hegel-core; property-based testing from the Hypothesis creator; hegeltest is the Python frontend, hegel-core the Hypothesis-based engine also fetched by non-Python Hegel clients (most of its downloads); hegel-core repo archived/merged"
+Sealights Python agent,testing,choice,,false,,
+Antithesis SDK,testing,choice,,false,antithesishq/antithesis-sdk-python,
+nose-py3,testing,choice,,false,,
+TextTest,testing,choice,,false,texttest/texttest,
+Helium,testing,choice,,false,mherrmann/helium,
+AutoFaker,testing,choice,,false,christianhelle/autofaker,
+testrepository,testing,choice,,false,testing-cabal/testrepository,
+Airtest,testing,choice,,false,AirtestProject/Airtest,
+TestFlows,testing,choice,,false,,
+Green,testing,choice,,false,CleanCut/green,
+fest,testing,choice,,false,sakost/fest,
+ScreenPy,testing,choice,,false,ScreenPyHQ/screenpy,
+mbtest,testing,choice,,false,brunns/mbtest,
+Virtue,testing,choice,,false,Julian/Virtue,
+MockServer Python client,testing,choice,,false,mock-server/mockserver-monorepo,
+niquests-mock,testing,choice,,false,0x12th/niquests-mock,
+Avocado,testing,choice,,false,avocado-framework/avocado,
+chainmock,testing,choice,,false,ollipa/chainmock,
+testflo,testing,choice,,false,,
+fauxfactory,testing,choice,,false,omaciel/fauxfactory,
+decoy,testing,choice,,false,mcous/decoy,
+twill,testing,choice,,false,twill-tools/twill,
+localstripe,testing,choice,,false,adrienverge/localstripe,
+OpenHTF,testing,choice,,false,google/openhtf,
+Gabbi,testing,choice,,false,cdent/gabbi,
+Toolium,testing,choice,,false,Telefonica/toolium,
+Fandango,testing,choice,,false,fandango-fuzzer/fandango,
+logassert,testing,choice,,false,facundobatista/logassert,
+scipy-doctest,testing,choice,,false,scipy/scipy_doctest,
+Vedro,testing,choice,,false,vedro-universe/vedro,
+riot,testing,choice,,false,,
+Stoobly agent,testing,choice,,false,Stoobly/stoobly-agent,
+dogtail,testing,choice,,false,,Linux desktop GUI testing via AT-SPI (repo on GitLab)
+Selene,testing,choice,,false,yashaka/selene,
+aiolocust,testing,choice,,false,locustio/aiolocust,
+swagger-coverage-tool,testing,choice,,false,Nikita-Filonov/swagger-coverage-tool,
+testix,testing,choice,,false,haarcuba/testix,
+jj,testing,choice,,false,jj-mock/jj,
+cli-test-helpers,testing,choice,,false,painless-software/python-cli-test-helpers,
+Slash,testing,choice,,false,getslash/slash,
+KMock,testing,choice,,false,nolar/kmock,
+HttpRunner,testing,choice,,false,httprunner/httprunner,
+pyt,testing,choice,,false,Jaymon/pyt,
+fake.py,testing,choice,,false,barseghyanartur/fake.py,dependency-free fake data generator (Faker alternative)
+pifpaf,testing,choice,,false,jd/pifpaf,
+expectise,testing,choice,,false,tcassou/expectise,
+bqemulator,testing,choice,,false,jjviscomi/bqemulator,
+ducktape,testing,choice,,false,confluentinc/ducktape,
+Alumnium,testing,choice,,false,alumnium-hq/alumnium,
+Optics Framework,testing,choice,,false,mozarkai/optics-framework,
+byexample,testing,choice,,true,byexamples/byexample,
+Ward,testing,choice,,true,darrenburns/ward,likely small; GitHub repo archived
+openapi-mock,testing,choice,,true,adamtheturtle/openapi-mock,serve an OpenAPI spec as a mock via respx/responses/httpx2
+pepe,testing,choice,,true,omarmhaimdat/pepe,
+rustest,testing,choice,,true,Apex-Engineers-Inc/rustest,
+paramiko-mock,testing,choice,,true,ghhwer/paramiko-ssh-mock,
+testdata,testing,choice,,true,Jaymon/testdata,
+Starlette,web frameworks,dependency,FastAPI,false,Kludex/starlette,mixed: most installs come with FastAPI
+FastAPI,web frameworks,choice,,false,fastapi/fastapi,
+werkzeug,web frameworks,dependency,Flask,false,pallets/werkzeug,
+Flask,web frameworks,choice,,false,pallets/flask,
+asgiref,web frameworks,dependency,Django,false,django/asgiref,
+Tornado,web frameworks,choice,,false,tornadoweb/tornado,
+Django,web frameworks,choice,,false,django/django,
+flask-cors,web frameworks,add-on,Flask,false,corydolphin/flask-cors,
+Django REST framework,web frameworks,add-on,Django,false,encode/django-rest-framework,
+django-cors-headers,web frameworks,add-on,Django,false,adamchainz/django-cors-headers,
+flask-login,web frameworks,add-on,Flask,false,maxcountryman/flask-login,partly via airflow
+django-filter,web frameworks,add-on,Django,false,carltongibson/django-filter,
+django-extensions,web frameworks,add-on,Django,false,django-extensions/django-extensions,
+django-storages,web frameworks,add-on,Django,false,jschneier/django-storages,
+flask-sqlalchemy,web frameworks,add-on,Flask,false,pallets-eco/flask-sqlalchemy,
+Bottle,web frameworks,choice,,false,bottlepy/bottle,
+flask-wtf,web frameworks,add-on,Flask,false,pallets-eco/flask-wtf,partly via airflow
+flask-limiter,web frameworks,add-on,Flask,false,alisaifee/flask-limiter,partly via airflow
+Django Ninja,web frameworks,add-on,Django,false,vitalik/django-ninja,
+flask-appbuilder,web frameworks,add-on,Flask,false,dpgaspar/Flask-AppBuilder,mostly via airflow (fab provider)/superset
+webob,web frameworks,dependency,Pyramid,false,Pylons/webob,
+connexion,web frameworks,choice,,false,spec-first/connexion,
+Quart,web frameworks,choice,,false,pallets/quart,
+cheroot,web frameworks,dependency,CherryPy,false,cherrypy/cheroot,
+Litestar,web frameworks,choice,,false,litestar-org/litestar,
+Falcon,web frameworks,choice,,false,falconry/falcon,
+Pyramid,web frameworks,choice,,false,Pylons/pyramid,
+Sanic,web frameworks,choice,,false,sanic-org/sanic,
+CherryPy,web frameworks,choice,,false,cherrypy/cherrypy,
+fasthtml,web frameworks,choice,,false,AnswerDotAI/fasthtml,
+chalice,web frameworks,choice,,false,aws/chalice,
+pecan,web frameworks,choice,,false,pecan/pecan,mostly OpenStack
+zope,web frameworks,choice,,false,zopefoundation/Zope,mostly via Plone
+klein,web frameworks,choice,,false,twisted/klein,
+blacksheep,web frameworks,choice,,false,Neoteroi/BlackSheep,
+baize,web frameworks,dependency,kui,false,abersheeran/baize,
+hug,web frameworks,choice,,false,hugapi/hug,unmaintained; legacy downloads
+web.py,web frameworks,choice,,false,webpy/webpy,
+Robyn,web frameworks,choice,,false,sparckles/Robyn,
+kui,web frameworks,choice,,false,abersheeran/kui,
+navigator-api,web frameworks,choice,,false,phenobarbital/navigator,
+eve,web frameworks,choice,,false,pyeve/eve,
+tina4-python,web frameworks,choice,,false,tina4stack/tina4-python,zero-dependency framework; about 577 releases so mirror traffic inflates the count
+air,web frameworks,choice,,false,feldroy/air,Feldroy (Two Scoops authors); built on FastAPI/Starlette so it could also count as a fastapi add-on; GitHub repo archived
+lilya,web frameworks,choice,,false,dymmond/lilya,
+masonite,web frameworks,choice,,false,MasoniteFramework/masonite,
+flama,web frameworks,choice,,false,vortico/flama,
+ravyn,web frameworks,choice,,false,dymmond/ravyn,Esmerald was rebranded to Ravyn; check whether esmerald now just installs ravyn (double count)
+apistar,web frameworks,choice,,false,encode/apistar,archived; legacy downloads; GitHub repo archived
+fastrapi,web frameworks,choice,,false,ppmpreetham/fastrapi,
+py4web,web frameworks,choice,,false,web2py/py4web,
+responder,web frameworks,choice,,false,kennethreitz/responder,
+socketify,web frameworks,choice,,false,cirospaciari/socketify.py,
+microdot,web frameworks,choice,,false,miguelgrinberg/microdot,
+morepath,web frameworks,choice,,false,morepath/morepath,
+plain,web frameworks,choice,,false,dropseed/plain,
+webware-for-python,web frameworks,choice,,false,WebwareForPython/w4py3,legacy framework (Python 3 port)
+turbogears,web frameworks,choice,,true,TurboGears/tg2,
+panther,web frameworks,choice,,true,AliRn76/panther,
+emmett,web frameworks,choice,,true,emmett-framework/emmett,
+emmett55,web frameworks,choice,,true,emmett-framework/emmett55,

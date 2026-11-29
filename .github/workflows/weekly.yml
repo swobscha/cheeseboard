@@ -21,7 +21,7 @@ concurrency: weekly
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 180  # the stars step can wait up to an hour for the API rate limit to reset
     env:
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}  # GitHub API extracts
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}      # gh CLI

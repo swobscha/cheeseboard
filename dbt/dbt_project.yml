@@ -31,5 +31,16 @@ seeds:
       +column_types:
         tool: varchar
         category: varchar
-        pypi_name: varchar
+        role: varchar
+        attached_to: varchar
+        below_floor: boolean
         github_repo: varchar
+        note: varchar
+    tool_packages:
+      +column_types:
+        tool: varchar
+        pypi_name: varchar
+    countries:
+      +column_types:
+        country_code: varchar
+        country_name: varchar

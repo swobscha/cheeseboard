@@ -1,4 +1,6 @@
 -- Daily downloads per package from the ClickPy extracts, with mirror installers removed.
+-- One `xx_downloads` column per country in the `countries` seed.
+-- depends_on: {{ ref('countries') }}
 {{ config(unique_key='download_key') }}
 
 with raw as (
@@ -26,6 +28,8 @@ select
     cast(pip as bigint) as pip_downloads,
     cast(uv as bigint) as uv_downloads,
     cast(poetry as bigint) as poetry_downloads,
-    cast(other as bigint) as other_downloads,
-    cast(ca_downloads - ca_mirror as bigint) as ca_downloads
+    cast(other as bigint) as other_downloads
+    {%- for c in country_codes() %},
+    cast({{ c }}_downloads - {{ c }}_mirror as bigint) as {{ c }}_downloads
+    {%- endfor %}
 from deduped

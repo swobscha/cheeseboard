@@ -26,6 +26,14 @@ startup and the tests, which always scan whole tables, are fixed costs at this s
 | ClickPy | 13 queries (8 weeks each), ~109k result rows; limited by the 60,000 rows/hour quota | 119 min |
 | GitHub stars | 599 API calls | 2.5 min |
 
+## Tool list research (one-time, 2026-11-28, `extract/find_candidates.py`)
+
+| Source | Usage |
+|---|---|
+| ClickPy | 3 queries for the package universe (monthly downloads ≥ 2,000; 90,642 packages), 2 queries for median weekly downloads of candidates (1,661 packages, 2026-W44..W47) |
+| BigQuery | candidate metadata and co-dependencies: billed rows in the log below |
+| GitHub REST API | 1,089 calls (`GET /repos/{repo}`) to check each included repo's current name |
+
 ## BigQuery reference sizes (dry runs, M1)
 
 | Source | Query shape | Bytes |
@@ -58,3 +66,6 @@ The extract scripts append a row per run. Total billed in November 2026 before M
 | 2026-11-20 | `distribution_metadata` releases with tracked deps, 2026-W46 to 2026-W46 | 0.172 GB |
 | 2026-11-23 | `distribution_metadata` releases with tracked deps, 2026-W47 to 2026-W47 | 0.195 GB |
 | 2026-11-28 | `distribution_metadata` releases with tracked deps, 2026-W47 to 2026-W47 | 0.195 GB |
+| 2026-11-28 | `distribution_metadata` candidate discovery: co-dependencies of tracked tools, 2026 | 2.742 GB |
+| 2026-11-28 | `distribution_metadata` candidate discovery: latest summary and classifiers since 2025 | 5.529 GB |
+| 2026-11-29 | `distribution_metadata` releases with tracked deps, 2024-W48 to 2026-W47 | 4.511 GB |

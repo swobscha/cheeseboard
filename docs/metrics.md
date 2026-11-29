@@ -1,5 +1,23 @@
 # Metrics
 
+## The tool list
+
+- **Tools and packages.** `dbt/seeds/tools.csv` has one row per tool, and `dbt/seeds/tool_packages.csv` lists the
+  PyPI packages whose downloads are summed into it, e.g. TensorFlow = `tensorflow` + `tensorflow-cpu`. When one
+  package installs another (LangChain = `langchain` + `langchain-core` + `langchain-community`), one install counts
+  more than once; the sum still tracks the tool's trend.
+- **Role** (`tools.role`):
+  - `choice`: a real alternative within its category. Only these get a category share.
+  - `dependency`: mostly installed because another tool in the category requires it, e.g. httpcore for HTTPX.
+    `attached_to` names that host tool.
+  - `add-on`: extends one tool in the category, e.g. requests-toolbelt for Requests. `attached_to` names it.
+  - Tools that are both chosen and pulled in as dependencies (Pydantic, attrs) stay `choice`, with a `note`.
+- **Floor.** Every real alternative with at least ~1,000 downloads a week is included. Alternatives at
+  ~500-1,000 a week are kept with `below_floor = true`: they only feed Up and coming and the tool profiles.
+- **Coverage.** Per category, the share of the downloads of all real alternatives found that the included tools
+  account for. Candidates came from research lists, PyPI classifiers and summaries, and the packages most often
+  declared next to the category's tools; the record of every candidate is `docs/tool-candidates.csv`.
+
 ## Source definitions
 
 - **Download:** one file download recorded in PyPI's logs, as aggregated by ClickPy. It includes CI and automated
@@ -8,6 +26,10 @@
   z3c.pypimirror, pep381client. These are removed from every metric below and kept in
   `mirror_downloads_excluded` so the removal can be checked.
 - **ISO week:** Monday to Sunday, labelled `YYYY-Www`. Only complete weeks are extracted.
+- **Country:** the country of the downloading IP address, as ClickPy records it. `dbt/seeds/countries.csv` lists
+  Canada plus the 10 countries with the most tracked downloads over 2026-W35..W47. CI runners and cloud regions
+  count where they run (Singapore, Ireland and the Netherlands rank high for that reason), so a country's share
+  describes installs made there, not its developers.
 
 ## PyPI counting change adjustment
 

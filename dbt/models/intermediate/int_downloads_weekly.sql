@@ -1,6 +1,8 @@
--- One row per tool per ISO week.
+-- One row per tool per ISO week, summing the tool's PyPI packages (seed `tool_packages`).
 -- `downloads` and the installer columns are on PyPI's current counting basis: days up to and including the
--- 2026-08-24 counting change are scaled by int_metadata_factors. `downloads_reported` keeps the raw count.
+-- 2026-08-24 counting change are scaled by int_metadata_factors (per package). `downloads_reported` keeps the raw count.
+-- Country columns (`xx_downloads`, one per country in the `countries` seed) use each package's overall factor.
+-- depends_on: {{ ref('countries') }}
 {{ config(unique_key='tool_week_key') }}
 
 {% set change = "date '" ~ var('pypi_count_change_date') ~ "'" %}
@@ -33,7 +35,7 @@ select
     t.category,
     d.week,
     cast(date_trunc('week', min(d.date)) as date) as week_start,  -- ISO weeks start on Monday
-    count(*) as days_with_data,
+    count(distinct d.date) as days_with_data,
     cast(round(sum(d.pip_downloads * d.f_pip + d.uv_downloads * d.f_uv
                    + d.poetry_downloads * d.f_poetry + d.other_downloads * d.f_other)) as bigint) as downloads,
     sum(d.downloads) as downloads_reported,
@@ -41,8 +43,11 @@ select
     cast(round(sum(d.pip_downloads * d.f_pip)) as bigint) as pip_downloads,
     cast(round(sum(d.uv_downloads * d.f_uv)) as bigint) as uv_downloads,
     cast(round(sum(d.poetry_downloads * d.f_poetry)) as bigint) as poetry_downloads,
-    cast(round(sum(d.other_downloads * d.f_other)) as bigint) as other_downloads,
-    cast(round(sum(d.ca_downloads * d.f_total)) as bigint) as ca_downloads
+    cast(round(sum(d.other_downloads * d.f_other)) as bigint) as other_downloads
+    {%- for c in country_codes() %},
+    cast(round(sum(d.{{ c }}_downloads * d.f_total)) as bigint) as {{ c }}_downloads
+    {%- endfor %}
 from daily as d
-join {{ ref('tools') }} as t on t.pypi_name = d.pypi_name
+join {{ ref('tool_packages') }} as p on p.pypi_name = d.pypi_name
+join {{ ref('tools') }} as t on t.tool = p.tool
 group by all

@@ -2,7 +2,7 @@ version: 2
 
 seeds:
   - name: tools
-    description: Tracked Python developer tools, one row per tool.
+    description: Tracked Python developer tools, one row per tool. A tool's PyPI packages are in `tool_packages`.
     columns:
       - name: tool
         data_tests: [unique, not_null]
@@ -13,7 +13,41 @@ seeds:
               arguments:
                 values: ['dataframes', 'web frameworks', 'AI/LLM SDKs', 'ML', 'testing', 'plotting',
                          'data validation', 'orchestration', 'CLI', 'HTTP clients']
+      - name: role
+        description: "`choice` (a real alternative), `dependency` (mostly pulled in by `attached_to`) or `add-on` (extends `attached_to`)."
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['choice', 'dependency', 'add-on']
+      - name: attached_to
+        description: The host tool of a dependency or add-on; empty for choice tools.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('tools')
+                field: tool
+      - name: below_floor
+        description: True for real alternatives under ~1,000 downloads a week, tracked only for Up and coming.
+        data_tests: [not_null]
+
+  - name: countries
+    description: Countries pivoted into their own columns by the ClickPy extract (Canada plus the 10 countries with the most downloads of the tracked tools).
+    columns:
+      - name: country_code
+        data_tests: [unique, not_null]
+      - name: country_name
+        data_tests: [not_null]
+
+  - name: tool_packages
+    description: The PyPI packages whose downloads are summed into each tool, one row per package.
+    columns:
       - name: pypi_name
         data_tests: [unique, not_null]
-      - name: github_repo
-        data_tests: [not_null]
+      - name: tool
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('tools')
+                field: tool
