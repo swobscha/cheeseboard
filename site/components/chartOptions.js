@@ -8,10 +8,14 @@ export const highlightSeries = {
 };
 
 // Zoom into a time range: scroll or pinch on the chart, or drag the slider under it (drag it back out to reset).
+// filterMode 'none' keeps every point, so lines run to the edges of the window instead of stopping at the last
+// point inside it (or vanishing when the window holds one point). Zoom stops at 8 weeks.
+const EIGHT_WEEKS_MS = 8 * 7 * 24 * 3600 * 1000;
+const zoomSettings = { xAxisIndex: 0, filterMode: 'none', minValueSpan: EIGHT_WEEKS_MS };
 export const zoomTime = {
 	dataZoom: [
-		{ type: 'inside', xAxisIndex: 0 },
-		{ type: 'slider', xAxisIndex: 0, height: 20, bottom: 4, labelFormatter: '' }
+		{ type: 'inside', ...zoomSettings },
+		{ type: 'slider', ...zoomSettings, height: 20, bottom: 4, labelFormatter: '' }
 	],
 	grid: { bottom: 44, right: 90 }
 };
