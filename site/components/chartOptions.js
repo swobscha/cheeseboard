@@ -17,5 +17,7 @@ export const zoomTime = {
 		{ type: 'inside', ...zoomSettings },
 		{ type: 'slider', ...zoomSettings, height: 20, bottom: 4, labelFormatter: '' }
 	],
+	// The time axis ends at the latest week with data, not at a rounded date after it.
+	xAxis: { min: 'dataMin', max: 'dataMax' },
 	grid: { bottom: 44, right: 90 }
 };
