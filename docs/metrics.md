@@ -126,10 +126,11 @@ past weeks can shrink slightly between runs.
 ## Countries and installers
 
 **Country share** (`mart_country_share.share_pct`)
-The category share computed on one region's downloads: `WORLD`, `WORLD_EX_CA` (World excluding Canada) or a country
-in `dbt/seeds/countries.csv`. Same rules as category share (choice tools above the floor, ratio of medians).
-Periods where a region has no downloads in the category are left out. Comparing Canada with World excluding Canada
-avoids comparing Canada partly with itself.
+The category share computed on one region's downloads: `WORLD`, a country in `dbt/seeds/countries.csv` (e.g. `CA`),
+or the rest of the world for that country (`REST_CA` = World minus Canada, one for each country). Same rules as
+category share (choice tools above the floor, ratio of medians). Periods where a region has no downloads in the
+category are left out. Comparing a country with its rest of the world, or with another country, means the two
+sides never overlap; comparing the US (75% of downloads) with World would mostly compare it with itself.
 
 **Installer share** (`mart_installer_share`)
 Share of all tracked downloads by installer (uv, pip, poetry, other), per week, month and quarter (ratio of medians).

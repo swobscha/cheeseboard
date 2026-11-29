@@ -1,5 +1,5 @@
--- Each choice tool's share of its category among downloads from one region (World, World excluding Canada, or a
--- country in the `countries` seed), per week, month and quarter. Same rules as mart_category_share: choice tools
+-- Each choice tool's share of its category among downloads from one region (World, a country in the `countries`
+-- seed, or the rest of the world for that country: REST_<code>), per week, month and quarter. Same rules as mart_category_share: choice tools
 -- above the floor only, ratio of medians for month and quarter. Periods where a region has no downloads in the
 -- category are left out.
 {{ config(unique_key='share_key') }}

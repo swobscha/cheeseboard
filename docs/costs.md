@@ -13,8 +13,8 @@ Free tiers: BigQuery sandbox (1 TB of scanning per month, no billing account), C
 | GitHub stars (`extract/github_stars.py`) | ~1,090 API calls (one per repo) | over the Actions token's 1,000/hour, so one wait for the hourly reset (up to 60 min) |
 | BigQuery (`extract/pypi_releases.py`) | ~0.2 GB | ~10 s |
 | `dbt build` (incremental, 131 seeds, models and tests) | adds 1 week: 8,547 download rows, ~7,600 star rows, ~1,100 rows per tool per weekly model | 412 s dbt time (`mart_lead_lag` 408 s, the rest ~4 s) |
-| Dashboard build (Evidence, one tool page with a picker) | site 102 MB, 41 MB zipped | 63 s locally |
-| Artifacts | warehouse 469 MB as built, 255 MB compacted, 144 MB zipped | |
+| Dashboard build (Evidence, one tool page with a picker) | site 109 MB, 48 MB zipped | 63 s locally |
+| Artifacts | warehouse 499 MB as built, 315 MB compacted, 170 MB zipped | |
 
 **Full rebuild vs weekly run** (dbt, 104 weeks): a full rebuild took 433 s of dbt time against 412 s for a weekly
 run. Both are almost all `mart_lead_lag` (422 s and 408 s), which is rebuilt every week because each permutation test

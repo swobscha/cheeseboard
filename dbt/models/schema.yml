@@ -71,10 +71,12 @@ models:
         data_tests: [not_null]
 
   - name: int_country_weekly
-    description: Downloads per tool, ISO week and region (World, World excluding Canada, each country in the countries seed).
+    description: Downloads per tool, ISO week and region (World, each country in the countries seed, and World excluding each of those countries as REST_<code>).
     columns:
       - name: tool_week_region_key
         data_tests: [unique, not_null]
+      - name: region_name
+        data_tests: [not_null]
       - name: downloads
         data_tests: [not_null]
 
@@ -112,7 +114,8 @@ models:
           - not_null
           - accepted_values:
               arguments:
-                values: [WORLD, WORLD_EX_CA, CA, US, DE, SG, NL, IE, GB, IN, SE, JP, FR]
+                values: [WORLD, CA, US, DE, SG, NL, IE, GB, IN, SE, JP, FR,
+                         REST_CA, REST_US, REST_DE, REST_SG, REST_NL, REST_IE, REST_GB, REST_IN, REST_SE, REST_JP, REST_FR]
       - name: weekly_downloads
         data_tests: [not_null]
       - name: region_category_weekly_downloads

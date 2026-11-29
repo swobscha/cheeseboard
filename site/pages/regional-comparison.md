@@ -7,22 +7,44 @@ sidebar_position: 3
     import { highlightSeries, zoomTime } from '$lib/chartOptions.js';
 </script>
 
-```sql regions
--- Regions to compare: Canada, World excluding Canada and World first, then the other countries by downloads.
+```sql regions_a
+-- Countries to compare: Canada first, then the others by downloads.
 select region_code, region_name,
-       case region_code when 'CA' then 0 when 'WORLD_EX_CA' then 1 when 'WORLD' then 2 else 3 end as region_order,
+       case region_code when 'CA' then 0 else 1 end as region_order,
        sum(weekly_downloads) as downloads
 from tracker.country_share
-where grain = 'quarter'
+where grain = 'quarter' and region_code != 'WORLD' and not starts_with(region_code, 'REST_')
 group by all
 order by region_order, downloads desc
+```
+
+```sql regions_b
+-- What to compare it with: the rest of the world (the default), or any other country.
+select 'REST' as region_code, 'Rest of the world' as region_name, 0 as region_order, null as downloads
+union all
+select region_code, region_name, 1, downloads from ${regions_a} where region_code != '${inputs.region_a.value}'
+order by region_order, downloads desc
+```
+
+```sql pair
+-- The two regions compared. "Rest of the world" is World minus the first country, so the two never overlap.
+with c as (
+    select '${inputs.region_a.value}' as a_code,
+           case when '${inputs.region_b.value}' in ('REST', '${inputs.region_a.value}')
+                then 'REST_${inputs.region_a.value}' else '${inputs.region_b.value}' end as b_code
+)
+select a_code, b_code,
+       (select region_name from ${regions_a} where region_code = a_code) as a_title,
+       coalesce((select region_name from ${regions_a} where region_code = b_code), 'the rest of the world') as b_label,
+       coalesce((select region_name from ${regions_a} where region_code = b_code), 'Rest of the world') as b_title
+from c
 ```
 
 ```sql region_totals
 -- Each chosen region's share of all tracked downloads over the last 8 weeks.
 select sum(weekly_downloads) filter (where region_code = '${inputs.region_a.value}')
        / sum(weekly_downloads) filter (where region_code = 'WORLD') as a_pct,
-       sum(weekly_downloads) filter (where region_code = '${inputs.region_b.value}')
+       sum(weekly_downloads) filter (where region_code = (select b_code from ${pair}))
        / sum(weekly_downloads) filter (where region_code = 'WORLD') as b_pct
 from tracker.country_share
 where grain = 'week'
@@ -32,8 +54,8 @@ where grain = 'week'
 Compare each tool's share of its category in one region with its share in another, for example Canada with the
 rest of the world, or the United States with Japan.
 
-<Dropdown data={regions} name=region_a value=region_code label=region_name order=region_order defaultValue="CA" title="Compare"/>
-<Dropdown data={regions} name=region_b value=region_code label=region_name order=region_order defaultValue="WORLD_EX_CA" title="with"/>
+<Dropdown data={regions_a} name=region_a value=region_code label=region_name order=region_order defaultValue="CA" title="Compare"/>
+<Dropdown data={regions_b} name=region_b value=region_code label=region_name order=region_order defaultValue="REST" title="with"/>
 
 <div class="page-grain">
 
@@ -46,7 +68,7 @@ rest of the world, or the United States with Japan.
 </div>
 
 {inputs.region_a.label} accounts for <Value data={region_totals} column=a_pct fmt=pct1/> of all downloads of the
-tracked tools and {inputs.region_b.label} for <Value data={region_totals} column=b_pct fmt=pct1/> (last 8 weeks).
+tracked tools and {pair[0]?.b_label} for <Value data={region_totals} column=b_pct fmt=pct1/> (last 8 weeks).
 
 ## Where they differ most
 
@@ -55,7 +77,7 @@ tracked tools and {inputs.region_b.label} for <Value data={region_totals} column
 -- weeks at week grain, otherwise the latest complete month or quarter.
 with s as (
     select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}')
+    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
       and grain = '${inputs.grain}'
 ),
 periods as (
@@ -64,9 +86,9 @@ periods as (
 )
 select tool, category,
        median(share_pct) filter (where region_code = '${inputs.region_a.value}') / 100.0 as a_share,
-       median(share_pct) filter (where region_code = '${inputs.region_b.value}') / 100.0 as b_share,
+       median(share_pct) filter (where region_code = (select b_code from ${pair})) / 100.0 as b_share,
        median(share_pct) filter (where region_code = '${inputs.region_a.value}')
-         - median(share_pct) filter (where region_code = '${inputs.region_b.value}') as diff_pts,
+         - median(share_pct) filter (where region_code = (select b_code from ${pair})) as diff_pts,
        median(weekly_downloads) filter (where region_code = '${inputs.region_a.value}') as a_weekly,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from s
@@ -75,20 +97,20 @@ where period in (select period from periods
                                 when 'week' then 8 else 1 end)
 group by tool, category
 having count(*) filter (where region_code = '${inputs.region_a.value}') > 0
-   and count(*) filter (where region_code = '${inputs.region_b.value}') > 0
+   and count(*) filter (where region_code = (select b_code from ${pair})) > 0
 order by abs(diff_pts) desc
 limit 15
 ```
 
 **<Value data={standout} column=tool/>** differs most: <Value data={standout} column=a_share fmt=pct1/> of
 <Value data={standout} column=category/> downloads in {inputs.region_a.label} against
-<Value data={standout} column=b_share fmt=pct1/> in {inputs.region_b.label}.
+<Value data={standout} column=b_share fmt=pct1/> in {pair[0]?.b_label}.
 
 <DataTable data={standout} link=link rows=15>
     <Column id=tool/>
     <Column id=category/>
     <Column id=a_share title={inputs.region_a.label} fmt=pct1/>
-    <Column id=b_share title={inputs.region_b.label} fmt=pct1/>
+    <Column id=b_share title={pair[0]?.b_title ?? ''} fmt=pct1/>
     <Column id=diff_pts title="Gap (points)" fmt='+0.0;-0.0' contentType=delta/>
     <Column id=a_weekly title="Weekly, {inputs.region_a.label}" fmt=num0/>
 </DataTable>
@@ -99,7 +121,7 @@ limit 15
 -- The leading tool of each category in each region, in the latest complete period.
 with s as (
     select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}') and grain = '${inputs.grain}'
+    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair})) and grain = '${inputs.grain}'
 ),
 latest as (
     select * from s where period = (select max(period) from s where is_complete)
@@ -107,8 +129,8 @@ latest as (
 select category,
        arg_max(tool, share_pct) filter (where region_code = '${inputs.region_a.value}') as a_leader,
        max(share_pct) filter (where region_code = '${inputs.region_a.value}') / 100.0 as a_share,
-       arg_max(tool, share_pct) filter (where region_code = '${inputs.region_b.value}') as b_leader,
-       max(share_pct) filter (where region_code = '${inputs.region_b.value}') / 100.0 as b_share
+       arg_max(tool, share_pct) filter (where region_code = (select b_code from ${pair})) as b_leader,
+       max(share_pct) filter (where region_code = (select b_code from ${pair})) / 100.0 as b_share
 from latest
 group by category
 order by category
@@ -116,9 +138,9 @@ order by category
 
 <DataTable data={leaders} rows=all>
     <Column id=category/>
-    <Column id=a_leader title="Leader in {inputs.region_a.label}"/>
+    <Column id=a_leader title="Leader, {inputs.region_a.label}"/>
     <Column id=a_share title="Share" fmt=pct1/>
-    <Column id=b_leader title="Leader in {inputs.region_b.label}"/>
+    <Column id=b_leader title="Leader, {pair[0]?.b_title ?? ''}"/>
     <Column id=b_share title="Share" fmt=pct1/>
 </DataTable>
 
@@ -136,7 +158,7 @@ select distinct category from tracker.country_share order by category
 -- Other.
 with s as (
     select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}')
+    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
       and category = '${inputs.category.value}' and grain = '${inputs.grain}'
 ),
 latest as (
@@ -146,8 +168,8 @@ small as (
     select tool from latest group by tool having max(share_pct) < 1
 )
 select case when tool in (select tool from small) then 'Other (under 1%)' else tool end as name,
-       case region_code when '${inputs.region_a.value}' then '${inputs.region_a.label}'
-                        else '${inputs.region_b.label}' end as region,
+       case region_code when '${inputs.region_a.value}' then (select a_title from ${pair})
+                        else (select b_title from ${pair}) end as region,
        sum(share_pct) / 100.0 as share,
        any_value(period) as period
 from latest
@@ -180,14 +202,14 @@ order by name like 'Other%', value desc
     series: [{ type: 'pie', radius: ['35%', '70%'], data: [...a_single].map((r) => ({ name: r.name, value: r.value })) }]
 }}/>
 {:else}
-<BarChart data={compare} x=name y=share series=region type=grouped swapXY=true yFmt=pct0 sort=false chartAreaHeight=420 title="Share of {inputs.category.value} downloads, {inputs.region_a.label} vs {inputs.region_b.label}, {compare[0]?.period ?? ''}"/>
+<BarChart data={compare} x=name y=share series=region type=grouped swapXY=true yFmt=pct0 sort=false chartAreaHeight=420 title="Share of {inputs.category.value} downloads, {inputs.region_a.label} vs {pair[0]?.b_title ?? ''}, {compare[0]?.period ?? ''}"/>
 {/if}
 
 ```sql gap_over_time
 -- The gap between the two regions over time, for the category's 5 largest tools in the first region.
 with s as (
     select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', '${inputs.region_b.value}')
+    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
       and category = '${inputs.category.value}' and grain = '${inputs.grain}'
 ),
 top5 as (
@@ -196,7 +218,7 @@ top5 as (
 )
 select period_start, tool,
        max(share_pct) filter (where region_code = '${inputs.region_a.value}')
-         - max(share_pct) filter (where region_code = '${inputs.region_b.value}') as gap_pts
+         - max(share_pct) filter (where region_code = (select b_code from ${pair})) as gap_pts
 from s
 where tool in (select tool from top5)
 group by all
@@ -204,15 +226,16 @@ having count(*) = 2
 order by period_start
 ```
 
-<LineChart data={gap_over_time} x=period_start y=gap_pts series=tool yFmt='+0.0;-0.0' chartAreaHeight=300 title="{inputs.region_a.label}'s share minus {inputs.region_b.label}'s, in points (5 largest tools in {inputs.region_a.label})" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
+<LineChart data={gap_over_time} x=period_start y=gap_pts series=tool yFmt='+0.0;-0.0' chartAreaHeight=300 title="Gap in points: {inputs.region_a.label} minus {pair[0]?.b_title ?? ''} (5 largest tools in {inputs.region_a.label})" echartsOptions={zoomTime} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 
 - **Country comes from the download's IP address**, so CI runners and cloud servers count where their data centre
   is. Singapore, Ireland and the Netherlands rank high because of cloud regions; developers' installs on US cloud
   runners count as US.
-- **Regions:** World, World excluding Canada, Canada and the 10 countries with the most tracked downloads. The
-  default compares Canada with World excluding Canada, so Canada isn't partly compared with itself.
+- **Regions:** Canada and the 10 countries with the most tracked downloads. Each can be compared with the rest of
+  the world (World minus that country; the default) or with another country, so the two sides never overlap. A
+  large country compared with World would mostly be compared with itself (the US is 75% of downloads).
 - **Small regions swing more.** Canada is about 1% of downloads, and a few busy build systems can move its shares
   a lot, which is why the week view uses the median of the last 8 weeks. Month or quarter grain suits small
   countries best.

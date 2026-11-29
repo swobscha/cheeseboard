@@ -18,7 +18,7 @@ select region_code, region_name,
        case region_code when 'WORLD' then 0 when 'CA' then 1 else 2 end as region_order,
        sum(weekly_downloads) as downloads
 from tracker.country_share
-where grain = 'quarter' and region_code != 'WORLD_EX_CA'
+where grain = 'quarter' and not starts_with(region_code, 'REST_')
 group by all
 order by region_order, downloads desc
 ```
