@@ -1,4 +1,4 @@
-# PyToolbox
+# cheeseboard
 
 A dashboard of adoption trends for 1,129 Python developer tools across 10 categories (58 subcategories), refreshed every week. It is
 built from PyPI download logs, GitHub stars and PyPI package metadata. It answers questions such as which tools are
@@ -8,7 +8,7 @@ report (finding 3), not on the dashboard.
 ![Market share page](docs/img/market-share.png)
 
 **Live site:** not public yet. The repository is private until the dashboard is final. Then it will be published at
-`pytoolbox.samwobschall.dev` (see the go-live steps in `docs/decisions.md`).
+`cheeseboard.samwobschall.dev` (see the go-live steps in `docs/decisions.md`).
 
 **Latest findings:** [`docs/report-2026-11.md`](docs/report-2026-11.md)
 

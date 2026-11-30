@@ -1,5 +1,5 @@
-# No deployment.basePath: the site is served at the root of its custom domain, https://pytoolbox.samwobschall.dev/.
-# Without a custom domain GitHub Pages would serve it under /pytoolbox/, which would need basePath: /pytoolbox.
+# No deployment.basePath: the site is served at the root of its custom domain, https://cheeseboard.samwobschall.dev/.
+# Without a custom domain GitHub Pages would serve it under /cheeseboard/, which would need basePath: /cheeseboard.
 
 appearance:
   default: system

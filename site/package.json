@@ -1,5 +1,5 @@
 {
-  "name": "pytoolbox-site",
+  "name": "cheeseboard-site",
   "version": "0.0.1",
   "scripts": {
     "build": "evidence build",

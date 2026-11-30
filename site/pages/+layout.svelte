@@ -52,7 +52,7 @@
 	});
 </script>
 
-<EvidenceDefaultLayout {data} title="PyToolbox" homePageName="Overview" hideBreadcrumbs>
+<EvidenceDefaultLayout {data} title="cheeseboard" homePageName="Overview" hideBreadcrumbs>
 	<slot slot="content" />
 </EvidenceDefaultLayout>
 
