@@ -4,6 +4,10 @@ gcp-key.json
 *.pem
 .env
 
+# Local working notes - never commit
+CLAUDE.md
+list.md
+
 # Python
 .venv/
 __pycache__/
