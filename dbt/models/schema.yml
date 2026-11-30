@@ -80,11 +80,21 @@ models:
       - name: downloads
         data_tests: [not_null]
 
+  - name: int_download_jumps
+    description: Per tool per ISO week, whether downloads jumped suddenly (4-week median at least 5 times the 4 weeks before, from at least 10,000 a week).
+    columns:
+      - name: tool_week_key
+        data_tests: [unique, not_null]
+      - name: is_jump
+        data_tests: [not_null]
+
   - name: mart_category_share
-    description: Each choice tool's share of its category's downloads, per week, month and quarter (ratio of medians for month and quarter).
+    description: Each choice tool's share of its subcategory's downloads, per week, month and quarter (ratio of medians for month and quarter); share_pct leaves out mixed tools, share_pct_all includes them.
     columns:
       - name: share_key
         data_tests: [unique, not_null]
+      - name: subcategory
+        data_tests: [not_null]
       - name: grain
         data_tests:
           - accepted_values:
@@ -92,15 +102,20 @@ models:
                 values: [week, month, quarter]
       - name: weekly_downloads
         data_tests: [not_null]
-      - name: category_weekly_downloads
+      - name: subcategory_weekly_downloads_all
         data_tests: [not_null]
       - name: share_pct
+        data_tests:
+          - not_null:
+              config:
+                where: "not mixed and subcategory_weekly_downloads > 0"
+      - name: share_pct_all
         data_tests: [not_null]
       - name: is_complete
         data_tests: [not_null]
 
   - name: mart_country_share
-    description: Each choice tool's share of its category among one region's downloads, per week, month and quarter.
+    description: Each choice tool's share of its subcategory among one region's downloads, per week, month and quarter; share_pct leaves out mixed tools, share_pct_all includes them.
     columns:
       - name: share_key
         data_tests: [unique, not_null]
@@ -116,11 +131,16 @@ models:
               arguments:
                 values: [WORLD, CA, US, DE, SG, NL, IE, GB, IN, SE, JP, FR,
                          REST_CA, REST_US, REST_DE, REST_SG, REST_NL, REST_IE, REST_GB, REST_IN, REST_SE, REST_JP, REST_FR]
+      - name: subcategory
+        data_tests: [not_null]
       - name: weekly_downloads
         data_tests: [not_null]
-      - name: region_category_weekly_downloads
-        data_tests: [not_null]
       - name: share_pct
+        data_tests:
+          - not_null:
+              config:
+                where: "not mixed and region_subcategory_weekly_downloads > 0"
+      - name: share_pct_all
         data_tests: [not_null]
       - name: is_complete
         data_tests: [not_null]
@@ -143,7 +163,7 @@ models:
         data_tests: [not_null]
 
   - name: mart_dependency_share
-    description: Of the packages released in a period that depend on a category's choice tools, the % depending on each tool (unweighted, non-exclusive).
+    description: Of the packages released in a period that depend on a subcategory's choice tools, the % depending on each tool (unweighted, non-exclusive).
     columns:
       - name: dependency_key
         data_tests: [unique, not_null]
@@ -154,7 +174,7 @@ models:
                 values: [week, month, quarter]
       - name: dependents
         data_tests: [not_null]
-      - name: category_dependents
+      - name: subcategory_dependents
         data_tests: [not_null]
       - name: dependent_pct
         data_tests: [not_null]
@@ -181,7 +201,7 @@ models:
         data_tests: [not_null]
 
   - name: mart_momentum
-    description: YoY and QoQ % change of 13-week median downloads per tool per week; ranks among choice tools above the floor.
+    description: YoY and QoQ % change of 13-week median downloads per tool per week; ranks among the subcategory's choice tools above the floor; jump_week flags a sudden jump inside the YoY window.
     columns:
       - name: tool_week_key
         data_tests: [unique, not_null]
@@ -189,7 +209,7 @@ models:
         data_tests: [not_null]
 
   - name: mart_up_and_coming
-    description: Choice tools (below-floor included) and add-ons per week, with the year-on-year ratio of 13-week medians, the same ratio for the rest of the category, and whether they qualify as up and coming.
+    description: Choice tools (below-floor included) and add-ons per week, with the year-on-year ratio of 13-week medians, the same ratio for the rest of the category, the latest sudden jump, and whether they qualify as up and coming.
     columns:
       - name: tool_week_key
         data_tests: [unique, not_null]
@@ -205,7 +225,7 @@ models:
         data_tests: [not_null]
 
   - name: mart_tool_profile
-    description: One row per tool per ISO week with downloads, weekly share (choice tools above the floor only), YoY/QoQ momentum and new GitHub stars.
+    description: One row per tool per ISO week with downloads, weekly share of its subcategory (choice tools above the floor only), YoY/QoQ momentum, the latest sudden jump and new GitHub stars.
     columns:
       - name: tool_week_key
         data_tests: [unique, not_null]

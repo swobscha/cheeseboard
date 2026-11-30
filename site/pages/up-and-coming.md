@@ -18,8 +18,9 @@ from w
 ```
 
 Tools that are taking off: their downloads grew at least twice as much as the rest of their category's over the
-last year (or they are new since), they are ahead of last year in most recent weeks, and they have at least 500
-downloads a week. Dependencies are left out; add-ons and tools below the usual 1,000-a-week floor are in.
+last year (or they are new since), they are ahead of last year in most recent weeks, and they now have at least
+5,000 downloads a week after fewer than 100,000 a year ago. Tools whose downloads jumped suddenly (usually another
+package starting to install them) and dependencies are left out; add-ons are in.
 
 ```sql uac_categories
 -- Categories with at least one qualifying tool in the week shown, with how many qualify.
@@ -101,20 +102,22 @@ All of them are new: nothing was downloaded a year ago, so there is no growth to
 <DataTable data={qualifying} link=link search=true rows=20>
     <Column id=tool/>
     <Column id=category/>
-    <Column id=role/>
-    <Column id=median_13wk title="Median weekly downloads, last 13 weeks" fmt=num0/>
-    <Column id=median_13wk_year_ago title="Same 13 weeks, a year earlier" fmt=num0/>
-    <Column id=ratio title="Times a year earlier" fmt=num1/>
-    <Column id=category_ratio title="Rest of category, times a year earlier" fmt=num1/>
-    <Column id=ratio_vs_category title="Growth vs category (times)" fmt=num1/>
-    <Column id=weeks_beating_year_ago title="Weeks ahead of last year (of 13)"/>
+    <Column id=kind title="Status"/>
+    <Column id=median_13wk title="Weekly now" fmt=num0/>
+    <Column id=median_13wk_year_ago title="A year ago" fmt=num0/>
+    <Column id=ratio title="Growth (×)" fmt=num1/>
+    <Column id=ratio_vs_category title="Vs category (×)" fmt=num1/>
+    <Column id=weeks_beating_year_ago title="Weeks ahead (of 13)"/>
 </DataTable>
+
+"Weekly now" and "A year ago" are median weekly downloads over the last 13 weeks and the same 13 weeks a year
+earlier. "Vs category" is the tool's growth divided by the rest of its category's.
 
 ## Downloads over time
 
 ```sql top5_over_time
--- Median weekly downloads per period for the 5 qualifying tools with the most downloads.
-with top5 as (select tool from ${qualifying} order by median_13wk desc limit 5),
+-- Median weekly downloads per period for the 5 qualifying tools growing fastest against their category.
+with top5 as (select tool from ${top_growing} order by ratio_vs_category desc limit 5),
 w as (
     select tool, downloads, week_start + interval 3 day as thursday, week
     from tracker.tool_profile
@@ -136,13 +139,20 @@ group by 1, 2
 order by period_start
 ```
 
-<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 largest qualifying tools" echartsOptions={timeChart('num')} seriesOptions={highlightSeries}/>
+<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 fastest-growing qualifying tools" echartsOptions={timeChart('num')} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 
 - **The rules:** the tool's growth (median of the last 13 weeks against the same 13 weeks a year earlier) is at least
   2 times the rest of its category's growth (or nothing was downloaded a year ago), at least 9 of those 13 weeks beat
-  their own week a year earlier, and the median is at least 500 downloads a week.
+  their own week a year earlier, the median is at least 5,000 downloads a week, the year-ago median was under
+  100,000, and downloads didn't jump suddenly in the last 65 weeks.
+- **Why the size limits:** a tool with 100,000+ downloads a week a year ago was already established (FastAPI and
+  pydantic-settings qualified before the limit), and under 5,000 a week a tool hasn't taken off yet. Below-floor
+  tools are still tracked and show up once they pass 5,000.
+- **Sudden jumps:** when a tool's 4-week median jumps to at least 5 times the 4 weeks before (from at least 10,000 a
+  week), another package or a CI setup has usually started installing it, as with pytest-json-ctrf (about 14,000
+  to a million a week within a month, and 30 million since). That isn't adoption, so those tools are left out.
 - **Why against the category:** tracked downloads roughly doubled in a year, so a fixed "2 times a year ago" caught
   about half of all tools. Category growth differs a lot (about 2 times in ML, over 4 times in AI/LLM SDKs).
 - **The rest of the category** is the other choice and add-on tools' medians summed, so the large tools set the pace.

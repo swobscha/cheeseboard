@@ -1,8 +1,8 @@
 -- Dependency share: of the PyPI packages released in a period that declare a core dependency on at least one choice
--- tool of a category, the % that depend on each tool. Unweighted: every dependent package counts once, whatever its
--- downloads. Each package counts with its latest release in the period. A tool's own packages are not its
+-- tool of a subcategory, the % that depend on each tool. Unweighted: every dependent package counts once, whatever
+-- its downloads. Each package counts with its latest release in the period. A tool's own packages are not its
 -- dependents (langchain-community -> langchain-core). Non-exclusive: a package using both Requests and HTTPX counts
--- for both, so a category's values add up to more than 100%.
+-- for both, so a subcategory's values add up to more than 100%.
 -- Month and quarter count distinct packages released over the whole period (not a median of weekly counts), so
 -- tools with a few dependents a week still get stable values.
 {{ config(unique_key='dependency_key') }}
@@ -28,7 +28,7 @@ declared as (
 ),
 
 dependents as (
-    select distinct d.grain, d.period, d.period_start, d.is_complete, t.category, t.tool, d.package
+    select distinct d.grain, d.period, d.period_start, d.is_complete, t.category, t.subcategory, t.tool, d.package
     from declared as d
     join {{ ref('tool_packages') }} as tp on tp.pypi_name = d.dep
     join {{ ref('tools') }} as t on t.tool = tp.tool
@@ -37,27 +37,28 @@ dependents as (
 ),
 
 per_tool as (
-    select grain, period, period_start, is_complete, category, tool, count(*) as dependents
+    select grain, period, period_start, is_complete, category, subcategory, tool, count(*) as dependents
     from dependents
     group by all
 ),
 
-per_category as (
-    select grain, period, category, count(distinct package) as category_dependents
+per_subcategory as (
+    select grain, period, subcategory, count(distinct package) as subcategory_dependents
     from dependents
     group by all
 )
 
 select
-    t.category || '|' || t.grain || '|' || t.period || '|' || t.tool as dependency_key,
+    t.subcategory || '|' || t.grain || '|' || t.period || '|' || t.tool as dependency_key,
     t.category,
+    t.subcategory,
     t.tool,
     t.grain,
     t.period,
     t.period_start,
     t.is_complete,
     t.dependents,
-    c.category_dependents,
-    round(100.0 * t.dependents / c.category_dependents, 2) as dependent_pct
+    c.subcategory_dependents,
+    round(100.0 * t.dependents / c.subcategory_dependents, 2) as dependent_pct
 from per_tool as t
-join per_category as c using (grain, period, category)
+join per_subcategory as c using (grain, period, subcategory)

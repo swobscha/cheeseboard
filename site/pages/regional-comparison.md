@@ -51,7 +51,7 @@ where grain = 'week'
   and period_start > (select max(period_start) from tracker.country_share where grain = 'week') - interval 56 day
 ```
 
-Compare each tool's share of its category in one region with its share in another, for example Canada with the
+Compare each tool's share of its subcategory in one region with its share in another, for example Canada with the
 rest of the world, or the United States with Japan.
 
 <div class="controls">
@@ -71,7 +71,23 @@ rest of the world, or the United States with Japan.
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
 </div>
+<div class="control">
+<span class="control-label">Tools mostly installed by other packages</span>
+<ButtonGroup name=mixed>
+    <ButtonGroupItem valueLabel="Leave out" value="out" default/>
+    <ButtonGroupItem valueLabel="Include" value="in"/>
+</ButtonGroup>
 </div>
+</div>
+
+```sql shares
+-- Both regions' shares at the chosen grain, without tools mostly installed by other packages unless included.
+select region_code, tool, category, subcategory, period, period_start, is_complete, weekly_downloads,
+       case when '${inputs.mixed}' = 'in' then share_pct_all else share_pct end as share_pct
+from tracker.country_share
+where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
+  and grain = '${inputs.grain}' and ('${inputs.mixed}' = 'in' or not mixed)
+```
 
 {inputs.region_a.label} accounts for <Value data={region_totals} column=a_pct fmt=pct1/> of all downloads of the
 tracked tools and {pair[0]?.b_label} for <Value data={region_totals} column=b_pct fmt=pct1/> (last 8 weeks).
@@ -79,18 +95,16 @@ tracked tools and {pair[0]?.b_label} for <Value data={region_totals} column=b_pc
 ## Where they differ most
 
 ```sql standout
--- Tools whose share differs most between the two regions, across all categories: the median over the last 8
+-- Tools whose share differs most between the two regions, across all subcategories: the median over the last 8
 -- weeks at week grain, otherwise the latest complete month or quarter.
 with s as (
-    select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
-      and grain = '${inputs.grain}'
+    select * from ${shares}
 ),
 periods as (
     select period, row_number() over (order by period desc) as n
     from (select distinct period from s where is_complete)
 )
-select tool, category,
+select tool, subcategory,
        median(share_pct) filter (where region_code = '${inputs.region_a.value}') / 100.0 as a_share,
        median(share_pct) filter (where region_code = (select b_code from ${pair})) / 100.0 as b_share,
        median(share_pct) filter (where region_code = '${inputs.region_a.value}')
@@ -101,7 +115,7 @@ from s
 where period in (select period from periods
                  where n <= case '${inputs.grain}'
                                 when 'week' then 8 else 1 end)
-group by tool, category
+group by tool, subcategory
 having count(*) filter (where region_code = '${inputs.region_a.value}') > 0
    and count(*) filter (where region_code = (select b_code from ${pair})) > 0
 order by abs(diff_pts) desc
@@ -109,58 +123,63 @@ limit 15
 ```
 
 The biggest difference is **<Value data={standout} column=tool/>**: it has <Value data={standout} column=a_share fmt=pct1/>
-of its category (<Value data={standout} column=category/>) in {inputs.region_a.label}, against
+of its subcategory (<Value data={standout} column=subcategory/>) in {inputs.region_a.label}, against
 the <Value data={standout} column=b_share fmt=pct1/> it has in {pair[0]?.b_label}.
 
 <DataTable data={standout} link=link rows=15>
     <Column id=tool/>
-    <Column id=category/>
+    <Column id=subcategory/>
     <Column id=a_share title={inputs.region_a.label} fmt=pct1/>
     <Column id=b_share title={pair[0]?.b_title ?? ''} fmt=pct1/>
     <Column id=diff_pts title="Gap (points)" fmt='+0.0;-0.0' contentType=delta/>
     <Column id=a_weekly title="Weekly, {inputs.region_a.label}" fmt=num0/>
 </DataTable>
 
-## Category leaders
+## Leaders
 
 ```sql leaders
--- The leading tool of each category in each region, in the latest complete period.
+-- The leading tool of each subcategory in each region, in the latest complete period; different leaders first.
 with s as (
-    select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair})) and grain = '${inputs.grain}'
+    select * from ${shares}
 ),
 latest as (
     select * from s where period = (select max(period) from s where is_complete)
 )
-select category,
+select category, subcategory,
        arg_max(tool, share_pct) filter (where region_code = '${inputs.region_a.value}') as a_leader,
        max(share_pct) filter (where region_code = '${inputs.region_a.value}') / 100.0 as a_share,
        arg_max(tool, share_pct) filter (where region_code = (select b_code from ${pair})) as b_leader,
        max(share_pct) filter (where region_code = (select b_code from ${pair})) / 100.0 as b_share
 from latest
-group by category
-order by category
+group by category, subcategory
+order by a_leader = b_leader, category, subcategory
 ```
 
-<DataTable data={leaders} rows=all>
+The leading tool of each subcategory in both regions. Subcategories with different leaders come first.
+
+<DataTable data={leaders} search=true rows=15>
     <Column id=category/>
+    <Column id=subcategory/>
     <Column id=a_leader title="Leader, {inputs.region_a.label}"/>
     <Column id=a_share title="Share" fmt=pct1/>
     <Column id=b_leader title="Leader, {pair[0]?.b_title ?? ''}"/>
     <Column id=b_share title="Share" fmt=pct1/>
 </DataTable>
 
-## One category
+## One subcategory
 
-```sql categories
--- Categories with a market share.
-select distinct category from tracker.country_share order by category
+```sql subcategories
+-- Subcategories with a market share, labelled "category › subcategory".
+select distinct category, subcategory, category || ' › ' || subcategory as label
+from tracker.country_share
+where region_code = 'WORLD' and grain = 'quarter'
+order by category, subcategory
 ```
 
 <div class="controls section">
 <div class="control">
-<span class="control-label">Category</span>
-<Dropdown data={categories} name=category value=category defaultValue="testing"/>
+<span class="control-label">Category › subcategory</span>
+<Dropdown data={subcategories} name=subcategory value=subcategory label=label defaultValue="test runners"/>
 </div>
 <div class="control">
 <span class="control-label">Chart</span>
@@ -172,12 +191,10 @@ select distinct category from tracker.country_share order by category
 </div>
 
 ```sql compare
--- Shares in both regions for the category in the latest complete period; tools under 1% in both are grouped as
+-- Shares in both regions for the subcategory in the latest complete period; tools under 1% in both are grouped as
 -- Other.
 with s as (
-    select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
-      and category = '${inputs.category.value}' and grain = '${inputs.grain}'
+    select * from ${shares} where subcategory = '${inputs.subcategory.value}'
 ),
 latest as (
     select * from s where period = (select max(period) from s where is_complete)
@@ -196,11 +213,10 @@ order by name like 'Other%', max(share) over (partition by name) desc
 ```
 
 ```sql a_single
--- The first region's shares in the category in the latest complete period, for the pie; tools under 1% are Other.
+-- The first region's shares in the subcategory in the latest complete period, for the pie; tools under 1% are Other.
 with s as (
-    select * from tracker.country_share
-    where region_code = '${inputs.region_a.value}' and category = '${inputs.category.value}'
-      and grain = '${inputs.grain}'
+    select * from ${shares}
+    where region_code = '${inputs.region_a.value}' and subcategory = '${inputs.subcategory.value}'
 )
 select case when share_pct < 1 then 'Other (under 1%)' else tool end as name, sum(share_pct) as value
 from s
@@ -215,15 +231,13 @@ order by name like 'Other%', value desc
     series: [{ type: 'pie', radius: ['35%', '70%'], data: [...a_single].map((r) => ({ name: r.name, value: r.value })) }]
 }}/>
 {:else}
-<BarChart data={compare} x=name y=share series=region type=grouped swapXY=true echartsOptions={sortedTooltip('pct', true)} yFmt=pct0 sort=false chartAreaHeight=420 title="Share of {inputs.category.value} downloads, {inputs.region_a.label} vs {pair[0]?.b_title ?? ''}, {compare[0]?.period ?? ''}"/>
+<BarChart data={compare} x=name y=share series=region type=grouped swapXY=true echartsOptions={sortedTooltip('pct', true)} yFmt=pct0 sort=false chartAreaHeight=420 title="Share of {inputs.subcategory.value} downloads, {inputs.region_a.label} vs {pair[0]?.b_title ?? ''}, {compare[0]?.period ?? ''}"/>
 {/if}
 
 ```sql gap_over_time
--- The gap between the two regions over time, for the category's 5 largest tools in the first region.
+-- The gap between the two regions over time, for the subcategory's 5 largest tools in the first region.
 with s as (
-    select * from tracker.country_share
-    where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
-      and category = '${inputs.category.value}' and grain = '${inputs.grain}'
+    select * from ${shares} where subcategory = '${inputs.subcategory.value}'
 ),
 top5 as (
     select tool from s where region_code = '${inputs.region_a.value}'
@@ -252,6 +266,8 @@ order by period_start
 - **Small regions swing more.** Canada is about 1% of downloads, and a few busy build systems can move its shares
   a lot, which is why the week view uses the median of the last 8 weeks. Month or quarter grain suits small
   countries best.
+- **Shares are within a subcategory** (tools that do the same job), and tools mostly installed by other packages
+  are left out unless included; see the notes on the Market share page.
 - **At month and quarter grain** shares are ratios of median weekly downloads over the latest complete period.
 - **"Other"** groups tools under 1% (in both regions for the side-by-side chart). Tables list every tool.
 - **Before 24 Aug 2026** country downloads are adjusted with the package's overall factor, which is less exact

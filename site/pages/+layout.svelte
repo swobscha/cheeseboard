@@ -32,11 +32,12 @@
 		const observer = new MutationObserver(() => {
 			if (queued) return;
 			queued = true;
-			requestAnimationFrame(() => {
+			// A short timer rather than requestAnimationFrame, which doesn't run in background or embedded views.
+			setTimeout(() => {
 				queued = false;
 				wireChartHover();
 				trimValueSpaces();
-			});
+			}, 30);
 		});
 		observer.observe(document.body, {
 			subtree: true,
@@ -157,6 +158,10 @@
 		padding: 0 1.125rem;
 		font-size: 0.875rem;
 		font-weight: 500;
+	}
+	/* Dropdown lists are 200px wide by default, which wraps "category › subcategory" labels. */
+	:global([data-popover-content]) {
+		width: min(320px, calc(100vw - 32px)) !important;
 	}
 	:global(button[data-popover-trigger]) {
 		height: 2.5rem;

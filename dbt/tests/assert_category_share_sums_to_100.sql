@@ -1,5 +1,7 @@
--- Fails for any category and period whose tool shares don't add up to 100% (within 0.1 points), at every grain.
-select category, grain, period, sum(share_pct) as total_share
+-- Fails for any subcategory and period whose shares don't add up to 100% (within 0.1 points), at every grain: both
+-- share_pct (without mixed tools, where the subcategory has any others) and share_pct_all.
+select subcategory, grain, period, sum(share_pct) as total_share, sum(share_pct_all) as total_share_all
 from {{ ref('mart_category_share') }}
-group by category, grain, period
-having abs(sum(share_pct) - 100) > 0.1
+group by subcategory, grain, period
+having (count(share_pct) > 0 and abs(sum(share_pct) - 100) > 0.1)
+    or abs(sum(share_pct_all) - 100) > 0.1

@@ -7,11 +7,18 @@
   package installs another (LangChain = `langchain` + `langchain-core` + `langchain-community`), one install counts
   more than once; the sum still tracks the tool's trend.
 - **Role** (`tools.role`):
-  - `choice`: a real alternative within its category. Only these get a category share.
-  - `dependency`: mostly installed because another tool in the category requires it, e.g. httpcore for HTTPX.
-    `attached_to` names that host tool.
+  - `choice`: a real alternative within its subcategory. Only these get a market share.
+  - `dependency`: mostly installed because another tool requires it, e.g. httpcore for HTTPX. `attached_to` names
+    that host tool, usually in the same category; Narwhals (dataframes) is mostly installed by Plotly (plotting).
   - `add-on`: extends one tool in the category, e.g. requests-toolbelt for Requests. `attached_to` names it.
-  - Tools that are both chosen and pulled in as dependencies (Pydantic, attrs) stay `choice`, with a `note`.
+- **Subcategory** (`tools.subcategory`, choice tools only): what the tool does within its category, so shares
+  compare tools that do the same job. 58 in all, e.g. testing has test runners, coverage and mutation, mocks and
+  fakes, test data, property-based and fuzzing, browser and UI testing, load testing, assertions and helpers, test
+  environments. Web frameworks and HTTP clients have one subcategory each.
+- **Mixed** (`tools.mixed`, choice tools only): true when most of the tool's downloads come from other packages
+  installing it (PyArrow, attrs, jsonschema, colorama, tqdm, Keras; 43 tools, set from each tool's note). Every
+  popular tool gets some downloads this way (Pydantic through FastAPI and the AI SDKs); `mixed` marks the ones where
+  it is most of them.
 - **Floor.** Every real alternative with at least ~1,000 downloads a week is included. Alternatives at
   ~500-1,000 a week are kept with `below_floor = true`: they only feed Up and coming and the tool profiles.
 - **Coverage.** Per category, the share of the downloads of all real alternatives found that the included tools
@@ -61,11 +68,22 @@ Every share mart has `grain` (`week`, `month`, `quarter`), `period` (`2026-W46`,
 Sum of a tool's daily downloads (all its packages), excluding mirror installers, over one ISO week, on PyPI's
 current counting basis (adjusted before 2026-08-25, see above). `downloads_reported` is the raw count.
 
-**Category share** (`mart_category_share.share_pct`)
-A choice tool's weekly downloads (median for month and quarter) divided by the total of the category's choice tools
-above the floor, times 100. Dependencies, add-ons and below-floor tools get no share, so a library pulled in by
-others (urllib3, httpcore) no longer crowds out the tools people choose. Shares are of the tracked tools only, not
-of the whole ecosystem. Mixed tools (Pydantic, attrs, PyArrow: chosen and pulled in) stay in, with a note.
+**Market share** (`mart_category_share.share_pct`, `share_pct_all`)
+A choice tool's weekly downloads (median for month and quarter) divided by the total of its subcategory's choice
+tools above the floor, times 100. Dependencies, add-ons and below-floor tools get no share, so a library pulled in
+by others (urllib3, httpcore) doesn't crowd out the tools people choose. Shares are of the tracked tools only, not
+of the whole ecosystem.
+- `share_pct` leaves out `mixed` tools (null for them) and is the dashboard's default; `share_pct_all` includes
+  them. In dataframe libraries in 2026-10, pandas has 82.7% without PyArrow and 54.2% with it.
+- Before 2026-11-29 shares were per category, which ranked pytest against Faker and Playwright, and Click against
+  tqdm and colorama.
+
+**Sudden jump** (`int_download_jumps.is_jump`, `mart_momentum.jump_week`, `mart_up_and_coming.jump_week`)
+`is_jump` is true in week t when the median of weeks t-3..t is at least 5 × the median of weeks t-7..t-4, both
+windows complete, and the earlier median is at least 10,000 a week. Such a jump usually means another package or a
+CI setup started installing the tool (huey 44k → 1.2M a week in 2025-W47..W50, pytest-json-ctrf 14k → 1M around
+2025-W51), not that people chose it. `jump_week` is the latest jump in weeks t-64..t, the span of the YoY windows;
+31 tools had one in 2026-W47. Smaller tools are not flagged, since launches and noise make them jump too.
 
 **Attach ratio** (`mart_attach_ratio.attach_ratio`)
 A dependency's or add-on's weekly downloads divided by its host's (`tools.attached_to`), ratio of medians for month
@@ -79,9 +97,10 @@ host install in three adds it. Above 1, other packages pull it in too.
   (December and summer dips).
 - Only computed when both windows have all 13 weeks and the base median is above zero. With 104 weeks of history,
   YoY exists for the latest 40 weeks.
-- `yoy_rank` and `qoq_rank` rank the category's choice tools above the floor (1 = fastest growth).
+- `yoy_rank` and `qoq_rank` rank the subcategory's choice tools above the floor (1 = fastest growth).
 - The site's YoY gainers and losers only show tools with `median_13wk_year_ago` of at least 10,000 a week; below
   that, growth from almost nothing (tracecov +233,667% from 3 a week) fills the list. Up and coming covers those.
+  The gainers chart also leaves out tools with a `jump_week`; the table keeps them, marked.
 - YoY usually compares adjusted pre-change downloads with current ones, so it carries the adjustment's error
   (typically 7-13% per tool, see above). A YoY change smaller than ~15% is within that error.
 
@@ -92,24 +111,30 @@ For choice tools (below-floor ones included) and add-ons, per week. A tool quali
   medians summed, now against a year ago (1 if they had nothing a year ago). `ratio_vs_category = ratio /
   category_ratio`;
 - `weeks_beating_year_ago` (of the last 13 weeks, those above their own week 52 weeks earlier) is at least 9;
-- `median_13wk` is at least 500.
+- `median_13wk` is at least 5,000 and `median_13wk_year_ago` under 100,000;
+- `jump_week` is null (no sudden jump in weeks t-64..t).
 
-Weeks without downloads count as 0, so new tools can qualify. Growth is measured against the category because
-tracked downloads as a whole roughly doubled in a year: a fixed "2× a year ago" let 522 of 1,078 tools qualify in
-2026-W47, against 202 with the category rule (category growth there runs from 1.9× in ML to 4.4× in AI/LLM SDKs).
+Weeks without downloads count as 0, so new tools can qualify. Growth is measured against the category (not the
+subcategory, so add-ons have peers) because tracked downloads as a whole roughly doubled in a year: a fixed "2× a
+year ago" let 522 of 1,078 tools qualify in 2026-W47, against 202 with the category rule (category growth there runs
+from 1.9× in ML to 4.4× in AI/LLM SDKs). In 2026-W47, 201 tools pass the growth rules and 96 also pass the size
+limits and the jump rule. Of the 201, 38 already had 100,000+ downloads a week a year ago (45 have 1M+ now:
+FastAPI, pydantic-settings), 51 have under 5,000 a week now, and 20 had jumped (pytest-json-ctrf, huey); the groups
+overlap. Below-floor tools are still tracked and qualify once they pass 5,000 a week.
 
 ## Dependency share
 
 **Dependency share** (`mart_dependency_share.dependent_pct`)
 Of the PyPI packages released in a period that declare a core dependency (`requires_dist`, extras excluded) on at
-least one choice tool of a category, the % that depend on each tool.
+least one choice tool of a subcategory, the % that depend on each tool. Mixed tools stay in: this counts what
+authors declare, not downloads.
 - Unweighted: each dependent package counts once, whatever its downloads, so it measures what package authors
   build on, not install volume.
 - Each package counts once per period, with its latest release in the period. Month and quarter count distinct
   packages over the whole period rather than a median of weekly counts, so tools with few dependents stay stable.
 - A tool's own packages are not its dependents (langchain-community depending on langchain-core).
-- Non-exclusive: a package depending on both Requests and HTTPX counts for both, so a category's values add up to
-  more than 100%. Read them as bars or lines, never as a pie.
+- Non-exclusive: a package depending on both Requests and HTTPX counts for both, so a subcategory's values add up
+  to more than 100%. Read them as bars or lines, never as a pie.
 - Only packages that release in the period are seen. Long-stable packages that never release are missed.
 
 ## GitHub metrics
@@ -125,11 +150,11 @@ past weeks can shrink slightly between runs.
 
 ## Countries and installers
 
-**Country share** (`mart_country_share.share_pct`)
-The category share computed on one region's downloads: `WORLD`, a country in `dbt/seeds/countries.csv` (e.g. `CA`),
+**Country share** (`mart_country_share.share_pct`, `share_pct_all`)
+The market share computed on one region's downloads: `WORLD`, a country in `dbt/seeds/countries.csv` (e.g. `CA`),
 or the rest of the world for that country (`REST_CA` = World minus Canada, one for each country). Same rules as
-category share (choice tools above the floor, ratio of medians). Periods where a region has no downloads in the
-category are left out. Comparing a country with its rest of the world, or with another country, means the two
+market share (choice tools above the floor, within a subcategory, with and without mixed tools, ratio of medians).
+Periods where a region has no downloads in the subcategory are left out. Comparing a country with its rest of the world, or with another country, means the two
 sides never overlap; comparing the US (75% of downloads) with World would mostly compare it with itself.
 
 **Installer share** (`mart_installer_share`)

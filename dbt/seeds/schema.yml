@@ -13,6 +13,8 @@ seeds:
               arguments:
                 values: ['dataframes', 'web frameworks', 'AI/LLM SDKs', 'ML', 'testing', 'plotting',
                          'data validation', 'orchestration', 'CLI', 'HTTP clients']
+      - name: subcategory
+        description: What the tool does within its category (e.g. testing > test runners); market shares are computed within it. Set for choice tools only.
       - name: role
         description: "`choice` (a real alternative), `dependency` (mostly pulled in by `attached_to`) or `add-on` (extends `attached_to`)."
         data_tests:
@@ -29,6 +31,9 @@ seeds:
                 field: tool
       - name: below_floor
         description: True for real alternatives under ~1,000 downloads a week, tracked only for Up and coming.
+        data_tests: [not_null]
+      - name: mixed
+        description: True for choice tools whose downloads come mostly from other packages installing them (PyArrow, attrs, colorama); shares leave them out by default.
         data_tests: [not_null]
 
   - name: countries

@@ -27,8 +27,9 @@ order by lower(tool)
 </div>
 
 ```sql tool_weeks
--- The chosen tool's weekly rows.
-select *, share_pct / 100.0 as share
+-- The chosen tool's weekly rows. Tools mostly installed by other packages have no default share, so they show their
+-- share with those tools included.
+select *, coalesce(share_pct, share_pct_all) / 100.0 as share
 from tracker.tool_profile
 where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
 order by week_start
@@ -44,10 +45,13 @@ latest as (select max(week_start) as w from p)
 select
     any_value(tool) as tool,
     any_value(category) as category,
+    coalesce(any_value(subcategory), any_value(category)) as subcategory,
     any_value(role) as role,
+    bool_or(mixed) as mixed,
+    max(jump_week) as jump_week,
     avg(downloads) filter (where week_start > (select w from latest) - interval 28 day) as avg_downloads_4wk,
-    arg_max(share_pct, week_start) filter (where share_pct is not null) / 100.0 as share_latest,
-    arg_min(share_pct, week_start) filter (where share_pct is not null) / 100.0 as share_first,
+    arg_max(coalesce(share_pct, share_pct_all), week_start) filter (where share_pct_all is not null) / 100.0 as share_latest,
+    arg_min(coalesce(share_pct, share_pct_all), week_start) filter (where share_pct_all is not null) / 100.0 as share_first,
     sum(new_stars) filter (where week_start > (select w from latest) - interval 84 day) as stars_12wk,
     max(new_stars) as max_week_stars,
     arg_max(week_start, new_stars) as max_stars_week
@@ -60,7 +64,22 @@ select * from tracker.lead_lag
 where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
 ```
 
-**<Value data={tool_summary} column=tool/>**, in the <Value data={tool_summary} column=category/> category (role: <Value data={tool_summary} column=role/>). Its rivals are on <a href="/market-share">Market share</a>.
+**<Value data={tool_summary} column=tool/>**: <Value data={tool_summary} column=category/> › <Value data={tool_summary} column=subcategory/> (role: <Value data={tool_summary} column=role/>). Its rivals are on <a href="/market-share">Market share</a>.
+
+{#if tool_summary[0]?.mixed}
+
+Most of its downloads come from other packages installing it, so Market share leaves it out by default; the share
+below is among all tools in its subcategory, these included.
+
+{/if}
+
+{#if tool_summary[0]?.jump_week}
+
+Its downloads jumped suddenly in <Value data={tool_summary} column=jump_week/> (to at least 5 times the month
+before), which usually means another package or a CI setup started installing it. Growth since then is not all
+adoption.
+
+{/if}
 
 ## Downloads
 
@@ -68,14 +87,14 @@ Over the last 4 weeks, <Value data={tool_summary} column=tool/> averaged <Value 
 
 <LineChart data={tool_weeks} x=week_start y=downloads yFmt=num0 title="Weekly downloads" echartsOptions={zoomTime}/>
 
-## Share of category
+## Share of its subcategory
 
 {#if tool_summary[0]?.share_latest != null}
 
-Its share of <Value data={tool_summary} column=category/> moved from <Value data={tool_summary} column=share_first fmt=pct1/>
+Its share of <Value data={tool_summary} column=subcategory/> moved from <Value data={tool_summary} column=share_first fmt=pct1/>
 to <Value data={tool_summary} column=share_latest fmt=pct1/> over the period shown.
 
-<LineChart data={tool_weeks} x=week_start y=share yFmt=pct1 title="Share of category downloads" echartsOptions={zoomTime}/>
+<LineChart data={tool_weeks} x=week_start y=share yFmt=pct1 title="Share of its subcategory's downloads" echartsOptions={zoomTime}/>
 
 {:else}
 

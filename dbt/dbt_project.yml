@@ -34,9 +34,11 @@ seeds:
       +column_types:
         tool: varchar
         category: varchar
+        subcategory: varchar
         role: varchar
         attached_to: varchar
         below_floor: boolean
+        mixed: boolean
         github_repo: varchar
         note: varchar
     tool_packages:

@@ -7,9 +7,11 @@ sidebar_position: 2
     import { highlightArea, highlightSeries, timeChart } from '$lib/chartOptions.js';
 </script>
 
-```sql categories
--- Categories with a market share.
-select distinct category from tracker.category_share order by category
+```sql subcategories
+-- Subcategories with a market share, labelled "category › subcategory".
+select distinct category, subcategory, category || ' › ' || subcategory as label
+from tracker.category_share
+order by category, subcategory
 ```
 
 ```sql regions
@@ -23,13 +25,13 @@ group by all
 order by region_order, downloads desc
 ```
 
-How each category's downloads split between the tools people choose between. Dependencies and add-ons are left
-out of the shares and get their own tables at the bottom.
+How downloads split between tools that do the same job, for example test runners or dataframe libraries.
+Dependencies and add-ons are left out of the shares and get their own tables at the bottom.
 
 <div class="controls">
 <div class="control">
-<span class="control-label">Category</span>
-<Dropdown data={categories} name=category value=category defaultValue="dataframes"/>
+<span class="control-label">Category › subcategory</span>
+<Dropdown data={subcategories} name=subcategory value=subcategory label=label defaultValue="dataframe libraries"/>
 </div>
 <div class="control">
 <span class="control-label">Region</span>
@@ -43,17 +45,41 @@ out of the shares and get their own tables at the bottom.
     <ButtonGroupItem valueLabel="Quarter" value="quarter"/>
 </ButtonGroup>
 </div>
+<div class="control">
+<span class="control-label">Tools mostly installed by other packages</span>
+<ButtonGroup name=mixed>
+    <ButtonGroupItem valueLabel="Leave out" value="out" default/>
+    <ButtonGroupItem valueLabel="Include" value="in"/>
+</ButtonGroup>
 </div>
+</div>
+
+```sql left_out
+-- Tools in the subcategory that are mostly installed by other packages, left out of the shares unless included.
+select string_agg(tool || ' (' || format('{:,}', round(weekly_downloads)::bigint) || ' a week)', ', '
+                  order by weekly_downloads desc) as tools
+from tracker.category_share
+where subcategory = '${inputs.subcategory.value}' and mixed and '${inputs.mixed}' = 'out'
+  and grain = 'month' and period = (select max(period) from tracker.category_share where grain = 'month' and is_complete)
+```
+
+{#if left_out[0]?.tools}
+
+Left out as mostly installed by other packages: <Value data={left_out} column=tools/>.
+
+{/if}
 
 ## Share over time
 
 ```sql share_over_time
--- The category's shares per period in the chosen region; tools under 1% over the whole window are grouped as Other.
+-- The subcategory's shares per period in the chosen region; tools under 1% over the whole window are grouped as
+-- Other.
 with s as (
-    select tool, period_start, weekly_downloads, share_pct
+    select tool, period_start, weekly_downloads,
+           case when '${inputs.mixed}' = 'in' then share_pct_all else share_pct end as share_pct
     from tracker.country_share
-    where region_code = '${inputs.region.value}' and category = '${inputs.category.value}'
-      and grain = '${inputs.grain}'
+    where region_code = '${inputs.region.value}' and subcategory = '${inputs.subcategory.value}'
+      and grain = '${inputs.grain}' and ('${inputs.mixed}' = 'in' or not mixed)
 ),
 window_share as (
     select tool, sum(weekly_downloads) / sum(sum(weekly_downloads)) over () as share
@@ -78,9 +104,9 @@ order by period_start, downloads desc
 </div>
 
 {#if inputs.share_chart === 'area'}
-<AreaChart data={share_over_time} x=period_start y=downloads series=tool type=stacked100 yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={timeChart('pct')} seriesOptions={highlightArea}/>
+<AreaChart data={share_over_time} x=period_start y=downloads series=tool type=stacked100 yFmt=pct0 chartAreaHeight=380 title="Share of {inputs.subcategory.value} downloads, {inputs.region.label}" echartsOptions={timeChart('pct')} seriesOptions={highlightArea}/>
 {:else}
-<LineChart data={share_over_time} x=period_start y=share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
+<LineChart data={share_over_time} x=period_start y=share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of {inputs.subcategory.value} downloads, {inputs.region.label}" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 {/if}
 
 ## Share in one period
@@ -89,24 +115,28 @@ order by period_start, downloads desc
 -- The latest complete period at the chosen grain.
 select max(period) as period
 from tracker.country_share
-where region_code = '${inputs.region.value}' and category = '${inputs.category.value}'
+where region_code = '${inputs.region.value}' and subcategory = '${inputs.subcategory.value}'
   and grain = '${inputs.grain}' and is_complete
 ```
 
 ```sql single_share
 -- Shares in that period; tools under 1% are grouped as Other.
+with s as (
+    select tool, case when '${inputs.mixed}' = 'in' then share_pct_all else share_pct end as share_pct
+    from tracker.country_share
+    where region_code = '${inputs.region.value}' and subcategory = '${inputs.subcategory.value}'
+      and grain = '${inputs.grain}' and ('${inputs.mixed}' = 'in' or not mixed)
+      and period = (select period from ${single_period})
+)
 select case when share_pct < 1 then 'Other (under 1%)' else tool end as name,
        sum(share_pct) / 100.0 as share, sum(share_pct) as value
-from tracker.country_share
-where region_code = '${inputs.region.value}' and category = '${inputs.category.value}'
-  and grain = '${inputs.grain}'
-  and period = (select period from ${single_period})
+from s
 group by 1
 order by name like 'Other%', share desc
 ```
 
-The leader in {inputs.category.value} in <Value data={single_period} column=period/> is **<Value data={single_share} column=name/>**,
-with <Value data={single_share} column=share fmt=pct1/> of the category's downloads in {inputs.region.label}.
+The leader in {inputs.subcategory.value} in <Value data={single_period} column=period/> is **<Value data={single_share} column=name/>**,
+with <Value data={single_share} column=share fmt=pct1/> of the subcategory's downloads in {inputs.region.label}.
 
 <div class="controls section">
 <div class="control">
@@ -123,7 +153,7 @@ with <Value data={single_share} column=share fmt=pct1/> of the category's downlo
     series: [{ type: 'pie', radius: ['35%', '70%'], data: [...single_share].map((r) => ({ name: r.name, value: r.value })) }]
 }}/>
 {:else}
-<BarChart data={single_share} x=name y=share swapXY=true yFmt=pct1 sort=false chartAreaHeight=380 title="Share of category downloads, {inputs.region.label}"/>
+<BarChart data={single_share} x=name y=share swapXY=true yFmt=pct1 sort=false chartAreaHeight=380 title="Share of {inputs.subcategory.value} downloads, {inputs.region.label}"/>
 {/if}
 
 ## Ranking
@@ -137,7 +167,7 @@ where region_code = '${inputs.region.value}'
 ```
 
 ```sql ranking
--- Every choice tool in the category, with worldwide YoY and QoQ as of the period's last week.
+-- Every choice tool in the subcategory, with worldwide YoY and QoQ as of the period's last week.
 with momentum as (
     select tool, arg_max(yoy_pct, week) as yoy_pct, arg_max(qoq_pct, week) as qoq_pct
     from tracker.momentum
@@ -148,18 +178,19 @@ with momentum as (
           = (select period from ${ranking_period})
     group by tool
 )
-select s.tool, s.share_pct / 100.0 as share, s.weekly_downloads,
-       m.yoy_pct / 100.0 as yoy, m.qoq_pct / 100.0 as qoq, count(*) over () as tools,
+select s.tool,
+       case when '${inputs.mixed}' = 'in' then s.share_pct_all else s.share_pct end / 100.0 as share,
+       s.weekly_downloads, m.yoy_pct / 100.0 as yoy, m.qoq_pct / 100.0 as qoq, count(*) over () as tools,
        '/tools?tool=' || regexp_replace(lower(s.tool), '[^a-z0-9]+', '-', 'g') as link
 from tracker.country_share as s
 left join momentum as m using (tool)
-where s.region_code = '${inputs.region.value}' and s.category = '${inputs.category.value}'
-  and s.grain = '${inputs.grain}'
+where s.region_code = '${inputs.region.value}' and s.subcategory = '${inputs.subcategory.value}'
+  and s.grain = '${inputs.grain}' and ('${inputs.mixed}' = 'in' or not s.mixed)
   and s.period = (select period from ${ranking_period})
 order by share desc
 ```
 
-All <Value data={ranking} column=tools/> choice tools in {inputs.category.value} in {inputs.region.label}, in <Value data={ranking_period} column=period/>.
+All <Value data={ranking} column=tools/> tools in {inputs.subcategory.value} in {inputs.region.label}, in <Value data={ranking_period} column=period/>.
 YoY and QoQ are worldwide.
 
 <DataTable data={ranking} link=link search=true rows=20>
@@ -173,11 +204,12 @@ YoY and QoQ are worldwide.
 ## Dependencies and add-ons
 
 ```sql attach
--- Dependencies and add-ons in the category, worldwide, in the latest complete period: downloads relative to the host tool.
+-- Dependencies and add-ons in the subcategory's category, worldwide, in the latest complete period: downloads
+-- relative to the host tool.
 select tool, role, attached_to, weekly_downloads, host_weekly_downloads, attach_ratio,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from tracker.attach_ratio
-where category = '${inputs.category.value}'
+where category = (select any_value(category) from ${subcategories} where subcategory = '${inputs.subcategory.value}')
   and grain = '${inputs.grain}'
   and period = (select max(period) from tracker.attach_ratio
                 where grain = '${inputs.grain}' and is_complete)
@@ -194,8 +226,8 @@ select * from ${attach} where role = 'dependency'
 select * from ${attach} where role = 'add-on'
 ```
 
-Worldwide. The attach ratio is the tool's downloads divided by its host's: near 1 means nearly every install of
-the host brings it; above 1 means other packages pull it in too.
+Worldwide, for the whole category. The attach ratio is the tool's downloads divided by its host's: near 1 means
+nearly every install of the host brings it; above 1 means other packages pull it in too.
 
 ### Dependencies
 
@@ -223,16 +255,21 @@ Extend one tool.
 
 <Details title="Notes and caveats">
 
-- **Shares are of the tracked choice tools**, not of the whole ecosystem. Tools with under about 1,000 downloads a
-  week are left out.
+- **Shares are within a subcategory**, so they only compare tools that do the same job: pytest against other test
+  runners, not against Faker or Playwright. Shares are of the tracked tools, not the whole ecosystem; tools with
+  under about 1,000 downloads a week are left out.
+- **Tools mostly installed by other packages** (PyArrow, attrs, colorama, tqdm and others marked in the tool list)
+  are left out by default, because their downloads say more about the packages that depend on them than about
+  anyone choosing them. "Include" puts them back. Every popular tool gets some of its downloads this way; these are
+  the ones where it is most of them.
 - **At month and quarter grain** a tool's value is its median weekly downloads over the period, and shares are
   ratios of those medians, so one busy week barely moves them and they still add up to 100%.
 - **The single-period chart and the ranking** show the latest complete period; the current month or quarter is
   left out until all its weeks are in.
 - **"Other"** groups tools under 1% (over the window shown for the over-time chart, in the period shown for the
   single-period chart). The ranking still lists every tool.
-- **Mixed tools** (Pydantic, attrs, PyArrow) are both chosen and pulled in by other packages, so part of their share
-  is dependency traffic.
+- **Dependencies** can have a host in another category: Narwhals, a dataframe compatibility layer, is mostly
+  installed by Plotly, Altair and other plotting libraries.
 - **Regions** come from the downloading IP address, so CI runners and cloud servers count where they run. Smaller
   countries have far fewer downloads, so a few busy build systems can move their shares a lot.
 - **Before 24 Aug 2026** downloads are adjusted estimates (see Methodology on the Overview page).

@@ -7,18 +7,21 @@ sidebar_position: 4
     import { highlightSeries, timeChart } from '$lib/chartOptions.js';
 </script>
 
-```sql categories
--- Categories with dependency share.
-select distinct category from tracker.dependency_share order by category
+```sql subcategories
+-- Subcategories with dependency share, labelled "category › subcategory".
+select distinct category, subcategory, category || ' › ' || subcategory as label
+from tracker.dependency_share
+order by category, subcategory
 ```
 
 What package authors build on. Of the PyPI packages released in a period that declare a dependency on at least
-one tool of a category, the share that depend on each tool. Each package counts once, whatever its downloads.
+one tool of a subcategory (tools that do the same job), the share that depend on each tool. Each package counts
+once, whatever its downloads.
 
 <div class="controls">
 <div class="control">
-<span class="control-label">Category</span>
-<Dropdown data={categories} name=category value=category defaultValue="HTTP clients"/>
+<span class="control-label">Category › subcategory</span>
+<Dropdown data={subcategories} name=subcategory value=subcategory label=label defaultValue="HTTP clients"/>
 </div>
 <div class="control">
 <span class="control-label">Time grain</span>
@@ -33,10 +36,10 @@ one tool of a category, the share that depend on each tool. Each package counts 
 ## Over time
 
 ```sql dependency_over_time
--- % of the category's dependent packages that depend on each tool, per period; tools that never reach 1% are left out.
+-- % of the subcategory's dependent packages that depend on each tool, per period; tools that never reach 1% are left out.
 with s as (
     select * from tracker.dependency_share
-    where category = '${inputs.category.value}'
+    where subcategory = '${inputs.subcategory.value}'
       and grain = '${inputs.grain}'
 )
 select period_start, tool, dependent_pct / 100.0 as dependent_share, dependents
@@ -45,7 +48,7 @@ where tool in (select tool from s group by tool having max(dependent_pct) >= 1)
 order by period_start
 ```
 
-<LineChart data={dependency_over_time} x=period_start y=dependent_share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of dependent packages, {inputs.category.value}" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
+<LineChart data={dependency_over_time} x=period_start y=dependent_share series=tool yFmt=pct0 chartAreaHeight=380 title="Share of dependent packages, {inputs.subcategory.value}" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 
 ## Latest period
 
@@ -53,10 +56,10 @@ order by period_start
 -- Every tool's dependents in the latest complete period.
 with s as (
     select * from tracker.dependency_share
-    where category = '${inputs.category.value}'
+    where subcategory = '${inputs.subcategory.value}'
       and grain = '${inputs.grain}'
 )
-select tool, period, dependents, category_dependents, dependent_pct / 100.0 as dependent_share,
+select tool, period, dependents, subcategory_dependents, dependent_pct / 100.0 as dependent_share,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from s
 where period = (select max(period) from s where is_complete)
@@ -68,11 +71,11 @@ order by dependents desc
 select * from ${latest} where dependent_share >= 0.01
 ```
 
-In <Value data={latest} column=period/>, <Value data={latest} column=category_dependents fmt=num0/> released
-packages depended on at least one tool in {inputs.category.value}; <Value data={latest} column=dependent_share fmt=pct0/> of them
+In <Value data={latest} column=period/>, <Value data={latest} column=subcategory_dependents fmt=num0/> released
+packages depended on at least one tool in {inputs.subcategory.value}; <Value data={latest} column=dependent_share fmt=pct0/> of them
 on **<Value data={latest} column=tool/>**.
 
-<BarChart data={latest_chart} x=tool y=dependent_share swapXY=true yFmt=pct0 sort=false chartAreaHeight=360 title="Share of dependent packages, {inputs.category.value}"/>
+<BarChart data={latest_chart} x=tool y=dependent_share swapXY=true yFmt=pct0 sort=false chartAreaHeight=360 title="Share of dependent packages, {inputs.subcategory.value}"/>
 
 <DataTable data={latest} link=link search=true rows=15>
     <Column id=tool/>
@@ -84,7 +87,7 @@ on **<Value data={latest} column=tool/>**.
 
 - **Unweighted.** A package with ten downloads counts as much as one with ten million, so this measures what
   authors build on, not install volume. Compare it with the download-based Market share.
-- **Not exclusive.** A package depending on both Requests and HTTPX counts for both, so a category's shares add up
+- **Not exclusive.** A package depending on both Requests and HTTPX counts for both, so a subcategory's shares add up
   to more than 100%. That's why there are no pie or stacked charts here.
 - **Only packages that release in the period are seen**, using their latest release in it. Long-stable packages
   that never release are missed, and fast-moving ecosystems (AI SDKs) release more often.

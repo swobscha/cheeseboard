@@ -54,16 +54,24 @@ where case '${inputs.grain}'
 
 ```sql momentum_latest
 -- YoY and QoQ in that week for choice tools that already had 10,000+ downloads a week a year earlier (newer tools
--- are on the Up and coming page).
-select tool, category, yoy_pct / 100.0 as yoy, qoq_pct / 100.0 as qoq, median_13wk,
+-- are on the Up and coming page). `jumped` names the week a tool's downloads jumped suddenly inside the YoY window.
+select tool, subcategory, yoy_pct / 100.0 as yoy, qoq_pct / 100.0 as qoq, median_13wk,
+       case when jump_week is not null then 'Jumped ' || jump_week end as jumped,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from tracker.momentum
 where week = (select week from ${momentum_as_of}) and yoy_rank is not null and median_13wk_year_ago >= 10000
 ```
 
 ```sql gainers
--- The 10 fastest-growing tools year over year.
-select * from ${momentum_latest} order by yoy desc limit 10
+-- The 10 fastest-growing tools year over year, leaving out tools whose downloads jumped suddenly.
+select * from ${momentum_latest} where jumped is null order by yoy desc limit 10
+```
+
+```sql jumped_gainers
+-- Tools that would be in the top 10 but jumped suddenly.
+select string_agg(tool, ', ' order by yoy desc) as tools
+from (select * from ${momentum_latest} order by yoy desc limit 10)
+where jumped is not null
 ```
 
 ```sql losers
@@ -77,16 +85,25 @@ year earlier. **<Value data={losers} column=tool/>** shrank the most (<Value dat
 
 <BarChart data={gainers} x=tool y=yoy swapXY=true yFmt=pct0 sort=false chartAreaHeight=320 title="Top 10 by year-over-year growth"/>
 
+{#if jumped_gainers[0]?.tools}
+
+Left out of the chart because their downloads jumped at least 5 times within a month, which usually means another
+package or a CI setup started installing them: <Value data={jumped_gainers} column=tools/>. They are marked in the
+table below.
+
+{/if}
+
 <BarChart data={losers} x=tool y=yoy swapXY=true yFmt=pct0 sort=false chartAreaHeight=320 title="Bottom 10 by year-over-year growth" fillColor="#dc2626"/>
 
 Quarter over quarter (the last 13 weeks against the 13 before) reacts faster but dips every December and summer:
 
 <DataTable data={momentum_latest} link=link search=true rows=10 sort="yoy desc">
     <Column id=tool/>
-    <Column id=category/>
+    <Column id=subcategory/>
     <Column id=yoy title="YoY" fmt=pct0 contentType=delta/>
     <Column id=qoq title="QoQ" fmt=pct0 contentType=delta/>
     <Column id=median_13wk title="Median weekly downloads, 13 weeks" fmt=num0/>
+    <Column id=jumped title="Sudden jump"/>
 </DataTable>
 
 ```sql up_and_coming
@@ -111,31 +128,32 @@ limit 2
 ```
 
 ```sql share_changes
--- Each tool's change in category share between those two periods, in percentage points.
+-- Each tool's change in subcategory share between those two periods, in percentage points (tools mostly installed
+-- by other packages are left out, as on the Market share page).
 with s as (
-    select tool, category, period, share_pct
+    select tool, subcategory, period, share_pct
     from tracker.category_share
-    where grain = '${inputs.grain}'
+    where grain = '${inputs.grain}' and share_pct is not null
       and period in (select period from ${share_periods})
 )
-select tool, category,
+select tool, subcategory,
        max(share_pct) filter (where period = (select max(period) from ${share_periods})) / 100.0 as share,
        max(share_pct) filter (where period = (select max(period) from ${share_periods}))
          - max(share_pct) filter (where period = (select min(period) from ${share_periods})) as change_pts,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from s
-group by tool, category
+group by tool, subcategory
 having count(*) = 2
 order by abs(change_pts) desc
 ```
 
 From <Value data={share_periods} column=period row=1/> to <Value data={share_periods} column=period/>, the biggest move
-in category share was **<Value data={share_changes} column=tool/>**: a change of <Value data={share_changes} column=change_pts fmt='+0.0;-0.0'/>
-points within the <Value data={share_changes} column=category/> category.
+in share was **<Value data={share_changes} column=tool/>**: a change of <Value data={share_changes} column=change_pts fmt='+0.0;-0.0'/>
+points among <Value data={share_changes} column=subcategory/>.
 
 <DataTable data={share_changes} link=link search=true rows=15>
     <Column id=tool/>
-    <Column id=category/>
+    <Column id=subcategory/>
     <Column id=share title="Share" fmt=pct1/>
     <Column id=change_pts title="Change (points)" fmt='+0.0;-0.0' contentType=delta/>
 </DataTable>
@@ -175,11 +193,16 @@ pip's <Value data={installers_latest} column=pip fmt=pct1/>.
   earlier. Medians keep one spike week from moving it. Only choice tools that had at least 10,000 downloads a week
   a year earlier are ranked here, so tools growing from almost nothing don't fill the list; they are on Up and
   coming.
+- **Sudden jumps** are left out of the growth chart. When a tool's 4-week median downloads jump to at least 5 times
+  the 4 weeks before (from at least 10,000 a week), another package or a CI setup has usually started installing
+  it, so its YoY growth isn't adoption. huey went from about 44,000 to over a million a week this way. These tools
+  stay in the table, marked with the week of the jump.
 - **At month and quarter grain**, YoY and QoQ are shown as of the last week of the latest complete month or quarter.
 - **Most YoY values span PyPI's counting change** (24 Aug 2026), so the year-ago figures are adjusted estimates with
   a typical error of 7-13% per tool. A YoY change under about 15% is within that error.
-- **Share changes** compare the latest two complete periods. At month and quarter grain each tool's value is its
-  median week in the period, so one busy week doesn't count as a shift.
+- **Share changes** compare the latest two complete periods, within each subcategory and without tools mostly
+  installed by other packages. At month and quarter grain each tool's value is its median week in the period, so
+  one busy week doesn't count as a shift.
 - **Installers** are only shown from September 2026: before the counting change the split between installers
   can't be corrected reliably. A check against PyPI's logs on 13 May 2026, for the original 150 tools, found pip
   still slightly ahead (48.7% vs 46.5% for uv).
@@ -207,8 +230,12 @@ repository.
   candidate considered is listed in `docs/tool-candidates.csv`.
 - A tool can be several packages (TensorFlow is `tensorflow` + `tensorflow-cpu`); their downloads are summed.
 - Each tool has a role: **choice** (a real alternative), **dependency** (mostly installed because another tool
-  needs it, e.g. httpcore for HTTPX) or **add-on** (extends one tool, e.g. pytest-cov). Only choice tools get a
-  market share.
+  needs it, e.g. httpcore for HTTPX, or Narwhals for Plotly) or **add-on** (extends one tool, e.g. pytest-cov).
+  Only choice tools get a market share.
+- Each choice tool has a **subcategory**: what it does within its category (testing has test runners, mocks and
+  fakes, test data and others). Shares compare tools within a subcategory, so pytest isn't ranked against Faker.
+- Choice tools whose downloads come mostly from other packages installing them (PyArrow, attrs, colorama, tqdm and
+  about 40 others) are marked **mixed**. Shares leave them out by default.
 - Alternatives with about 500-1,000 downloads a week are kept as **below the floor**: they appear in Up and coming
   and the tool profiles, but not in shares, rankings or the stars analysis.
 
@@ -218,15 +245,19 @@ repository.
   basis.
 - **Time grains:** a week belongs to the month and quarter containing its Thursday. At month and quarter grain a
   tool's value is its median weekly downloads over the period.
-- **Market share:** a choice tool's downloads divided by the total of its category's choice tools (ratio of
-  medians at month and quarter grain). Shares are of the tracked tools, not the whole ecosystem.
+- **Market share:** a choice tool's downloads divided by the total of its subcategory's choice tools, mixed tools
+  left out unless included (ratio of medians at month and quarter grain). Shares are of the tracked tools, not the
+  whole ecosystem.
 - **Attach ratio:** a dependency's or add-on's downloads divided by its host tool's.
 - **YoY and QoQ:** the median weekly downloads of the last 13 weeks against the same 13 weeks a year earlier (YoY)
   or the 13 weeks before (QoQ).
+- **Sudden jump:** a tool's 4-week median downloads at least 5 times the 4 weeks before, from at least 10,000 a
+  week. Tools that jumped inside the YoY window are left out of growth charts and Up and coming.
 - **Up and coming:** downloads grew at least twice as much as the rest of the category's over a year (or the tool is
-  new), beating the year-earlier week in at least 9 of the last 13 weeks, with a median of at least 500 a week.
-- **Dependency share:** of the packages released in a period that depend on a category's tools, the % that depend
-  on each tool. Each package counts once, whatever its downloads.
+  new), beating the year-earlier week in at least 9 of the last 13 weeks, with a median of at least 5,000 a week, a
+  year-ago median under 100,000 a week, and no sudden jump.
+- **Dependency share:** of the packages released in a period that depend on a subcategory's tools, the % that
+  depend on each tool. Each package counts once, whatever its downloads.
 - **Country share:** market share computed on one country's downloads; the country is that of the downloading IP
   address.
 - **Stars vs downloads:** the correlation between new stars and the next weeks' change in downloads, tested
@@ -254,8 +285,9 @@ still overstated. Treat pre-change levels as estimates.
 
 - **Mirror installers** (bandersnatch, Nexus, Artifactory, devpi, z3c.pypimirror, pep381client) are removed.
 - **Downloads aren't users.** CI pipelines reinstall packages constantly, so heavy CI users weigh more than people.
-- **Mixed tools** (Pydantic, attrs, PyArrow) are both chosen and pulled in by other packages; they stay choice
-  tools, so their shares are partly dependency traffic.
+- **Every popular tool is partly installed by other packages** (Pydantic by FastAPI and the AI SDKs, for
+  example). Only the tools where that is most of their downloads are marked mixed and left out of shares; the rest
+  still carry some dependency traffic.
 - **Multi-package tools** count one install more than once when one package installs another (LangChain); the sum
   still tracks the trend.
 - **Unstars are invisible.** GitHub keeps no record of removed stars, so past weeks can shrink slightly.

@@ -1,6 +1,6 @@
 # Dev Tool Tracker
 
-A dashboard of adoption trends for 1,129 Python developer tools across 10 categories, refreshed every week. It is
+A dashboard of adoption trends for 1,129 Python developer tools across 10 categories (58 subcategories), refreshed every week. It is
 built from PyPI download logs, GitHub stars and PyPI package metadata. It answers questions such as which tools are
 gaining share, which packages new projects depend on, and whether GitHub stars predict downloads.
 
