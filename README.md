@@ -2,8 +2,7 @@
 
 A dashboard of adoption trends for 1,129 Python developer tools across 10 categories (58 subcategories), refreshed every week. It is
 built from PyPI download logs, GitHub stars and PyPI package metadata. It answers questions such as which tools are
-gaining share and which packages new projects depend on. Whether GitHub stars predict downloads is answered in the
-report (finding 3), not on the dashboard.
+gaining share and which packages new projects depend on.
 
 ![A tour of the dashboard in dark mode: Overview, Market share, Regional comparison, Dependency share, Up and coming and a tool profile](docs/img/tour-dark.gif)
 
