@@ -7,8 +7,8 @@ report (finding 3), not on the dashboard.
 
 ![Market share page](docs/img/market-share.png)
 
-**Live site:** not public yet. The repository is private until the dashboard is final. Then it will be published at
-`cheeseboard.samwobschall.dev` (see the go-live steps in `docs/decisions.md`).
+**Live site:** [cheeseboard.samwobschall.dev](https://cheeseboard.samwobschall.dev), deployed to GitHub Pages by the
+weekly workflow.
 
 **Latest findings:** [`docs/report-2026-11.md`](docs/report-2026-11.md)
 
