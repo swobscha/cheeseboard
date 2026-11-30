@@ -56,6 +56,7 @@ where case '${inputs.grain}'
 -- YoY and QoQ in that week for choice tools that already had 10,000+ downloads a week a year earlier (newer tools
 -- are on the Up and coming page). `jumped` names the week a tool's downloads jumped suddenly inside the YoY window.
 select tool, subcategory, yoy_pct / 100.0 as yoy, qoq_pct / 100.0 as qoq, median_13wk,
+       median_13wk / median_13wk_year_ago as growth_x,
        case when jump_week is not null then 'Jumped ' || jump_week end as jumped,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
 from tracker.momentum
@@ -80,10 +81,10 @@ select *, -yoy as decline from ${momentum_latest} order by yoy asc limit 10
 ```
 
 As of <Value data={momentum_as_of} column=week/>, **<Value data={gainers} column=tool/>** grew fastest: its median
-weekly downloads over the last 13 weeks are <Value data={gainers} column=yoy fmt=pct0/> above the same 13 weeks a
+weekly downloads over the last 13 weeks are <Value data={gainers} column=growth_x fmt='[<10]0.0"×";#,##0"×"'/> the same 13 weeks a
 year earlier. **<Value data={losers} column=tool/>** shrank the most (<Value data={losers} column=yoy fmt=pct0/>).
 
-<BarChart data={gainers} x=tool y=yoy swapXY=true yFmt=pct0 sort=false chartAreaHeight=320 title="Top 10 by year-over-year growth"/>
+<BarChart data={gainers} x=tool y=growth_x swapXY=true yFmt='[<10]0.0"×";#,##0"×"' sort=false chartAreaHeight=320 title="Top 10 by year-over-year growth (times a year earlier)"/>
 
 {#if jumped_gainers[0]?.tools}
 
@@ -161,10 +162,11 @@ points among <Value data={share_changes} column=subcategory/>.
 ## Installers
 
 ```sql installers
--- Share of tracked downloads by installer, since PyPI's counting change.
+-- Share of tracked downloads by installer per week, since PyPI's counting change. Always weekly: there are only a
+-- few months since the change, so month and quarter grain would leave 1-3 points.
 with i as (
     select * from tracker.installer_share
-    where on_current_basis and grain = '${inputs.grain}'
+    where on_current_basis and grain = 'week'
 )
 select period_start, 'uv' as installer, uv_pct / 100.0 as share from i
 union all select period_start, 'pip', pip_pct / 100.0 from i
@@ -185,7 +187,7 @@ limit 1
 uv makes <Value data={installers_latest} column=uv fmt=pct1/> of these tools' downloads now, against
 pip's <Value data={installers_latest} column=pip fmt=pct1/>.
 
-<LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer" echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
+<LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer, weekly since PyPI's counting change" seriesColors={{uv: '#7c3aed', pip: '#f59e0b', poetry: '#0d9488', other: '#94a3b8'}} echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 
@@ -203,8 +205,9 @@ pip's <Value data={installers_latest} column=pip fmt=pct1/>.
 - **Share changes** compare the latest two complete periods, within each subcategory and without tools mostly
   installed by other packages. At month and quarter grain each tool's value is its median week in the period, so
   one busy week doesn't count as a shift.
-- **Installers** are only shown from September 2026: before the counting change the split between installers
-  can't be corrected reliably. A check against PyPI's logs on 13 May 2026, for the original 150 tools, found pip
+- **Installers** are only shown from September 2026, and always weekly whatever the page's time grain: before the
+  counting change the split between installers can't be corrected reliably, and the few months since would give
+  month and quarter charts only one to three points. A check against PyPI's logs on 13 May 2026, for the original 150 tools, found pip
   still slightly ahead (48.7% vs 46.5% for uv).
 
 </Details>

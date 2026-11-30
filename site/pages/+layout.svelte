@@ -159,6 +159,13 @@
 		font-size: 0.875rem;
 		font-weight: 500;
 	}
+	/* A row of headline numbers (BigValue) as its own block, so the text after it starts on a new line. */
+	:global(.headline-values) {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin: 1rem 0 1.25rem;
+	}
 	/* Dropdown lists are 200px wide by default, which wraps "category › subcategory" labels. */
 	:global([data-popover-content]) {
 		width: min(320px, calc(100vw - 32px)) !important;

@@ -4,7 +4,7 @@ sidebar_position: 5
 ---
 
 <script>
-    import { highlightSeries, timeChart } from '$lib/chartOptions.js';
+    import { compactAxis, highlightSeries, logBars, timeChart } from '$lib/chartOptions.js';
 </script>
 
 ```sql uac_weeks
@@ -88,10 +88,10 @@ As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/>
 {#if top_growing.length > 0}
 
 The fastest against its category is **<Value data={top_growing} column=tool/>**: its median week over the last 13
-weeks is <Value data={top_growing} column=ratio fmt=num1/> times the same 13 weeks a year earlier, while the rest of
-its category (<Value data={top_growing} column=category/>) grew <Value data={top_growing} column=category_ratio fmt=num1/> times.
+weeks is <Value data={top_growing} column=ratio fmt='[<10]0.0;#,##0'/> times the same 13 weeks a year earlier, while the rest of
+its category (<Value data={top_growing} column=category/>) grew <Value data={top_growing} column=category_ratio fmt='[<10]0.0;#,##0'/> times.
 
-<BarChart data={top_growing} x=tool y=ratio_vs_category swapXY=true sort=false yFmt=num1 chartAreaHeight=420 title="Growth vs the rest of the category (times), top 20"/>
+<BarChart data={top_growing} x=tool y=ratio_vs_category swapXY=true sort=false labels=true echartsOptions={logBars} yFmt='[<10]0.0"×";#,##0"×"' chartAreaHeight=420 title="Growth vs the rest of the category (times, log scale), top 20"/>
 
 {:else}
 
@@ -105,8 +105,8 @@ All of them are new: nothing was downloaded a year ago, so there is no growth to
     <Column id=kind title="Status"/>
     <Column id=median_13wk title="Weekly now" fmt=num0/>
     <Column id=median_13wk_year_ago title="A year ago" fmt=num0/>
-    <Column id=ratio title="Growth (×)" fmt=num1/>
-    <Column id=ratio_vs_category title="Vs category (×)" fmt=num1/>
+    <Column id=ratio title="Growth (×)" fmt='[<10]0.0;#,##0'/>
+    <Column id=ratio_vs_category title="Vs category (×)" fmt='[<10]0.0;#,##0'/>
     <Column id=weeks_beating_year_ago title="Weeks ahead (of 13)"/>
 </DataTable>
 
@@ -139,7 +139,7 @@ group by 1, 2
 order by period_start
 ```
 
-<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 fastest-growing qualifying tools" echartsOptions={timeChart('num')} seriesOptions={highlightSeries}/>
+<LineChart data={top5_over_time} x=period_start y=weekly_downloads series=tool yFmt=num0 chartAreaHeight=320 title="Weekly downloads (median per period), 5 fastest-growing qualifying tools" echartsOptions={{ ...timeChart('num'), ...compactAxis }} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 

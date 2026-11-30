@@ -62,7 +62,7 @@ Measured locally on 2026-11-29 for the coverage-based list.
 | Data per weekly run | ClickPy: 10 queries, 8,547 rows. GitHub API: ~1,090 calls. BigQuery: 0.2 GB |
 | Extract time per weekly run | ClickPy 7 s; GitHub stars: above the Actions token's 1,000 calls an hour, so the step waits once for the hourly reset (up to an hour); BigQuery ~10 s |
 | dbt, weekly run (incremental) | 412 s of dbt time, of which 408 s is `mart_lead_lag` (rebuilt every week, 10,000 shuffles per tool); everything else ~4 s |
-| dbt, full rebuild | 433 s of dbt time (`mart_lead_lag` 422 s), 131 nodes (3 seeds, 17 models, 111 tests) |
+| dbt, full rebuild | 433 s of dbt time (`mart_lead_lag` 422 s), 146 nodes (3 seeds, 19 models, 124 tests) |
 | Dashboard build | 63 s locally (one tool page with a picker); site 109 MB (48 MB zipped) |
 | Workflow artifacts | warehouse 499 MB as built, 315 MB compacted, 170 MB zipped; two warehouse copies (14-day retention) and one or two sites take up to ~440 MB of the 500 MB free artifact storage |
 | One-time backfill | ClickPy 13 h 11 min (14 waits for the hourly quota), GitHub stars 4,203 API calls in 14 min, BigQuery 4.5 GB |

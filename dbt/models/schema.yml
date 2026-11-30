@@ -234,6 +234,16 @@ models:
       - name: new_stars
         data_tests: [not_null]
 
+  - name: mart_tools
+    description: One row per tool with its category, subcategory, role, host, GitHub repo and PyPI packages (a copy of the seeds for the dashboard).
+    columns:
+      - name: tool
+        data_tests: [unique, not_null]
+      - name: slug
+        data_tests: [unique, not_null]
+      - name: main_package
+        data_tests: [not_null]
+
   - name: mart_lead_lag
     description: Per tool, the best lag (0-12 weeks) between new stars and download changes, with a permutation p-value, a Benjamini-Hochberg q-value and an out-of-sample check.
     columns:

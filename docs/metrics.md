@@ -85,7 +85,7 @@ CI setup started installing the tool (huey 44k → 1.2M a week in 2025-W47..W50,
 2025-W51), not that people chose it. `jump_week` is the latest jump in weeks t-64..t, the span of the YoY windows;
 31 tools had one in 2026-W47. Smaller tools are not flagged, since launches and noise make them jump too.
 
-**Attach ratio** (`mart_attach_ratio.attach_ratio`)
+**Attach ratio** (`mart_attach_ratio.attach_ratio`; shown on the site as "attach rate", a %)
 A dependency's or add-on's weekly downloads divided by its host's (`tools.attached_to`), ratio of medians for month
 and quarter. httpcore near 1.0 means nearly every HTTPX install brings it; an add-on at 0.3 would mean about one
 host install in three adds it. Above 1, other packages pull it in too.
@@ -136,6 +136,9 @@ authors declare, not downloads.
 - Non-exclusive: a package depending on both Requests and HTTPX counts for both, so a subcategory's values add up
   to more than 100%. Read them as bars or lines, never as a pie.
 - Only packages that release in the period are seen. Long-stable packages that never release are missed.
+- `dependents_no_ai`, `subcategory_dependents_no_ai` and `dependent_pct_no_ai` leave out packages that also depend
+  on any AI/LLM SDK tool. AI wrappers release often and mostly use HTTPX: in 2026-Q3 HTTPX is 47.9% and Requests
+  45.9% of HTTP-client dependents, but without AI-SDK packages HTTPX is 41.7% and Requests 50.5%.
 
 ## GitHub metrics
 

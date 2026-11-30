@@ -226,8 +226,8 @@ select * from ${attach} where role = 'dependency'
 select * from ${attach} where role = 'add-on'
 ```
 
-Worldwide, for the whole category. The attach ratio is the tool's downloads divided by its host's: near 1 means
-nearly every install of the host brings it; above 1 means other packages pull it in too.
+Worldwide, for the whole category. The attach rate is the tool's downloads as a % of its host's: near 100% means
+nearly every install of the host brings it; above 100% means other packages pull it in too.
 
 ### Dependencies
 
@@ -237,8 +237,7 @@ Mostly installed because another tool needs them.
     <Column id=tool/>
     <Column id=attached_to title="Host tool"/>
     <Column id=weekly_downloads title="Weekly downloads" fmt=num0/>
-    <Column id=host_weekly_downloads title="Host weekly downloads" fmt=num0/>
-    <Column id=attach_ratio title="Attach ratio" fmt=num2/>
+    <Column id=attach_ratio title="Attach rate" fmt='0.0#%'/>
 </DataTable>
 
 ### Add-ons
@@ -249,8 +248,7 @@ Extend one tool.
     <Column id=tool/>
     <Column id=attached_to title="Host tool"/>
     <Column id=weekly_downloads title="Weekly downloads" fmt=num0/>
-    <Column id=host_weekly_downloads title="Host weekly downloads" fmt=num0/>
-    <Column id=attach_ratio title="Attach ratio" fmt=num2/>
+    <Column id=attach_ratio title="Attach rate" fmt='0.0#%'/>
 </DataTable>
 
 <Details title="Notes and caveats">

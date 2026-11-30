@@ -118,6 +118,9 @@ where period in (select period from periods
 group by tool, subcategory
 having count(*) filter (where region_code = '${inputs.region_a.value}') > 0
    and count(*) filter (where region_code = (select b_code from ${pair})) > 0
+   -- Tools with a few hundred downloads a week in a region swing on a single build system.
+   and median(weekly_downloads) filter (where region_code = '${inputs.region_a.value}') >= 1000
+   and median(weekly_downloads) filter (where region_code = (select b_code from ${pair})) >= 1000
 order by abs(diff_pts) desc
 limit 15
 ```
@@ -191,16 +194,20 @@ order by category, subcategory
 </div>
 
 ```sql compare
--- Shares in both regions for the subcategory in the latest complete period; tools under 1% in both are grouped as
--- Other.
+-- Shares in both regions for the subcategory in the latest complete period: the 10 largest tools (by their larger
+-- share of the two regions), the rest grouped as Other, as are tools under 1% in both.
 with s as (
     select * from ${shares} where subcategory = '${inputs.subcategory.value}'
 ),
 latest as (
     select * from s where period = (select max(period) from s where is_complete)
 ),
+ranked as (
+    select tool, max(share_pct) as top_share from latest group by tool
+),
 small as (
-    select tool from latest group by tool having max(share_pct) < 1
+    select tool from ranked
+    where top_share < 1 or tool not in (select tool from ranked order by top_share desc limit 10)
 )
 select case when tool in (select tool from small) then 'Other (under 1%)' else tool end as name,
        case region_code when '${inputs.region_a.value}' then (select a_title from ${pair})
@@ -235,25 +242,32 @@ order by name like 'Other%', value desc
 {/if}
 
 ```sql gap_over_time
--- The gap between the two regions over time, for the subcategory's 5 largest tools in the first region.
+-- The gap between the two regions over time, for the subcategory's 5 largest tools in the first region. Each
+-- region's share is a rolling median of 3 periods first, so one busy build system doesn't swing the line.
 with s as (
     select * from ${shares} where subcategory = '${inputs.subcategory.value}'
 ),
 top5 as (
     select tool from s where region_code = '${inputs.region_a.value}'
     group by tool order by sum(weekly_downloads) desc limit 5
+),
+smoothed as (
+    select region_code, tool, period_start,
+           median(share_pct) over (partition by region_code, tool order by period_start
+                                   rows between 2 preceding and current row) as share_pct
+    from s
+    where tool in (select tool from top5)
 )
 select period_start, tool,
        max(share_pct) filter (where region_code = '${inputs.region_a.value}')
          - max(share_pct) filter (where region_code = (select b_code from ${pair})) as gap_pts
-from s
-where tool in (select tool from top5)
+from smoothed
 group by all
 having count(*) = 2
 order by period_start
 ```
 
-<LineChart data={gap_over_time} x=period_start y=gap_pts series=tool yFmt='+0.0;-0.0' chartAreaHeight=300 title="Gap in points: {inputs.region_a.label} minus {pair[0]?.b_title ?? ''} (5 largest tools in {inputs.region_a.label})" echartsOptions={timeChart('pts')} seriesOptions={highlightSeries}/>
+<LineChart data={gap_over_time} x=period_start y=gap_pts series=tool yFmt='+0.0;-0.0' chartAreaHeight=300 title="Gap in points: {inputs.region_a.label} minus {pair[0]?.b_title ?? ''} (5 largest tools in {inputs.region_a.label}, 3-period rolling median)" echartsOptions={timeChart('pts')} seriesOptions={highlightSeries}/>
 
 <Details title="Notes and caveats">
 
@@ -265,11 +279,16 @@ order by period_start
   large country compared with World would mostly be compared with itself (the US is 75% of downloads).
 - **Small regions swing more.** Canada is about 1% of downloads, and a few busy build systems can move its shares
   a lot, which is why the week view uses the median of the last 8 weeks. Month or quarter grain suits small
-  countries best.
+  countries best. Example: in January 2026 Canadian downloads of DuckDB, Narwhals and Polars ran at about 50 times
+  normal for five weeks, together, which looks like one CI pipeline, and briefly cut pandas' Canadian share.
+- **"Where they differ most"** only lists tools with at least 1,000 downloads a week in both regions; below that,
+  one build system decides the share. The gap chart smooths each region's share with a rolling median of 3
+  periods for the same reason.
 - **Shares are within a subcategory** (tools that do the same job), and tools mostly installed by other packages
   are left out unless included; see the notes on the Market share page.
 - **At month and quarter grain** shares are ratios of median weekly downloads over the latest complete period.
-- **"Other"** groups tools under 1% (in both regions for the side-by-side chart). Tables list every tool.
+- **"Other"** groups tools under 1%; the side-by-side chart shows the 10 largest tools and groups the rest. Tables
+  list every tool.
 - **Before 24 Aug 2026** country downloads are adjusted with the package's overall factor, which is less exact
   than the per-installer adjustment of the world totals.
 

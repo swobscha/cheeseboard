@@ -25,6 +25,14 @@ export const zoomTime = {
 	grid: { bottom: 44 }
 };
 
+// Compact numbers on the value axis (250M, not 250,000,000); the hover popup keeps the full number.
+const compact = new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 1 });
+export const compactAxis = { yAxis: { axisLabel: { formatter: (v) => compact.format(v) } } };
+
+// A log value axis for horizontal bar charts (swapXY), where Evidence's yLog has no effect; bars start at 1×.
+// The axis draws no tick labels inside Evidence, so charts using it show each bar's value instead (labels=true).
+export const logBars = { xAxis: { type: 'log', logBase: 10, min: 1, axisLabel: { show: false } } };
+
 // The series under the mouse, if any (one chart is hovered at a time). Set by wireChartHover.
 let hovered = null;
 

@@ -31,16 +31,33 @@ once, whatever its downloads.
     <ButtonGroupItem valueLabel="Quarter" value="quarter" default/>
 </ButtonGroup>
 </div>
+<div class="control">
+<span class="control-label">Packages that also use an AI SDK</span>
+<ButtonGroup name=ai>
+    <ButtonGroupItem valueLabel="Include" value="in" default/>
+    <ButtonGroupItem valueLabel="Leave out" value="out"/>
+</ButtonGroup>
 </div>
+</div>
+
+```sql deps
+-- The subcategory's dependency share at the chosen grain, with or without packages that also depend on an AI/LLM
+-- SDK.
+select tool, period, period_start, is_complete,
+       case when '${inputs.ai}' = 'out' then dependents_no_ai else dependents end as dependents,
+       case when '${inputs.ai}' = 'out' then subcategory_dependents_no_ai else subcategory_dependents end
+           as subcategory_dependents,
+       case when '${inputs.ai}' = 'out' then dependent_pct_no_ai else dependent_pct end as dependent_pct
+from tracker.dependency_share
+where subcategory = '${inputs.subcategory.value}' and grain = '${inputs.grain}'
+```
 
 ## Over time
 
 ```sql dependency_over_time
 -- % of the subcategory's dependent packages that depend on each tool, per period; tools that never reach 1% are left out.
 with s as (
-    select * from tracker.dependency_share
-    where subcategory = '${inputs.subcategory.value}'
-      and grain = '${inputs.grain}'
+    select * from ${deps} where dependent_pct is not null
 )
 select period_start, tool, dependent_pct / 100.0 as dependent_share, dependents
 from s
@@ -55,9 +72,7 @@ order by period_start
 ```sql latest
 -- Every tool's dependents in the latest complete period.
 with s as (
-    select * from tracker.dependency_share
-    where subcategory = '${inputs.subcategory.value}'
-      and grain = '${inputs.grain}'
+    select * from ${deps} where dependent_pct is not null
 )
 select tool, period, dependents, subcategory_dependents, dependent_pct / 100.0 as dependent_share,
        '/tools?tool=' || regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') as link
@@ -71,17 +86,30 @@ order by dependents desc
 select * from ${latest} where dependent_share >= 0.01
 ```
 
+```sql latest_table
+-- The same, without tools under 0.1%, and how many of those there are.
+select *, (select count(*) from ${latest} where dependent_share < 0.001) as hidden
+from ${latest}
+where dependent_share >= 0.001
+```
+
 In <Value data={latest} column=period/>, <Value data={latest} column=subcategory_dependents fmt=num0/> released
 packages depended on at least one tool in {inputs.subcategory.value}; <Value data={latest} column=dependent_share fmt=pct0/> of them
 on **<Value data={latest} column=tool/>**.
 
 <BarChart data={latest_chart} x=tool y=dependent_share swapXY=true yFmt=pct0 sort=false chartAreaHeight=360 title="Share of dependent packages, {inputs.subcategory.value}"/>
 
-<DataTable data={latest} link=link search=true rows=15>
+<DataTable data={latest_table} link=link search=true rows=15>
     <Column id=tool/>
     <Column id=dependents title="Dependent packages" fmt=num0/>
     <Column id=dependent_share title="Share of dependents" fmt=pct1/>
 </DataTable>
+
+{#if latest_table[0]?.hidden > 0}
+
+Tools under 0.1% of dependents are not listed: <Value data={latest_table} column=hidden/> of them.
+
+{/if}
 
 <Details title="Notes and caveats">
 
@@ -91,6 +119,10 @@ on **<Value data={latest} column=tool/>**.
   to more than 100%. That's why there are no pie or stacked charts here.
 - **Only packages that release in the period are seen**, using their latest release in it. Long-stable packages
   that never release are missed, and fast-moving ecosystems (AI SDKs) release more often.
+- **AI wrappers lean towards HTTPX.** Packages built on an AI/LLM SDK release often and mostly use HTTPX. Leaving
+  them out ("Packages that also use an AI SDK: Leave out") moves 2026-Q3 from HTTPX 47.9% vs Requests 45.9% to
+  HTTPX 41.7% vs Requests 50.5%. HTTPX's rise holds either way (15% of the rest in 2025-Q1), but its lead depends
+  on AI packages.
 - **Month and quarter** count distinct packages released over the whole period (not a median of weeks), so tools
   with few dependents stay stable. Weeks are noisy for smaller tools.
 - **Core dependencies only** (`requires_dist` without extras). Optional extras such as `pandas[plot]` are left out.
