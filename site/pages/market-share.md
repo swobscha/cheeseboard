@@ -48,14 +48,14 @@ Dependencies and add-ons are left out of the shares and get their own tables at 
 <div class="control">
 <span class="control-label">Tools mostly installed by other packages</span>
 <ButtonGroup name=mixed>
-    <ButtonGroupItem valueLabel="Leave out" value="out" default/>
-    <ButtonGroupItem valueLabel="Include" value="in"/>
+    <ButtonGroupItem valueLabel="Include" value="in" default/>
+    <ButtonGroupItem valueLabel="Leave out" value="out"/>
 </ButtonGroup>
 </div>
 </div>
 
 ```sql left_out
--- Tools in the subcategory that are mostly installed by other packages, left out of the shares unless included.
+-- Tools in the subcategory that are mostly installed by other packages, listed when they are left out.
 select string_agg(tool || ' (' || format('{:,}', round(weekly_downloads)::bigint) || ' a week)', ', '
                   order by weekly_downloads desc) as tools
 from tracker.category_share
@@ -269,9 +269,11 @@ Extend one tool.
   runners, not against Faker or Playwright. Shares are of the tracked tools, not the whole ecosystem; tools with
   under about 1,000 downloads a week are left out.
 - **Tools mostly installed by other packages** (PyArrow, attrs, colorama, tqdm and others marked in the tool list)
-  are left out by default, because their downloads say more about the packages that depend on them than about
-  anyone choosing them. "Include" puts them back. Every popular tool gets some of its downloads this way; these are
-  the ones where it is most of them.
+  are included by default: an install pulled in by another package is still part of the market. That counts the
+  pulling package's popularity too (tqdm's progress-bar share is largely Hugging Face installs; pandas falls from
+  about 83% to 54% of dataframe libraries because PyArrow comes with it), so "Leave out" shows the split among tools
+  people pick directly. Every popular tool gets some of its downloads this way; these are the ones where it is most
+  of them.
 - **At month and quarter grain** a tool's value is its median weekly downloads over the period, and shares are
   ratios of those medians, so one busy week barely moves them and they still add up to 100%.
 - **The single-period chart and the ranking** show the latest complete period; the current month or quarter is

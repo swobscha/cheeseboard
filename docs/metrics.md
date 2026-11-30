@@ -73,8 +73,10 @@ A choice tool's weekly downloads (median for month and quarter) divided by the t
 tools above the floor, times 100. Dependencies, add-ons and below-floor tools get no share, so a library pulled in
 by others (urllib3, httpcore) doesn't crowd out the tools people choose. Shares are of the tracked tools only, not
 of the whole ecosystem.
-- `share_pct` leaves out `mixed` tools (null for them) and is the dashboard's default; `share_pct_all` includes
-  them. In dataframe libraries in 2026-10, pandas has 82.7% without PyArrow and 54.2% with it.
+- `share_pct_all` includes `mixed` tools and is the dashboard's default (since 2026-11-29): an install pulled in by
+  another package is still part of the market. `share_pct` leaves them out (null for them), the split among tools
+  people pick directly. In dataframe libraries in 2026-10, pandas has 54.2% with PyArrow and 82.7% without it; in 7
+  of the 19 subcategories with mixed tools the leader changes (tqdm over progressbar2, einops over Lightning).
 - Before 2026-11-29 shares were per category, which ranked pytest against Faker and Playwright, and Click against
   tqdm and colorama.
 

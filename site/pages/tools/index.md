@@ -28,9 +28,8 @@ order by lower(tool)
 </div>
 
 ```sql tool_weeks
--- The chosen tool's weekly rows. Tools mostly installed by other packages have no default share, so they show their
--- share with those tools included.
-select *, coalesce(share_pct, share_pct_all) / 100.0 as share
+-- The chosen tool's weekly rows, with its share among all its subcategory's choice tools (Market share's default).
+select *, share_pct_all / 100.0 as share
 from tracker.tool_profile
 where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
 order by week_start
@@ -51,8 +50,8 @@ select
     bool_or(mixed) as mixed,
     max(jump_week) as jump_week,
     avg(downloads) filter (where week_start > (select w from latest) - interval 28 day) as avg_downloads_4wk,
-    arg_max(coalesce(share_pct, share_pct_all), week_start) filter (where share_pct_all is not null) / 100.0 as share_latest,
-    arg_min(coalesce(share_pct, share_pct_all), week_start) filter (where share_pct_all is not null) / 100.0 as share_first,
+    arg_max(share_pct_all, week_start) filter (where share_pct_all is not null) / 100.0 as share_latest,
+    arg_min(share_pct_all, week_start) filter (where share_pct_all is not null) / 100.0 as share_first,
     sum(new_stars) filter (where week_start > (select w from latest) - interval 84 day) as stars_12wk,
     max(new_stars) as max_week_stars,
     arg_max(week_start, new_stars) as max_stars_week
@@ -81,7 +80,7 @@ select
     l.downloads,
     l.yoy_pct / 100.0 as yoy,
     l.qoq_pct / 100.0 as qoq,
-    coalesce(l.share_pct, l.share_pct_all) / 100.0 as share,
+    l.share_pct_all / 100.0 as share,
     (select 'No. ' || rnk || ' of ' || n || ' in ' || (select subcategory from t) from peers where tool = l.tool) as rank_text,
     case (select qualifies from uac) when true then 'qualifies' when false then 'does not qualify'
          else 'is not eligible (dependencies are left out)' end as up_and_coming,
@@ -138,8 +137,8 @@ As up and coming, it <Value data={headline} column=up_and_coming/>.
 
 {#if tool_summary[0]?.mixed}
 
-Most of its downloads come from other packages installing it, so Market share leaves it out by default; the share
-below is among all tools in its subcategory, these included.
+Most of its downloads come from other packages installing it, so its share partly reflects how popular those
+packages are. Market share can show its subcategory without such tools ("Leave out").
 
 {/if}
 

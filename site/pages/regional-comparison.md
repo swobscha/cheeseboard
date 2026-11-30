@@ -81,14 +81,14 @@ rest of the world, or the United States with Japan.
 <div class="control">
 <span class="control-label">Tools mostly installed by other packages</span>
 <ButtonGroup name=mixed>
-    <ButtonGroupItem valueLabel="Leave out" value="out" default/>
-    <ButtonGroupItem valueLabel="Include" value="in"/>
+    <ButtonGroupItem valueLabel="Include" value="in" default/>
+    <ButtonGroupItem valueLabel="Leave out" value="out"/>
 </ButtonGroup>
 </div>
 </div>
 
 ```sql shares
--- Both regions' shares at the chosen grain, without tools mostly installed by other packages unless included.
+-- Both regions' shares at the chosen grain, with tools mostly installed by other packages unless left out.
 select region_code, tool, category, subcategory, period, period_start, is_complete, weekly_downloads,
        case when '${inputs.mixed}' = 'in' then share_pct_all else share_pct end as share_pct
 from tracker.country_share
@@ -307,8 +307,8 @@ order by period_start
 - **"Where they differ most"** only lists tools with at least 1,000 downloads a week in both regions; below that,
   one build system decides the share. The gap chart smooths each region's share with a rolling median of 3
   periods for the same reason.
-- **Shares are within a subcategory** (tools that do the same job), and tools mostly installed by other packages
-  are left out unless included; see the notes on the Market share page.
+- **Shares are within a subcategory** (tools that do the same job), and include tools mostly installed by other
+  packages unless left out; see the notes on the Market share page.
 - **At month and quarter grain** shares are ratios of median weekly downloads over the latest complete period.
 - **"Other"** groups tools under 1%; the side-by-side chart shows the 10 largest tools and groups the rest. Tables
   list every tool.

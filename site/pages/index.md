@@ -149,12 +149,12 @@ limit 2
 ```
 
 ```sql share_changes
--- Each tool's change in subcategory share between those two periods, in percentage points (tools mostly installed
--- by other packages are left out, as on the Market share page).
+-- Each tool's change in subcategory share between those two periods, in percentage points (all choice tools,
+-- including those mostly installed by other packages, as on the Market share page by default).
 with s as (
-    select tool, subcategory, period, share_pct
+    select tool, subcategory, period, share_pct_all as share_pct
     from tracker.category_share
-    where grain = '${inputs.grain}' and share_pct is not null
+    where grain = '${inputs.grain}' and share_pct_all is not null
       and period in (select period from ${share_periods})
 )
 select tool, subcategory,
@@ -270,7 +270,7 @@ repository.
 - Each choice tool has a **subcategory**: what it does within its category (testing has test runners, mocks and
   fakes, test data and others). Shares compare tools within a subcategory, so pytest isn't ranked against Faker.
 - Choice tools whose downloads come mostly from other packages installing them (PyArrow, attrs, colorama, tqdm and
-  about 40 others) are marked **mixed**. Shares leave them out by default.
+  about 40 others) are marked **mixed**. Shares include them by default; the share pages can leave them out.
 - Alternatives with about 500-1,000 downloads a week are kept as **below the floor**: they appear in Up and coming
   and the tool profiles, but not in shares or rankings.
 
@@ -281,7 +281,7 @@ repository.
 - **Time grains:** a week belongs to the month and quarter containing its Thursday. At month and quarter grain a
   tool's value is its median weekly downloads over the period.
 - **Market share:** a choice tool's downloads divided by the total of its subcategory's choice tools, mixed tools
-  left out unless included (ratio of medians at month and quarter grain). Shares are of the tracked tools, not the
+  included unless left out (ratio of medians at month and quarter grain). Shares are of the tracked tools, not the
   whole ecosystem.
 - **Attach ratio:** a dependency's or add-on's downloads divided by its host tool's.
 - **YoY and QoQ:** the median weekly downloads of the last 13 weeks against the same 13 weeks a year earlier (YoY)
@@ -319,8 +319,8 @@ still overstated. Treat pre-change levels as estimates.
 - **Mirror installers** (bandersnatch, Nexus, Artifactory, devpi, z3c.pypimirror, pep381client) are removed.
 - **Downloads aren't users.** CI pipelines reinstall packages constantly, so heavy CI users weigh more than people.
 - **Every popular tool is partly installed by other packages** (Pydantic by FastAPI and the AI SDKs, for
-  example). Only the tools where that is most of their downloads are marked mixed and left out of shares; the rest
-  still carry some dependency traffic.
+  example). Shares count those installs; the tools where they are most of the downloads are marked mixed and can be
+  left out on the share pages. Their shares partly reflect how popular the packages pulling them in are.
 - **Multi-package tools** count one install more than once when one package installs another (LangChain); the sum
   still tracks the trend.
 - **Unstars are invisible.** GitHub keeps no record of removed stars, so past weeks can shrink slightly.
