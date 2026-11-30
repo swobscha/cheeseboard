@@ -5,6 +5,7 @@ sidebar_position: 1
 
 <script>
     import { highlightSeries, timeChart } from '$lib/chartOptions.js';
+    import LoadingText from '$lib/LoadingText.svelte';
 </script>
 
 ```sql latest
@@ -27,9 +28,16 @@ select week, week_start,
 from w
 ```
 
+<!-- Sentences built from query results wait for them and show placeholder lines until then (LoadingText). -->
+{#if latest.ready}
+
 Adoption trends for <Value data={latest} column=tools fmt=num0/> Python developer tools from PyPI downloads and
 GitHub stars, through the week of <Value data={latest} column=week_start fmt="mmm d, yyyy"/>
 (<Value data={latest} column=week/>). Updated every Monday.
+
+{:else}
+<LoadingText/>
+{/if}
 
 <div class="controls">
 <div class="control">
@@ -80,9 +88,15 @@ where jumped is not null
 select *, -yoy as decline from ${momentum_latest} order by yoy asc limit 10
 ```
 
+{#if momentum_as_of.ready && gainers.ready && losers.ready}
+
 As of <Value data={momentum_as_of} column=week/>, **<Value data={gainers} column=tool/>** grew fastest: its median
 weekly downloads over the last 13 weeks are <Value data={gainers} column=growth_x fmt='[<10]0.0"×";#,##0"×"'/> the same 13 weeks a
 year earlier. **<Value data={losers} column=tool/>** shrank the most (<Value data={losers} column=yoy fmt=pct0/>).
+
+{:else}
+<LoadingText/>
+{/if}
 
 <BarChart data={gainers} x=tool y=growth_x swapXY=true yFmt='[<10]0.0"×";#,##0"×"' sort=false chartAreaHeight=320 title="Top 10 by year-over-year growth (times a year earlier)"/>
 
@@ -114,8 +128,14 @@ from tracker.up_and_coming
 where week = (select max(week) from tracker.up_and_coming)
 ```
 
+{#if up_and_coming.ready}
+
 Newer and faster-rising tools are on <a href="/up-and-coming">Up and coming</a>: this week <Value data={up_and_coming} column=tools/> tools
 grew at least twice as fast as the rest of their category over the last year.
+
+{:else}
+<LoadingText/>
+{/if}
 
 ## Biggest share changes
 
@@ -148,9 +168,15 @@ having count(*) = 2
 order by abs(change_pts) desc
 ```
 
+{#if share_periods.ready && share_changes.ready}
+
 From <Value data={share_periods} column=period row=1/> to <Value data={share_periods} column=period/>, the biggest move
 in share was **<Value data={share_changes} column=tool/>**: a change of <Value data={share_changes} column=change_pts fmt='+0.0;-0.0'/>
 points among <Value data={share_changes} column=subcategory/>.
+
+{:else}
+<LoadingText/>
+{/if}
 
 <DataTable data={share_changes} link=link search=true rows=15>
     <Column id=tool/>
@@ -184,8 +210,14 @@ order by period desc
 limit 1
 ```
 
+{#if installers_latest.ready}
+
 uv makes <Value data={installers_latest} column=uv fmt=pct1/> of these tools' downloads now, against
 pip's <Value data={installers_latest} column=pip fmt=pct1/>.
+
+{:else}
+<LoadingText lines={1}/>
+{/if}
 
 <LineChart data={installers} x=period_start y=share series=installer yFmt=pct0 chartAreaHeight=280 title="Share of downloads by installer, weekly since PyPI's counting change" seriesColors={{uv: '#7c3aed', pip: '#f59e0b', poetry: '#0d9488', other: '#94a3b8'}} echartsOptions={timeChart('pct')} seriesOptions={highlightSeries}/>
 

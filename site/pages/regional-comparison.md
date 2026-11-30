@@ -5,6 +5,7 @@ sidebar_position: 3
 
 <script>
     import { highlightSeries, sortedTooltip, timeChart } from '$lib/chartOptions.js';
+    import LoadingText from '$lib/LoadingText.svelte';
 </script>
 
 ```sql regions_a
@@ -89,14 +90,14 @@ where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
   and grain = '${inputs.grain}' and ('${inputs.mixed}' = 'in' or not mixed)
 ```
 
-<!-- Sentences wait for their queries and show a placeholder until then, instead of a "Loading..." per number. -->
+<!-- Sentences built from query results wait for them and show placeholder lines until then (LoadingText). -->
 {#if region_totals.ready && pair.ready}
 
 {inputs.region_a.label} accounts for <Value data={region_totals} column=a_pct fmt=pct1/> of all downloads of the
 tracked tools and {pair[0]?.b_label} for <Value data={region_totals} column=b_pct fmt=pct1/> (last 8 weeks).
 
 {:else}
-<p class="loading-text" role="status" aria-label="Loading"><span></span><span></span></p>
+<LoadingText/>
 {/if}
 
 ## Where they differ most
@@ -139,7 +140,7 @@ of its subcategory (<Value data={standout} column=subcategory/>) in {inputs.regi
 the <Value data={standout} column=b_share fmt=pct1/> it has in {pair[0]?.b_label}.
 
 {:else}
-<p class="loading-text" role="status" aria-label="Loading"><span></span><span></span></p>
+<LoadingText/>
 {/if}
 
 <DataTable data={standout} link=link rows=15>

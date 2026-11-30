@@ -5,6 +5,7 @@ sidebar_position: 5
 
 <script>
     import { compactAxis, highlightSeries, logBars, timeChart } from '$lib/chartOptions.js';
+    import LoadingText from '$lib/LoadingText.svelte';
 </script>
 
 ```sql uac_weeks
@@ -83,19 +84,32 @@ select case when '${inputs.category.value}' = 'all' then 'across all categories'
             else 'in ' || '${inputs.category.value}' end as scope
 ```
 
+<!-- Sentences built from query results wait for them and show placeholder lines until then (LoadingText). -->
+{#if as_of.ready && qualifying.ready && scope.ready}
+
 As of <Value data={as_of} column=week/>, <Value data={qualifying} column=tools/> tools qualify <Value data={scope} column=scope/>.
 
-{#if top_growing.length > 0}
+{:else}
+<LoadingText lines={1}/>
+{/if}
+
+{#if top_growing.ready && top_growing.length === 0}
+
+All of them are new: nothing was downloaded a year ago, so there is no growth to compare.
+
+{:else}
+
+{#if top_growing.ready}
 
 The fastest against its category is **<Value data={top_growing} column=tool/>**: its median week over the last 13
 weeks is <Value data={top_growing} column=ratio fmt='[<10]0.0;#,##0'/> times the same 13 weeks a year earlier, while the rest of
 its category (<Value data={top_growing} column=category/>) grew <Value data={top_growing} column=category_ratio fmt='[<10]0.0;#,##0'/> times.
 
-<BarChart data={top_growing} x=tool y=ratio_vs_category swapXY=true sort=false labels=true echartsOptions={logBars} yFmt='[<10]0.0"×";#,##0"×"' chartAreaHeight=420 title="Growth vs the rest of the category (times, log scale), top 20"/>
-
 {:else}
+<LoadingText/>
+{/if}
 
-All of them are new: nothing was downloaded a year ago, so there is no growth to compare.
+<BarChart data={top_growing} x=tool y=ratio_vs_category swapXY=true sort=false labels=true echartsOptions={logBars} yFmt='[<10]0.0"×";#,##0"×"' chartAreaHeight=420 title="Growth vs the rest of the category (times, log scale), top 20"/>
 
 {/if}
 

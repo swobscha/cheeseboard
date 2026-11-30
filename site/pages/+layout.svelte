@@ -167,7 +167,7 @@
 		margin: 1rem 0 1.25rem;
 	}
 	/* Placeholder for a sentence whose numbers are still loading: one grey bar per line of text, the same height as
-	   the sentence, so the page doesn't jump when it arrives. Use <p class="loading-text"><span></span>…</p>. */
+	   the sentence, so the page doesn't jump when it arrives. Rendered by components/LoadingText.svelte. */
 	:global(.loading-text) {
 		margin-bottom: 1.25rem;
 	}
@@ -182,13 +182,24 @@
 	:global(.loading-text > span:last-child) {
 		width: 55%;
 	}
+	/* The same for a row of headline numbers (BigValue): one block per number, the size of a loaded one. */
+	:global(.loading-values > span) {
+		display: block;
+		width: 8.5rem;
+		height: 3rem;
+		margin: 0.5rem 0.75rem 0.75rem 0;
+		border-radius: 0.375rem;
+		background: var(--base-300);
+		animation: loading-pulse 1.4s ease-in-out infinite;
+	}
 	@keyframes -global-loading-pulse {
 		50% {
 			opacity: 0.45;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		:global(.loading-text > span) {
+		:global(.loading-text > span),
+		:global(.loading-values > span) {
 			animation: none;
 		}
 	}

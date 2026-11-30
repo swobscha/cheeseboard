@@ -5,6 +5,7 @@ sidebar_position: 7
 
 <script>
     import { compactAxis, zoomTime } from '$lib/chartOptions.js';
+    import LoadingText from '$lib/LoadingText.svelte';
     // Evidence already imports `browser` and `page` into every page. Links from other pages open /tools?tool=<slug>; the picker starts on that tool.
     const wanted = browser ? $page.url.searchParams.get('tool') : null;
 </script>
@@ -90,9 +91,18 @@ select
 from last as l, t
 ```
 
+<!-- Sentences built from query results wait for them and show placeholder lines until then (LoadingText). -->
+{#if tool_summary.ready}
+
 **<Value data={tool_summary} column=tool/>**: <Value data={tool_summary} column=category/> › <Value data={tool_summary} column=subcategory/> (role: <Value data={tool_summary} column=role/>). Its rivals are on <a href="/market-share">Market share</a>.
 
-{#if headline[0]?.github_repo}
+{:else}
+<LoadingText lines={1}/>
+{/if}
+
+{#if !headline.ready}
+<LoadingText lines={1}/>
+{:else if headline[0]?.github_repo}
 
 PyPI: <a href="https://pypi.org/project/{headline[0].main_package}/">{headline[0].packages}</a> · GitHub: <a href="https://github.com/{headline[0].github_repo}">{headline[0].github_repo}</a>
 
@@ -102,14 +112,20 @@ PyPI: <a href="https://pypi.org/project/{headline[0].main_package}/">{headline[0
 
 {/if}
 
+{#if headline.ready}
 <div class="headline-values">
 <BigValue data={headline} value=downloads title="Downloads, latest week" fmt=num0/>
 <BigValue data={headline} value=yoy title="Year over year" fmt=pct0/>
 <BigValue data={headline} value=qoq title="Quarter over quarter" fmt=pct0/>
 <BigValue data={headline} value=share title="Share of its subcategory" fmt=pct1/>
 </div>
+{:else}
+<div class="headline-values loading-values" role="status" aria-label="Loading"><span></span><span></span><span></span><span></span></div>
+{/if}
 
-{#if headline[0]?.rank_text}
+{#if !headline.ready}
+<LoadingText/>
+{:else if headline[0]?.rank_text}
 
 By downloads in <Value data={headline} column=week/> it ranks <Value data={headline} column=rank_text/>. As up and
 coming, it <Value data={headline} column=up_and_coming/>.
@@ -137,7 +153,13 @@ adoption.
 
 ## Downloads
 
+{#if tool_summary.ready}
+
 Over the last 4 weeks, <Value data={tool_summary} column=tool/> averaged <Value data={tool_summary} column=avg_downloads_4wk fmt=num0/> downloads a week (mirror installers excluded).
+
+{:else}
+<LoadingText lines={1}/>
+{/if}
 
 ```sql downloads_chart
 -- Weekly downloads, or the median week of each month (a week belongs to the month containing its Thursday).
@@ -162,7 +184,9 @@ order by 1
 
 ## Share of its subcategory
 
-{#if tool_summary[0]?.share_latest != null}
+{#if !tool_summary.ready}
+<LoadingText/>
+{:else if tool_summary[0]?.share_latest != null}
 
 Its share of <Value data={tool_summary} column=subcategory/> moved from <Value data={tool_summary} column=share_first fmt=pct1/>
 to <Value data={tool_summary} column=share_latest fmt=pct1/> over the period shown.
@@ -178,6 +202,12 @@ compared with their host tool on the <a href="/market-share">Market share</a> pa
 
 ## Stars
 
+{#if tool_summary.ready}
+
 It gained <Value data={tool_summary} column=stars_12wk fmt=num0/> stars in the last 12 weeks; the busiest week was <Value data={tool_summary} column=max_stars_week fmt="mmm d, yyyy"/> with <Value data={tool_summary} column=max_week_stars fmt=num0/>.
+
+{:else}
+<LoadingText lines={1}/>
+{/if}
 
 <BarChart data={tool_weeks} x=week_start y=new_stars yFmt=num0 title="New stars per week" echartsOptions={compactAxis}/>

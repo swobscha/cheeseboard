@@ -5,6 +5,7 @@ sidebar_position: 2
 
 <script>
     import { highlightArea, highlightSeries, timeChart } from '$lib/chartOptions.js';
+    import LoadingText from '$lib/LoadingText.svelte';
 </script>
 
 ```sql subcategories
@@ -135,8 +136,14 @@ group by 1
 order by name like 'Other%', share desc
 ```
 
+{#if single_period.ready && single_share.ready}
+
 The leader in {inputs.subcategory.value} in <Value data={single_period} column=period/> is **<Value data={single_share} column=name/>**,
 with <Value data={single_share} column=share fmt=pct1/> of the subcategory's downloads in {inputs.region.label}.
+
+{:else}
+<LoadingText/>
+{/if}
 
 <div class="controls section">
 <div class="control">
@@ -190,8 +197,14 @@ where s.region_code = '${inputs.region.value}' and s.subcategory = '${inputs.sub
 order by share desc
 ```
 
+{#if ranking.ready && ranking_period.ready}
+
 All <Value data={ranking} column=tools/> tools in {inputs.subcategory.value} in {inputs.region.label}, in <Value data={ranking_period} column=period/>.
 YoY and QoQ are worldwide.
+
+{:else}
+<LoadingText/>
+{/if}
 
 <DataTable data={ranking} link=link search=true rows=20>
     <Column id=tool/>

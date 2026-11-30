@@ -5,6 +5,7 @@ sidebar_position: 4
 
 <script>
     import { highlightSeries, timeChart } from '$lib/chartOptions.js';
+    import LoadingText from '$lib/LoadingText.svelte';
 </script>
 
 ```sql subcategories
@@ -93,9 +94,15 @@ from ${latest}
 where dependent_share >= 0.001
 ```
 
+{#if latest.ready}
+
 In <Value data={latest} column=period/>, <Value data={latest} column=subcategory_dependents fmt=num0/> released
 packages depended on at least one tool in {inputs.subcategory.value}; <Value data={latest} column=dependent_share fmt=pct1/> of them
 on **<Value data={latest} column=tool/>**.
+
+{:else}
+<LoadingText/>
+{/if}
 
 <BarChart data={latest_chart} x=tool y=dependent_share swapXY=true yFmt=pct1 sort=false chartAreaHeight=360 title="Share of dependent packages, {inputs.subcategory.value}"/>
 
