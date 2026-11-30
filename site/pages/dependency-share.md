@@ -65,23 +65,30 @@ once, whatever its downloads.
     <ButtonGroupItem valueLabel="Quarter" value="quarter" default/>
 </ButtonGroup>
 </div>
+<!-- A check for other categories only: in AI/LLM SDKs every dependent package uses an AI SDK, so leaving them out
+     would leave nothing. -->
+{#if inputs.category.value !== 'AI/LLM SDKs'}
 <div class="control">
-<span class="control-label">Packages that also use an AI SDK</span>
+<span class="control-label">Packages built on an AI SDK (OpenAI, Anthropic, …)</span>
 <ButtonGroup name=ai>
     <ButtonGroupItem valueLabel="Include" value="in" default/>
     <ButtonGroupItem valueLabel="Leave out" value="out"/>
 </ButtonGroup>
 </div>
+{/if}
 </div>
 
 ```sql deps
 -- The subcategory's dependency share at the chosen grain, with or without packages that also depend on an AI/LLM
--- SDK.
+-- SDK (always with them in the AI/LLM SDKs category, where the toggle is hidden).
+with c as (
+    select '${inputs.ai}' = 'out' and '${inputs.category.value}' != 'AI/LLM SDKs' as no_ai
+)
 select tool, period, period_start, is_complete,
-       case when '${inputs.ai}' = 'out' then dependents_no_ai else dependents end as dependents,
-       case when '${inputs.ai}' = 'out' then subcategory_dependents_no_ai else subcategory_dependents end
+       case when (select no_ai from c) then dependents_no_ai else dependents end as dependents,
+       case when (select no_ai from c) then subcategory_dependents_no_ai else subcategory_dependents end
            as subcategory_dependents,
-       case when '${inputs.ai}' = 'out' then dependent_pct_no_ai else dependent_pct end as dependent_pct
+       case when (select no_ai from c) then dependent_pct_no_ai else dependent_pct end as dependent_pct
 from tracker.dependency_share
 where subcategory = '${inputs.subcategory.value}' and grain = '${inputs.grain}'
 ```
@@ -160,9 +167,10 @@ Tools under 0.1% of dependents are not listed: <Value data={latest_table} column
 - **Only packages that release in the period are seen**, using their latest release in it. Long-stable packages
   that never release are missed, and fast-moving ecosystems (AI SDKs) release more often.
 - **AI wrappers lean towards HTTPX.** Packages built on an AI/LLM SDK release often and mostly use HTTPX. Leaving
-  them out ("Packages that also use an AI SDK: Leave out") moves 2026-Q3 from HTTPX 47.9% vs Requests 45.9% to
+  them out ("Packages built on an AI SDK: Leave out") moves 2026-Q3 from HTTPX 47.9% vs Requests 45.9% to
   HTTPX 41.7% vs Requests 50.5%. HTTPX's rise holds either way (15% of the rest in 2025-Q1), but its lead depends
-  on AI packages.
+  on AI packages. The toggle is hidden for the AI/LLM SDKs category itself, where every package counted uses an AI
+  SDK.
 - **Month and quarter** count distinct packages released over the whole period (not a median of weeks), so tools
   with few dependents stay stable. Weeks are noisy for smaller tools.
 - **Core dependencies only** (`requires_dist` without extras). Optional extras such as `pandas[plot]` are left out.
