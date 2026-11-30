@@ -58,12 +58,6 @@ select
 from p
 ```
 
-```sql lead_lag
--- The chosen tool's stars-vs-downloads result, if it was tested.
-select * from tracker.lead_lag
-where regexp_replace(lower(tool), '[^a-z0-9]+', '-', 'g') = '${inputs.tool.value}'
-```
-
 ```sql headline
 -- The chosen tool's latest week: downloads, YoY, QoQ and share, its rank by downloads among its subcategory's
 -- choice tools, whether it qualifies as up and coming, and its PyPI and GitHub names for the links.
@@ -187,11 +181,3 @@ compared with their host tool on the <a href="/market-share">Market share</a> pa
 It gained <Value data={tool_summary} column=stars_12wk fmt=num0/> stars in the last 12 weeks; the busiest week was <Value data={tool_summary} column=max_stars_week fmt="mmm d, yyyy"/> with <Value data={tool_summary} column=max_week_stars fmt=num0/>.
 
 <BarChart data={tool_weeks} x=week_start y=new_stars yFmt=num0 title="New stars per week" echartsOptions={compactAxis}/>
-
-{#if lead_lag.length > 0}
-
-Stars lined up best with download changes at a lag of **<Value data={lead_lag} column=best_lag_weeks/> weeks**
-(correlation <Value data={lead_lag} column=best_correlation fmt=num2/>, permutation p = <Value data={lead_lag} column=p_value fmt=num4/>;
-{lead_lag[0].passes ? 'passes' : "doesn't pass"} the significance checks). See <a href="/stars-vs-downloads">Stars vs downloads</a>.
-
-{/if}

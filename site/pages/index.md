@@ -240,7 +240,7 @@ repository.
 - Choice tools whose downloads come mostly from other packages installing them (PyArrow, attrs, colorama, tqdm and
   about 40 others) are marked **mixed**. Shares leave them out by default.
 - Alternatives with about 500-1,000 downloads a week are kept as **below the floor**: they appear in Up and coming
-  and the tool profiles, but not in shares, rankings or the stars analysis.
+  and the tool profiles, but not in shares or rankings.
 
 ### Metrics
 
@@ -263,8 +263,6 @@ repository.
   depend on each tool. Each package counts once, whatever its downloads.
 - **Country share:** market share computed on one country's downloads; the country is that of the downloading IP
   address.
-- **Stars vs downloads:** the correlation between new stars and the next weeks' change in downloads, tested
-  with a permutation test, a false-discovery-rate correction and an out-of-sample check.
 
 ### PyPI's counting change (24 Aug 2026)
 
@@ -309,7 +307,7 @@ Everything runs on free tiers; `docs/costs.md` logs every billed query and API c
 | Downloads (ClickPy) | 10 queries, 8,547 rows | 7 s | $0 (public server) |
 | Stars (GitHub API) | ~1,090 calls, one per repository | up to an hour: over the 1,000 calls an hour allowed, so it waits once for the reset | $0 |
 | Package metadata (BigQuery) | ~0.2 GB scanned, capped at 20 GB per query | ~10 s | $0 (1 TB a month free) |
-| Transformations (dbt) | adds one week; the stars analysis is recomputed on all weeks | ~7 min (6.8 of them the stars analysis) | $0 |
+| Transformations (dbt) | adds one week; a stars-vs-downloads test (not shown on the site for now) is recomputed on all weeks | ~7 min (6.8 of them that test) | $0 |
 | Dashboard build | 109 MB site | ~1 min | $0 |
 | Storage between runs | 170 MB warehouse (zipped), two copies kept | | $0 (500 MB free) |
 
