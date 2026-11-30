@@ -86,3 +86,4 @@ The extract scripts append a row per run. Total billed in November 2026 before M
 | 2026-11-29 | `distribution_metadata` releases with tracked deps, 2024-W48 to 2026-W47 | 4.511 GB |
 | 2026-11-30 | `distribution_metadata` releases with tracked deps, 2026-W48 to 2026-W48 | 0.089 GB |
 | 2026-11-30 | `distribution_metadata` releases with tracked deps, 2026-W48 to 2026-W48 | 0.089 GB |
+| 2026-11-30 | `distribution_metadata` releases with tracked deps, 2026-W48 to 2026-W48 | 0.088 GB |
