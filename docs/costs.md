@@ -12,13 +12,14 @@ Free tiers: BigQuery sandbox (1 TB of scanning per month, no billing account), C
 | ClickPy downloads (`extract/clickpy.py`) | 10 queries, 8,547 result rows | 7 s |
 | GitHub stars (`extract/github_stars.py`) | ~1,090 API calls (one per repo) | over the Actions token's 1,000/hour, so one wait for the hourly reset (up to 60 min) |
 | BigQuery (`extract/pypi_releases.py`) | ~0.2 GB | ~10 s |
-| `dbt build` (incremental, 131 seeds, models and tests) | adds 1 week: 8,547 download rows, ~7,600 star rows, ~1,100 rows per tool per weekly model | 412 s dbt time (`mart_lead_lag` 408 s, the rest ~4 s) |
+| `dbt build --exclude mart_lead_lag` (incremental; 135 nodes: 3 seeds, 18 models, 114 tests) | adds 1 week: 8,547 download rows, ~7,600 star rows, ~1,100 rows per tool per weekly model | 16 s dbt time |
 | Dashboard build (Evidence, one tool page with a picker) | site 109 MB, 48 MB zipped | 63 s locally |
 | Artifacts | warehouse 499 MB as built, 315 MB compacted, 170 MB zipped | |
 
-**Full rebuild vs weekly run** (dbt, 104 weeks): a full rebuild took 433 s of dbt time against 412 s for a weekly
-run. Both are almost all `mart_lead_lag` (422 s and 408 s), which is rebuilt every week because each permutation test
-uses the whole history; every other model and test takes ~4-11 s.
+**Full rebuild vs weekly run** (dbt, 104 weeks): a full rebuild took 433 s of dbt time, almost all `mart_lead_lag`
+(422 s), which rebuilds from the whole history every time. Since 2026-11-29 the weekly run skips it (its page is off the
+site); before that a weekly run took 412 s, 408 s of it `mart_lead_lag`. It runs on demand with
+`dbt build --project-dir dbt --select mart_lead_lag`.
 
 ## Backfill (one-time, 104 weeks, 2024-W47 to 2026-W46)
 

@@ -75,8 +75,10 @@ jobs:
         if: ${{ env.GCP_KEY == '' }}
         run: echo "::warning::GCP_KEY secret not set, so this week's package releases were not extracted."
 
+      # mart_lead_lag (stars vs downloads, ~7 min) is not on the site, so it only runs on demand:
+      # dbt build --project-dir dbt --select mart_lead_lag
       - name: dbt build (fails the run if any test fails)
-        run: dbt build --project-dir dbt
+        run: dbt build --project-dir dbt --exclude mart_lead_lag
 
       # Rewriting the DuckDB file drops free space (1,129 tools: 499 MB -> 315 MB, 170 MB zipped). Artifact storage for
       # private repos on the free plan is 500 MB: two weekly warehouse copies (340 MB) plus one or two sites

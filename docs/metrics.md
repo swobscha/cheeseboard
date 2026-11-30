@@ -168,6 +168,9 @@ Only periods with `on_current_basis = true` (after the counting change) are reli
 
 **Question:** do stars rise before downloads, and by how many weeks?
 
+Not on the site and not in the weekly run since 2026-11-29; `data/marts/mart_lead_lag.parquet` is the 2026-11-29
+snapshot used by the report's finding 3. Rebuild with `dbt build --project-dir dbt --select mart_lead_lag`.
+
 **Correlation** (`mart_lead_lag`): for each tool, take weekly new stars `S(t)` and the week-over-week % change in
 downloads `D(t) = 100 x (downloads(t) / downloads(t-1) - 1)`. For each lag `k` from 0 to 12 weeks, compute the
 Pearson correlation between `S(t-k)` and `D(t)`, over the same weeks `t` for every lag (those with `D(t)` and stars
