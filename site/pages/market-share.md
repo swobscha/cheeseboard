@@ -19,10 +19,9 @@ order by category, subcategory
 -- World first, then Canada, then the top-10 countries by downloads.
 select region_code, region_name,
        case region_code when 'WORLD' then 0 when 'CA' then 1 else 2 end as region_order,
-       sum(weekly_downloads) as downloads
-from tracker.country_share
-where grain = 'quarter' and not starts_with(region_code, 'REST_')
-group by all
+       downloads
+from tracker.regions
+where not starts_with(region_code, 'REST_')
 order by region_order, downloads desc
 ```
 

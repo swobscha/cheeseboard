@@ -12,10 +12,9 @@ sidebar_position: 3
 -- Countries to compare: Canada first, then the others by downloads.
 select region_code, region_name,
        case region_code when 'CA' then 0 else 1 end as region_order,
-       sum(weekly_downloads) as downloads
-from tracker.country_share
-where grain = 'quarter' and region_code != 'WORLD' and not starts_with(region_code, 'REST_')
-group by all
+       downloads
+from tracker.regions
+where region_code != 'WORLD' and not starts_with(region_code, 'REST_')
 order by region_order, downloads desc
 ```
 
@@ -35,9 +34,11 @@ with c as (
                 then 'REST_${inputs.region_a.value}' else '${inputs.region_b.value}' end as b_code
 )
 select a_code, b_code,
-       (select region_name from ${regions_a} where region_code = a_code) as a_title,
-       coalesce((select region_name from ${regions_a} where region_code = b_code), 'the rest of the world') as b_label,
-       coalesce((select region_name from ${regions_a} where region_code = b_code), 'Rest of the world') as b_title
+       (select region_name from tracker.regions where region_code = a_code) as a_title,
+       coalesce((select region_name from tracker.regions
+                 where region_code = b_code and not starts_with(b_code, 'REST_')), 'the rest of the world') as b_label,
+       coalesce((select region_name from tracker.regions
+                 where region_code = b_code and not starts_with(b_code, 'REST_')), 'Rest of the world') as b_title
 from c
 ```
 
@@ -49,7 +50,12 @@ select sum(weekly_downloads) filter (where region_code = '${inputs.region_a.valu
        / sum(weekly_downloads) filter (where region_code = 'WORLD') as b_pct
 from tracker.country_share
 where grain = 'week'
-  and period_start > (select max(period_start) from tracker.country_share where grain = 'week') - interval 56 day
+  -- Constant region codes (not a subquery), so DuckDB reads only these regions' parts of the file.
+  and region_code in ('${inputs.region_a.value}', 'WORLD',
+                      case when '${inputs.region_b.value}' in ('REST', '${inputs.region_a.value}')
+                           then 'REST_${inputs.region_a.value}' else '${inputs.region_b.value}' end)
+  -- The latest week, from the much smaller tool_profile (both end on the same week).
+  and period_start > (select max(week_start) from tracker.tool_profile) - interval 56 day
 ```
 
 Compare each tool's share of its subcategory in one region with its share in another, for example Canada with the
@@ -86,7 +92,11 @@ rest of the world, or the United States with Japan.
 select region_code, tool, category, subcategory, period, period_start, is_complete, weekly_downloads,
        case when '${inputs.mixed}' = 'in' then share_pct_all else share_pct end as share_pct
 from tracker.country_share
-where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
+-- The second region is written out as a constant (the same rule as in pair), not a subquery, so DuckDB reads only
+-- the two regions' parts of the file instead of all 2.8 million rows.
+where region_code in ('${inputs.region_a.value}',
+                      case when '${inputs.region_b.value}' in ('REST', '${inputs.region_a.value}')
+                           then 'REST_${inputs.region_a.value}' else '${inputs.region_b.value}' end)
   and grain = '${inputs.grain}' and ('${inputs.mixed}' = 'in' or not mixed)
 ```
 
@@ -188,8 +198,7 @@ The leading tool of each subcategory in both regions. Subcategories with differe
 ```sql subcategories
 -- Subcategories with a market share, labelled "category › subcategory".
 select distinct category, subcategory, category || ' › ' || subcategory as label
-from tracker.country_share
-where region_code = 'WORLD' and grain = 'quarter'
+from tracker.category_share
 order by category, subcategory
 ```
 
