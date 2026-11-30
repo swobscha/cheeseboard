@@ -186,7 +186,7 @@ compared with their host tool on the <a href="/market-share">Market share</a> pa
 
 It gained <Value data={tool_summary} column=stars_12wk fmt=num0/> stars in the last 12 weeks; the busiest week was <Value data={tool_summary} column=max_stars_week fmt="mmm d, yyyy"/> with <Value data={tool_summary} column=max_week_stars fmt=num0/>.
 
-<BarChart data={tool_weeks} x=week_start y=new_stars title="New stars per week"/>
+<BarChart data={tool_weeks} x=week_start y=new_stars yFmt=num0 title="New stars per week" echartsOptions={compactAxis}/>
 
 {#if lead_lag.length > 0}
 

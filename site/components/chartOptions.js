@@ -1,4 +1,11 @@
 // Shared ECharts options for the charts with several series (passed to LineChart/AreaChart/BarChart).
+//
+// Number formats used across the site:
+//   counts           whole numbers in tables and text (1,234,567); compact on chart axes (1.2M, via compactAxis)
+//   shares           % with one decimal (44.6%); axis ticks may drop the decimal
+//   changes (YoY)    whole % (+194%); share changes in points with one decimal (+2.5)
+//   growth ratios    "×", one decimal under 10 and whole above (4.7×, 2,286×)
+//   statistics       correlation 2 decimals, p 4, q 3
 import { getInstanceByDom } from 'echarts';
 
 // Hovering a line or band brings it forward and fades the others; its row in the hover popup is highlighted too
@@ -41,7 +48,7 @@ let hovered = null;
 // fmt: 'pct' (shares stored as fractions), 'num' (counts) or 'pts' (signed percentage points).
 // swap: true for horizontal bar charts (swapXY), where the value is the first coordinate.
 const formats = {
-	pct: (v) => (v * 100).toFixed(v < 0.01 && v > 0 ? 1 : 0) + '%',
+	pct: (v) => (v * 100).toFixed(1) + '%',
 	num: (v) => Math.round(v).toLocaleString('en-US'),
 	pts: (v) => (v > 0 ? '+' : '') + v.toFixed(1)
 };

@@ -94,10 +94,10 @@ where dependent_share >= 0.001
 ```
 
 In <Value data={latest} column=period/>, <Value data={latest} column=subcategory_dependents fmt=num0/> released
-packages depended on at least one tool in {inputs.subcategory.value}; <Value data={latest} column=dependent_share fmt=pct0/> of them
+packages depended on at least one tool in {inputs.subcategory.value}; <Value data={latest} column=dependent_share fmt=pct1/> of them
 on **<Value data={latest} column=tool/>**.
 
-<BarChart data={latest_chart} x=tool y=dependent_share swapXY=true yFmt=pct0 sort=false chartAreaHeight=360 title="Share of dependent packages, {inputs.subcategory.value}"/>
+<BarChart data={latest_chart} x=tool y=dependent_share swapXY=true yFmt=pct1 sort=false chartAreaHeight=360 title="Share of dependent packages, {inputs.subcategory.value}"/>
 
 <DataTable data={latest_table} link=link search=true rows=15>
     <Column id=tool/>
