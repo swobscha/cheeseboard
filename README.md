@@ -5,7 +5,7 @@ built from PyPI download logs, GitHub stars and PyPI package metadata. It answer
 gaining share and which packages new projects depend on. Whether GitHub stars predict downloads is answered in the
 report (finding 3), not on the dashboard.
 
-![Market share page](docs/img/market-share.png)
+![A tour of the dashboard in dark mode: Overview, Market share, Regional comparison, Dependency share, Up and coming and a tool profile](docs/img/tour-dark.gif)
 
 **Live site:** [cheeseboard.samwobschall.dev](https://cheeseboard.samwobschall.dev), deployed to GitHub Pages by the
 weekly workflow.
