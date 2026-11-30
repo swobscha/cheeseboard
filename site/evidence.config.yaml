@@ -1,8 +1,5 @@
-# GitHub Pages serves the site at https://<owner>.github.io/dev-tool-tracker/, so every page, script and data file
-# lives under /dev-tool-tracker. Evidence adds this to links in the pages and to its own files. Change it with the
-# repository name, or set it to "" for a custom domain served at the root.
-deployment:
-  basePath: /dev-tool-tracker
+# No deployment.basePath: the site is served at the root of its custom domain, https://pytoolbox.samwobschall.dev/.
+# Without a custom domain GitHub Pages would serve it under /pytoolbox/, which would need basePath: /pytoolbox.
 
 appearance:
   default: system

@@ -28,7 +28,7 @@ def token():
 
 
 HEADERS = {"Authorization": f"Bearer {token()}", "Accept": "application/vnd.github+json",
-           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "dev-tool-tracker"}
+           "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "pytoolbox"}
 
 
 def get(url):

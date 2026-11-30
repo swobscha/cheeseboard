@@ -52,7 +52,7 @@
 	});
 </script>
 
-<EvidenceDefaultLayout {data} title="Dev Tool Tracker" homePageName="Overview" hideBreadcrumbs>
+<EvidenceDefaultLayout {data} title="PyToolbox" homePageName="Overview" hideBreadcrumbs>
 	<slot slot="content" />
 </EvidenceDefaultLayout>
 
