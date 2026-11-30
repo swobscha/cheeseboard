@@ -166,6 +166,32 @@
 		gap: 0.5rem 1.5rem;
 		margin: 1rem 0 1.25rem;
 	}
+	/* Placeholder for a sentence whose numbers are still loading: one grey bar per line of text, the same height as
+	   the sentence, so the page doesn't jump when it arrives. Use <p class="loading-text"><span></span>…</p>. */
+	:global(.loading-text) {
+		margin-bottom: 1.25rem;
+	}
+	:global(.loading-text > span) {
+		display: block;
+		height: 0.75rem;
+		margin: 0.4375rem 0;
+		border-radius: 0.25rem;
+		background: var(--base-300);
+		animation: loading-pulse 1.4s ease-in-out infinite;
+	}
+	:global(.loading-text > span:last-child) {
+		width: 55%;
+	}
+	@keyframes -global-loading-pulse {
+		50% {
+			opacity: 0.45;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.loading-text > span) {
+			animation: none;
+		}
+	}
 	/* Dropdown lists are 200px wide by default, which wraps "category › subcategory" labels. */
 	:global([data-popover-content]) {
 		width: min(320px, calc(100vw - 32px)) !important;

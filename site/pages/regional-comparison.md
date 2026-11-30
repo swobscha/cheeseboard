@@ -89,8 +89,15 @@ where region_code in ('${inputs.region_a.value}', (select b_code from ${pair}))
   and grain = '${inputs.grain}' and ('${inputs.mixed}' = 'in' or not mixed)
 ```
 
+<!-- Sentences wait for their queries and show a placeholder until then, instead of a "Loading..." per number. -->
+{#if region_totals.ready && pair.ready}
+
 {inputs.region_a.label} accounts for <Value data={region_totals} column=a_pct fmt=pct1/> of all downloads of the
 tracked tools and {pair[0]?.b_label} for <Value data={region_totals} column=b_pct fmt=pct1/> (last 8 weeks).
+
+{:else}
+<p class="loading-text" role="status" aria-label="Loading"><span></span><span></span></p>
+{/if}
 
 ## Where they differ most
 
@@ -125,9 +132,15 @@ order by abs(diff_pts) desc
 limit 15
 ```
 
+{#if standout.ready && pair.ready}
+
 The biggest difference is **<Value data={standout} column=tool/>**: it has <Value data={standout} column=a_share fmt=pct1/>
 of its subcategory (<Value data={standout} column=subcategory/>) in {inputs.region_a.label}, against
 the <Value data={standout} column=b_share fmt=pct1/> it has in {pair[0]?.b_label}.
+
+{:else}
+<p class="loading-text" role="status" aria-label="Loading"><span></span><span></span></p>
+{/if}
 
 <DataTable data={standout} link=link rows=15>
     <Column id=tool/>
