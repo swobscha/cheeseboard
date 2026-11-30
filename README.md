@@ -9,8 +9,6 @@ gaining share and which packages new projects depend on.
 **Live site:** [cheeseboard.samwobschall.dev](https://cheeseboard.samwobschall.dev), deployed to GitHub Pages by the
 weekly workflow.
 
-**Latest findings:** [`docs/report-2026-11.md`](docs/report-2026-11.md)
-
 ## How it works
 
 ```
