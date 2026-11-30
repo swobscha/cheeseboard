@@ -76,7 +76,7 @@ of the whole ecosystem.
 - `share_pct_all` includes `mixed` tools and is the dashboard's default (since 2026-11-29): an install pulled in by
   another package is still part of the market. `share_pct` leaves them out (null for them), the split among tools
   people pick directly. In dataframe libraries in 2026-10, pandas has 54.2% with PyArrow and 82.7% without it; in 7
-  of the 19 subcategories with mixed tools the leader changes (tqdm over progressbar2, einops over Lightning).
+  of the 19 subcategories with mixed tools the leader changes (tqdm over progressbar2, accelerate over Lightning).
 - Before 2026-11-29 shares were per category, which ranked pytest against Faker and Playwright, and Click against
   tqdm and colorama.
 
@@ -138,9 +138,9 @@ authors declare, not downloads.
 - Non-exclusive: a package depending on both Requests and HTTPX counts for both, so a subcategory's values add up
   to more than 100%. Read them as bars or lines, never as a pie.
 - Only packages that release in the period are seen. Long-stable packages that never release are missed.
-- `dependents_no_ai`, `subcategory_dependents_no_ai` and `dependent_pct_no_ai` leave out packages that also depend
-  on any AI/LLM SDK tool. AI wrappers release often and mostly use HTTPX: in 2026-Q3 HTTPX is 47.9% and Requests
-  45.9% of HTTP-client dependents, but without AI-SDK packages HTTPX is 41.7% and Requests 50.5%.
+- Packages built on an AI/LLM SDK count like any other: they are part of the market. They release often and mostly
+  use HTTPX. A one-off check on 2026-11-29 without them moved 2026-Q3 from HTTPX 47.9% vs Requests 45.9% to
+  HTTPX 41.7% vs Requests 50.5%. The `*_no_ai` columns behind that check were removed on 2026-11-30.
 
 ## GitHub metrics
 

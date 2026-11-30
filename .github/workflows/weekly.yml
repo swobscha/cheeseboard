@@ -9,6 +9,10 @@ on:
         description: "Start from the warehouse-bootstrap release asset instead of the last run's warehouse (after re-uploading it)"
         type: boolean
         default: false
+      rebuild_marts:
+        description: "Also recompute every mart's history from the warehouse (after a change to tools.csv or a mart's columns)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write  # commit the refreshed marts
@@ -77,8 +81,16 @@ jobs:
 
       # mart_lead_lag (stars vs downloads, ~7 min) is not on the site, so it only runs on demand:
       # dbt build --project-dir dbt --select mart_lead_lag
+      # Marts are incremental, so a reclassified tool or a changed column only reaches new weeks. With rebuild_marts,
+      # the marts (not the staging and intermediate tables that hold the raw history) are rebuilt from the warehouse.
       - name: dbt build (fails the run if any test fails)
-        run: dbt build --project-dir dbt --exclude mart_lead_lag
+        run: |
+          if [ "${{ inputs.rebuild_marts }}" = "true" ]; then
+            dbt build --project-dir dbt --exclude path:models/marts mart_lead_lag
+            dbt build --project-dir dbt --full-refresh --select path:models/marts --exclude mart_lead_lag
+          else
+            dbt build --project-dir dbt --exclude mart_lead_lag
+          fi
 
       # Rewriting the DuckDB file drops free space (1,129 tools: 499 MB -> 315 MB, 170 MB zipped). Artifact storage for
       # private repos on the free plan is 500 MB: two weekly warehouse copies (340 MB) plus one or two sites

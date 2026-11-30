@@ -47,6 +47,7 @@ select
     any_value(category) as category,
     coalesce(any_value(subcategory), any_value(category)) as subcategory,
     any_value(role) as role,
+    (select attached_to from tracker.tools where slug = '${inputs.tool.value}') as attached_to,
     bool_or(mixed) as mixed,
     max(jump_week) as jump_week,
     avg(downloads) filter (where week_start > (select w from latest) - interval 28 day) as avg_downloads_4wk,
@@ -91,7 +92,11 @@ from last as l, t
 ```
 
 <!-- Sentences built from query results wait for them and show placeholder lines until then (LoadingText). -->
-{#if tool_summary.ready}
+{#if tool_summary.ready && tool_summary[0]?.attached_to}
+
+**<Value data={tool_summary} column=tool/>**: <Value data={tool_summary} column=category/>, {tool_summary[0].role === 'add-on' ? 'an add-on' : 'a dependency'} of <Value data={tool_summary} column=attached_to/>. It gets no share; <a href="/market-share">Market share</a> compares it with <Value data={tool_summary} column=attached_to/> (attach rate).
+
+{:else if tool_summary.ready}
 
 **<Value data={tool_summary} column=tool/>**: <Value data={tool_summary} column=category/> › <Value data={tool_summary} column=subcategory/> (role: <Value data={tool_summary} column=role/>). Its rivals are on <a href="/market-share">Market share</a>.
 

@@ -306,7 +306,7 @@ triton,ML,,dependency,PyTorch,false,false,triton-lang/triton,
 statsmodels,ML,classical ML,choice,,false,false,statsmodels/statsmodels,
 patsy,ML,,dependency,statsmodels,false,false,pydata/patsy,
 XGBoost,ML,classical ML,choice,,false,false,dmlc/xgboost,
-einops,ML,training and scaling,choice,,false,true,arogozhnikov/einops,DL tensor-rearrangement ops (torch/jax/tf); mixed (dep of many model repos)
+einops,ML,,add-on,PyTorch,false,false,arogozhnikov/einops,DL tensor-rearrangement ops (torch/jax/tf); add-on of PyTorch: a helper used inside models; not a training framework (was choice in training and scaling until 2026-11-30)
 ctranslate2,ML,inference and serving,choice,,false,true,OpenNMT/CTranslate2,Inference: transformer engine; mixed (dep of faster-whisper)
 spaCy,ML,NLP,choice,,false,false,explosion/spaCy,
 thinc,ML,,dependency,spaCy,false,false,explosion/thinc,
