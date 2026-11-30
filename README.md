@@ -49,7 +49,11 @@ cd site
 npm ci
 npm run sources
 npm run build
-npx serve build                   # http://localhost:3000
+
+# The site is built for GitHub Pages at /dev-tool-tracker/ (basePath in site/evidence.config.yaml), so preview it
+# from a folder of that name (one-time link; macOS/Linux: mkdir -p preview && ln -s ../build preview/dev-tool-tracker)
+mkdir preview; cmd /c mklink /J preview\dev-tool-tracker build
+python -m http.server 3000 --directory preview   # http://localhost:3000/dev-tool-tracker/
 ```
 
 ## Scale and cost
