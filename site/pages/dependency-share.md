@@ -6,13 +6,39 @@ sidebar_position: 4
 <script>
     import { highlightSeries, timeChart } from '$lib/chartOptions.js';
     import LoadingText from '$lib/LoadingText.svelte';
+    // Category then subcategory: when the category changes, the subcategory picker is rebuilt (see {#key} below) with
+    // the new category's largest subcategory as its default. Evidence would restore the old choice into the rebuilt
+    // picker, so it is forgotten here first: edited in place in inputs_store (Evidence's page input store), since
+    // update() would replace Evidence's inputs object with a plain copy.
+    let lastCategory;
+    $: if (browser && inputs.category?.value !== lastCategory) {
+        const saved = get(inputs_store).subcategory;
+        if (lastCategory !== undefined && saved) saved.rawValues = [];
+        lastCategory = inputs.category?.value;
+    }
 </script>
 
+```sql categories
+-- Categories with dependency share.
+select distinct category from tracker.dependency_share order by category
+```
+
 ```sql subcategories
--- Subcategories with dependency share, labelled "category › subcategory".
-select distinct category, subcategory, category || ' › ' || subcategory as label
+-- The chosen category's subcategories, most dependent packages first.
+select subcategory, max(subcategory_dependents) as dependents
 from tracker.dependency_share
-order by category, subcategory
+where category = '${inputs.category.value}' and grain = 'quarter'
+group by subcategory
+order by dependents desc
+```
+
+```sql largest_subcategory
+-- Each category's subcategory with the most dependent packages: the subcategory picker's default. It uses no
+-- input, so it is ready as soon as the page loads.
+select category, arg_max(subcategory, dependents) as subcategory
+from (select category, subcategory, max(subcategory_dependents) as dependents
+      from tracker.dependency_share where grain = 'quarter' group by all)
+group by category
 ```
 
 What package authors build on. Of the PyPI packages released in a period that declare a dependency on at least
@@ -21,8 +47,15 @@ once, whatever its downloads.
 
 <div class="controls">
 <div class="control">
-<span class="control-label">Category › subcategory</span>
-<Dropdown data={subcategories} name=subcategory value=subcategory label=label defaultValue="HTTP clients"/>
+<span class="control-label">Category</span>
+<Dropdown data={categories} name=category value=category defaultValue="HTTP clients"/>
+</div>
+<div class="control">
+<span class="control-label">Subcategory</span>
+<!-- Rebuilt when the category changes, starting on its largest subcategory (see the script at the top). -->
+{#key inputs.category.value}
+<Dropdown data={subcategories} name=subcategory value=subcategory order="dependents desc" defaultValue={largest_subcategory.find((r) => r.category === inputs.category.value)?.subcategory ?? 'HTTP clients'}/>
+{/key}
 </div>
 <div class="control">
 <span class="control-label">Time grain</span>

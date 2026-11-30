@@ -6,6 +6,16 @@ sidebar_position: 3
 <script>
     import { highlightSeries, sortedTooltip, timeChart } from '$lib/chartOptions.js';
     import LoadingText from '$lib/LoadingText.svelte';
+    // Category then subcategory: when the category changes, the subcategory picker is rebuilt (see {#key} below) with
+    // the new category's largest subcategory as its default. Evidence would restore the old choice into the rebuilt
+    // picker, so it is forgotten here first: edited in place in inputs_store (Evidence's page input store), since
+    // update() would replace Evidence's inputs object with a plain copy.
+    let lastCategory;
+    $: if (browser && inputs.category?.value !== lastCategory) {
+        const saved = get(inputs_store).subcategory;
+        if (lastCategory !== undefined && saved) saved.rawValues = [];
+        lastCategory = inputs.category?.value;
+    }
 </script>
 
 ```sql regions_a
@@ -195,17 +205,40 @@ The leading tool of each subcategory in both regions. Subcategories with differe
 
 ## One subcategory
 
+```sql categories
+-- Categories with a market share.
+select distinct category from tracker.category_share order by category
+```
+
 ```sql subcategories
--- Subcategories with a market share, labelled "category › subcategory".
-select distinct category, subcategory, category || ' › ' || subcategory as label
+-- The chosen category's subcategories, largest by downloads first.
+select subcategory, sum(weekly_downloads) as downloads
 from tracker.category_share
-order by category, subcategory
+where category = '${inputs.category.value}' and grain = 'quarter'
+group by subcategory
+order by downloads desc
+```
+
+```sql largest_subcategory
+-- Each category's largest subcategory by downloads: the subcategory picker's default. It uses no input, so it is
+-- ready as soon as the page loads.
+select category, arg_max(subcategory, downloads) as subcategory
+from (select category, subcategory, sum(weekly_downloads) as downloads
+      from tracker.category_share where grain = 'quarter' group by all)
+group by category
 ```
 
 <div class="controls section">
 <div class="control">
-<span class="control-label">Category › subcategory</span>
-<Dropdown data={subcategories} name=subcategory value=subcategory label=label defaultValue="test runners"/>
+<span class="control-label">Category</span>
+<Dropdown data={categories} name=category value=category defaultValue="testing"/>
+</div>
+<div class="control">
+<span class="control-label">Subcategory</span>
+<!-- Rebuilt when the category changes, starting on its largest subcategory (see the script at the top). -->
+{#key inputs.category.value}
+<Dropdown data={subcategories} name=subcategory value=subcategory order="downloads desc" defaultValue={largest_subcategory.find((r) => r.category === inputs.category.value)?.subcategory ?? 'test runners'}/>
+{/key}
 </div>
 <div class="control">
 <span class="control-label">Chart</span>

@@ -203,7 +203,7 @@
 			animation: none;
 		}
 	}
-	/* Dropdown lists are 200px wide by default, which wraps "category › subcategory" labels. */
+	/* Dropdown lists are 200px wide by default, which wraps longer labels ("structured output and prompting"). */
 	:global([data-popover-content]) {
 		width: min(320px, calc(100vw - 32px)) !important;
 	}
