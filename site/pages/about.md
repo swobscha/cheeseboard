@@ -6,7 +6,7 @@ sidebar_position: 8
 cheeseboard tracks how developers adopt Python tools: which ones are gaining share, which are fading, and which
 packages new projects build on. It covers over a thousand tools in 10 categories and refreshes every Monday.
 
-It is a portfolio project by [samwobschall.dev](https://samwobschall.dev/).
+Built by [samwobschall.dev](https://samwobschall.dev/).
 
 ## Data
 
