@@ -1,0 +1,36 @@
+relationship AutoDetected_4146ebb7-21bf-4b72-9135-39eda3df7eec
+	fromColumn: FactCategoryShare.tool
+	toColumn: DimTool.tool
+
+relationship 9a9bbced-780b-9141-6e6e-63ef72688a18
+	fromColumn: FactCategoryShare.period_start
+	toColumn: DimDate.Date
+
+relationship AutoDetected_b36ddd47-9fa4-4b0b-a4c8-8e2424692543
+	fromColumn: FactMomentum.tool
+	toColumn: DimTool.tool
+
+relationship 2f63d3ab-9086-6bb1-08bb-2e0c928686d7
+	fromColumn: FactMomentum.week_start
+	toColumn: DimDate.Date
+
+relationship AutoDetected_62ef0023-491c-4291-a0b3-4bbadec57d9f
+	fromColumn: FactDependencyShare.tool
+	toColumn: DimTool.tool
+
+relationship c0cc8cb6-7f3b-1df5-4efa-7d6ce8011e45
+	fromColumn: FactDependencyShare.period_start
+	toColumn: DimDate.Date
+
+relationship AutoDetected_532bdb45-53f4-4c4c-8c5b-8e4eac2f1da0
+	fromColumn: FactCountryShare.tool
+	toColumn: DimTool.tool
+
+relationship ba13c53c-74ca-0bbd-71af-ee0f0bcaa224
+	fromColumn: FactCountryShare.region_code
+	toColumn: DimRegion.region_code
+
+relationship 5c6467e5-06a0-4dd8-eb9b-6808ecc542ab
+	fromColumn: FactCountryShare.period_start
+	toColumn: DimDate.Date
+

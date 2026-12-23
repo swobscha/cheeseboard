@@ -1,0 +1,76 @@
+table DimDate
+	lineageTag: 00dfc297-d18f-4a55-8b58-053cf094bef8
+	dataCategory: Time
+
+	column Date
+		isKey
+		formatString: yyyy-mm-dd
+		lineageTag: a85bfeed-fe61-4e5e-9cb5-0dba847f374d
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column Year
+		formatString: 0
+		lineageTag: fd8f051a-3a34-4ff4-94d8-f4c6b5d091a3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = User
+
+	column Quarter
+		lineageTag: 048420b1-ac82-4ddb-8aac-5315eca572f1
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Month
+		lineageTag: 9d4e1e27-cf68-4051-abfd-de651c4eba6f
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'ISO Week'
+		formatString: 0
+		lineageTag: 3d899574-2b6c-4e0c-9d7b-0431824bdc0c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [ISO Week]
+
+		annotation SummarizationSetBy = User
+
+	column 'Week Start'
+		formatString: yyyy-mm-dd
+		lineageTag: 68cbd661-c72a-41c8-a6d2-4b5502cddeb3
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Week Start]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	partition DimDate = calculated
+		mode: import
+		source =
+				
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2024, 10, 1 ), TODAY () ),
+				    "Year", YEAR ( [Date] ),
+				    "Quarter", "Q" & QUARTER ( [Date] ),
+				    "Month", FORMAT ( [Date], "yyyy-MM" ),
+				    "ISO Week", WEEKNUM ( [Date], 21 ),
+				    "Week Start", [Date] - WEEKDAY ( [Date], 3 )
+				)
+
+	annotation PBI_Id = 584ef5a6018b47bc8fe3a220c1b75d99
+

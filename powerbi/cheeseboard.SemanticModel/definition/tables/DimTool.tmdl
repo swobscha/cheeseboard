@@ -1,0 +1,90 @@
+table DimTool
+	lineageTag: 9b55b35c-1aa6-4bf3-bb8c-dc2438583bd8
+
+	column tool
+		dataType: string
+		lineageTag: 20bc88ea-9b90-4321-b922-99260f9fe2cc
+		summarizeBy: none
+		sourceColumn: tool
+
+		annotation SummarizationSetBy = Automatic
+
+	column slug
+		dataType: string
+		lineageTag: 0e574b60-0dfe-43ba-9538-d83a8706f5c8
+		summarizeBy: none
+		sourceColumn: slug
+
+		annotation SummarizationSetBy = Automatic
+
+	column category
+		dataType: string
+		lineageTag: ca6c7cbc-1af2-4b10-8191-3a9660cbee8f
+		summarizeBy: none
+		sourceColumn: category
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory
+		dataType: string
+		lineageTag: c67ef189-0dee-4b64-b74d-19b96a921615
+		summarizeBy: none
+		sourceColumn: subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column role
+		dataType: string
+		lineageTag: 7813f923-4986-4118-a8ee-ccfae783dac5
+		summarizeBy: none
+		sourceColumn: role
+
+		annotation SummarizationSetBy = Automatic
+
+	column attached_to
+		dataType: string
+		lineageTag: c119c06f-e956-4b0f-8d0b-ee1e35e4e21f
+		summarizeBy: none
+		sourceColumn: attached_to
+
+		annotation SummarizationSetBy = Automatic
+
+	column below_floor
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 5e2b3da1-e0d3-44a1-9374-355021a5bf38
+		summarizeBy: none
+		sourceColumn: below_floor
+
+		annotation SummarizationSetBy = Automatic
+
+	column mixed
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 1c4d87ae-a042-4141-8378-c68f440a7654
+		summarizeBy: none
+		sourceColumn: mixed
+
+		annotation SummarizationSetBy = Automatic
+
+	column main_package
+		dataType: string
+		lineageTag: ea168e45-a685-47bf-bc0e-bcb92ae2cef9
+		summarizeBy: none
+		sourceColumn: main_package
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimTool = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents("https://raw.githubusercontent.com/swobscha/cheeseboard/main/data/marts/mart_tools.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"github_repo", "packages"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

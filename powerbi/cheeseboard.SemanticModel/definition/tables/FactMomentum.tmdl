@@ -1,0 +1,152 @@
+table FactMomentum
+	lineageTag: d1999147-edb3-45b8-9af6-04d910b3d1d4
+
+	measure 'Momentum YoY %' =
+			
+			VAR LastWk = MAX ( FactMomentum[week_start] )
+			VAR Curr =
+			    CALCULATE ( SUM ( FactMomentum[median_13wk] ), NOT ISBLANK ( FactMomentum[yoy_pct] ), DimDate[Date] = LastWk )
+			VAR Base =
+			    CALCULATE ( SUM ( FactMomentum[median_13wk_year_ago] ), NOT ISBLANK ( FactMomentum[yoy_pct] ), DimDate[Date] = LastWk )
+			RETURN
+			    DIVIDE ( Curr - Base, Base )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 84042951-ec64-416f-9590-c9cd13d3f8dd
+
+	column tool
+		dataType: string
+		isHidden
+		lineageTag: aad21fe6-9848-4698-8d03-9815d2d8d5e0
+		summarizeBy: none
+		sourceColumn: tool
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column week_start
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: f0195dbe-1d68-480d-9069-f78180916523
+		summarizeBy: none
+		sourceColumn: week_start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column jump_week
+		dataType: string
+		lineageTag: e50645a1-3206-40e8-ae57-4a354c56a1cd
+		summarizeBy: none
+		sourceColumn: jump_week
+
+		annotation SummarizationSetBy = Automatic
+
+	column median_13wk
+		dataType: double
+		isHidden
+		lineageTag: 8d2a4bf5-ca4e-4232-8ee5-4d1db0759b1c
+		summarizeBy: sum
+		sourceColumn: median_13wk
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_13wk_prior
+		dataType: double
+		isHidden
+		lineageTag: 3ccfc22a-3a10-45a2-8273-15ab3e0bed9d
+		summarizeBy: sum
+		sourceColumn: median_13wk_prior
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column median_13wk_year_ago
+		dataType: double
+		isHidden
+		lineageTag: 5daf2ae1-24e4-4469-a926-d788c38d4970
+		summarizeBy: sum
+		sourceColumn: median_13wk_year_ago
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column yoy_pct
+		dataType: double
+		isHidden
+		lineageTag: dc1da64a-069e-42be-a725-bb518ddab737
+		summarizeBy: sum
+		sourceColumn: yoy_pct
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column qoq_pct
+		dataType: double
+		isHidden
+		lineageTag: f75d5a59-6b67-41d7-b333-85edaee9526a
+		summarizeBy: sum
+		sourceColumn: qoq_pct
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column yoy_rank
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 54b17458-b3ab-447a-9a32-d8a498776781
+		summarizeBy: sum
+		sourceColumn: yoy_rank
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column qoq_rank
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 0cd72178-0654-4a8f-a1fb-0aa15aef3647
+		summarizeBy: sum
+		sourceColumn: qoq_rank
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition FactMomentum = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents("https://raw.githubusercontent.com/swobscha/cheeseboard/main/data/marts/mart_momentum.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"category", "subcategory", "week"})
+				in
+				    #"Removed Columns"
+
+	changedProperty = Name
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
