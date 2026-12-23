@@ -1,0 +1,153 @@
+table FactDependencyShare
+	lineageTag: a4c1dc6a-9ea4-4f93-826e-8d927e66211b
+
+	measure 'Dependency Share %' =
+			
+			VAR LastMonth =
+			    CALCULATE (
+			        MAX ( FactDependencyShare[period_start] ),
+			        FactDependencyShare[is_complete] = TRUE (),
+			        REMOVEFILTERS ( DimTool )
+			    )
+			VAR ToolDeps =
+			    CALCULATE ( SUM ( FactDependencyShare[dependents] ), DimDate[Date] = LastMonth )
+			VAR SubcatDeps =
+			    CALCULATE (
+			        MAX ( FactDependencyShare[subcategory_dependents] ),
+			        DimDate[Date] = LastMonth,
+			        REMOVEFILTERS ( DimTool ), VALUES ( DimTool[subcategory] )
+			    )
+			RETURN
+			    DIVIDE ( ToolDeps, SubcatDeps )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 9a387cf7-0a2d-405a-9686-1c195791ca77
+
+	measure Gap = [Dependency Share %] - [Share %]
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 4f9dfeca-7765-489d-9e10-28caa0f672a1
+
+	measure Challenger =
+			
+			IF ( [Rank in Subcategory] > 1 && [Gap] >= 0.05, 1 )
+		formatString: 0
+		lineageTag: 60cebc4d-d12b-4d11-874f-a6392f76ddf8
+
+	measure 'Share Change' =
+			
+			VAR Now = [Share %]
+			VAR Later =
+			    CALCULATE ( [Share %], DATEADD ( DimDate[Date], 2, QUARTER ) )
+			RETURN
+			    IF ( NOT ISBLANK ( Now ) && NOT ISBLANK ( Later ), Later - Now )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f7984d1c-4afa-4cd8-92be-5c18565f5e16
+
+	measure 'Challenger Hit Rate' =
+			
+			AVERAGEX (
+			    CROSSJOIN ( VALUES ( DimDate[Year] ), VALUES ( DimDate[Quarter] ), VALUES ( DimTool[tool] ) ),
+			    IF ( [Challenger] = 1, [Gained Share] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: f8563c65-86ea-4085-9b24-ac6ff624aad4
+
+	measure 'Gained Share' =
+			
+			IF ( NOT ISBLANK ( [Share Change] ), IF ( [Share Change] > 0, 1, 0 ) )
+		formatString: 0
+		lineageTag: 4a89acc3-1c1d-46b2-adb7-30366d2790d6
+
+	measure 'Others Hit Rate' =
+			
+			AVERAGEX (
+			    CROSSJOIN ( VALUES ( DimDate[Year] ), VALUES ( DimDate[Quarter] ), VALUES ( DimTool[tool] ) ),
+			    IF ( [Rank in Subcategory] > 1 && ISBLANK ( [Challenger] ), [Gained Share] )
+			)
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 392b1b6a-bed5-4d46-89a8-27ef1928222b
+
+	column tool
+		dataType: string
+		isHidden
+		lineageTag: f5bad983-8448-4c20-b4fc-3126e759a7b5
+		summarizeBy: none
+		sourceColumn: tool
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_start
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: a0a04e7b-198c-4015-9d17-11f344e0567b
+		summarizeBy: none
+		sourceColumn: period_start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 8337dbe5-591e-4142-890b-4bd47198c54e
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column dependents
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 25591270-ae75-40f7-9bc5-bed49032ddfd
+		summarizeBy: sum
+		sourceColumn: dependents
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column subcategory_dependents
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 160571ad-eeaa-4bad-8b68-c424e8519457
+		summarizeBy: sum
+		sourceColumn: subcategory_dependents
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column dependent_pct
+		dataType: double
+		isHidden
+		lineageTag: dc006e0c-e127-4073-9cc1-02d787fb2d77
+		summarizeBy: sum
+		sourceColumn: dependent_pct
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactDependencyShare = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents("https://raw.githubusercontent.com/swobscha/cheeseboard/main/data/marts/mart_dependency_share.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([grain] = "month")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"category", "subcategory", "grain", "period"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

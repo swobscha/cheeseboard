@@ -1,0 +1,25 @@
+model Model
+	culture: en-CA
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-CA
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DimTool","FactCategoryShare","FactMomentum","FactDependencyShare","mart_country_share","DimRegion","FactCountryShare"]
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table DimTool
+ref table DimDate
+ref table FactCategoryShare
+ref table FactMomentum
+ref table FactDependencyShare
+ref table DimRegion
+ref table FactCountryShare
+
+ref cultureInfo en-CA
+

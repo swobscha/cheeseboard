@@ -1,0 +1,12 @@
+expression mart_country_share =
+		let
+		    Source = Parquet.Document(Binary.Buffer(Web.Contents("https://raw.githubusercontent.com/swobscha/cheeseboard/main/data/marts/mart_country_share.parquet")), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+		    #"Filtered Rows" = Table.SelectRows(Source, each [grain] = "week")
+		in
+		    #"Filtered Rows"
+	lineageTag: fa09fa51-c5e6-49f0-88e4-f389ef87d16d
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

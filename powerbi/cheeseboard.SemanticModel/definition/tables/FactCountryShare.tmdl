@@ -1,0 +1,131 @@
+table FactCountryShare
+	lineageTag: 7c8960fb-2753-475d-a9c8-972a99a06b3b
+
+	measure 'Region Share %' =
+			
+			VAR ToolDl =
+			    CALCULATE ( SUM ( FactCountryShare[weekly_downloads] ), NOT ISBLANK ( FactCountryShare[share_pct_all] ) )
+			VAR SubcatDl =
+			    CALCULATE (
+			        SUM ( FactCountryShare[weekly_downloads] ),
+			        NOT ISBLANK ( FactCountryShare[share_pct_all] ),
+			        REMOVEFILTERS ( DimTool ), VALUES ( DimTool[subcategory] )
+			    )
+			RETURN
+			    DIVIDE ( ToolDl, SubcatDl )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 305d9ea2-8268-4f65-bf10-e14a5cb24f71
+
+	column region_code
+		dataType: string
+		isHidden
+		lineageTag: 1e5e716f-3c49-4e42-9628-7291e4ef706a
+		summarizeBy: none
+		sourceColumn: region_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column tool
+		dataType: string
+		isHidden
+		lineageTag: 6a7264cd-2210-4b64-97bd-725a16868b72
+		summarizeBy: none
+		sourceColumn: tool
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_start
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: a64a87b3-68a2-47f8-9910-8ac4c22d6969
+		summarizeBy: none
+		sourceColumn: period_start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_complete
+		dataType: boolean
+		isHidden
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: eec58834-693f-4b52-a686-47ebf1e8b1be
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekly_downloads
+		dataType: double
+		isHidden
+		lineageTag: 7144fc95-84a3-45fb-bc8f-166eacc7ad42
+		summarizeBy: sum
+		sourceColumn: weekly_downloads
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column region_subcategory_weekly_downloads
+		dataType: double
+		isHidden
+		lineageTag: e479e6cc-f07e-4e39-ac1a-f4a4105fb5ad
+		summarizeBy: sum
+		sourceColumn: region_subcategory_weekly_downloads
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column share_pct
+		dataType: double
+		isHidden
+		lineageTag: cbbb0b88-56bb-494b-a735-dd7ba6145fd8
+		summarizeBy: sum
+		sourceColumn: share_pct
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column share_pct_all
+		dataType: double
+		isHidden
+		lineageTag: 11f65e22-0dcf-420d-856d-30267e3f73b7
+		summarizeBy: sum
+		sourceColumn: share_pct_all
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactCountryShare = m
+		mode: import
+		source =
+				let
+				    Source = mart_country_share,
+				    #"Removed Columns" = Table.RemoveColumns(Source,{"category", "subcategory", "mixed", "grain", "period", "region_name"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

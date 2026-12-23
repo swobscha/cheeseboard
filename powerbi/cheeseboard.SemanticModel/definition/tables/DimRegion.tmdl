@@ -1,0 +1,36 @@
+table DimRegion
+	lineageTag: ebcf79e0-248d-457d-92de-c1ac9893003d
+
+	column region_code
+		dataType: string
+		isHidden
+		lineageTag: 775295ef-3ebd-4d19-ab3b-f21e6121d177
+		summarizeBy: none
+		sourceColumn: region_code
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_name
+		dataType: string
+		lineageTag: bfb6d163-80e1-4245-be02-58491fd47dd7
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition DimRegion = m
+		mode: import
+		source =
+				let
+				    Source = mart_country_share,
+				    #"Removed Other Columns" = Table.SelectColumns(Source,{"region_code", "region_name"}),
+				    #"Removed Duplicates" = Table.Distinct(#"Removed Other Columns", {"region_code"})
+				in
+				    #"Removed Duplicates"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+

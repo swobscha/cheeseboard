@@ -26,6 +26,9 @@ BigQuery (PyPI metadata) ──┘
 Metric definitions are in [`docs/metrics.md`](docs/metrics.md), design decisions in
 [`docs/decisions.md`](docs/decisions.md), and usage and cost in [`docs/costs.md`](docs/costs.md).
 
+[`powerbi/`](powerbi/README.md) holds a Power BI report on the same data. It tests whether tools that developers build on
+more than their downloads suggest go on to gain download share.
+
 ## Run it locally
 
 You need Python 3.12 and Node 22. Sign in to the GitHub CLI (`gh auth login`). For the package-metadata extract you

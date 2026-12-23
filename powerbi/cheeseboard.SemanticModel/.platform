@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "cheeseboard"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "4e76f3f2-604b-443d-a42a-cd09d4e98e7a"
+  }
+}

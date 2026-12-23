@@ -1,0 +1,183 @@
+table FactCategoryShare
+	lineageTag: 218ecf4b-78fe-4055-89dd-fdd40ab0e66e
+
+	measure Downloads = SUM ( FactCategoryShare[weekly_downloads] )
+		formatString: #,0
+		lineageTag: f9597ddd-4366-42dd-bf24-ad0912ffa082
+
+	measure 'Share %' =
+			
+			VAR ToolDl =
+			    CALCULATE ( [Downloads], NOT ISBLANK ( FactCategoryShare[share_pct_all] ) )
+			VAR SubcatDl =
+			    CALCULATE (
+			        [Downloads],
+			        NOT ISBLANK ( FactCategoryShare[share_pct_all] ),
+			        REMOVEFILTERS ( DimTool ), VALUES ( DimTool[subcategory] )
+			    )
+			RETURN
+			    DIVIDE ( ToolDl, SubcatDl )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 0c52daa3-6a57-4a0b-9717-faa6c5a19bf8
+
+	measure 'Downloads YoY %' =
+			
+			VAR Curr = [Downloads]
+			VAR Prev = CALCULATE ( [Downloads], DATEADD ( DimDate[Date], -364, DAY ) )
+			RETURN
+			    DIVIDE ( Curr - Prev, Prev )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: e30ee763-9878-439e-a6fa-951f14430361
+
+	measure 'Downloads QoQ %' =
+			
+			VAR Curr = [Downloads]
+			VAR Prev = CALCULATE ( [Downloads], DATEADD ( DimDate[Date], -91, DAY ) )
+			RETURN
+			    DIVIDE ( Curr - Prev, Prev )
+		formatString: 0.0%;-0.0%;0.0%
+		lineageTag: 16003902-fef5-4fbd-ba0e-2ca2890c771f
+
+	measure 'Rank in Subcategory' =
+			
+			IF (
+			    HASONEVALUE ( DimTool[tool] ) && NOT ISBLANK ( [Share %] ),
+			    RANKX (
+			        CALCULATETABLE ( VALUES ( DimTool[tool] ), REMOVEFILTERS ( DimTool ), VALUES ( DimTool[subcategory] ) ),
+			        [Share %]
+			    )
+			)
+		formatString: 0
+		lineageTag: 4dd59e51-caa6-4c47-9d3e-3003cd1a5bff
+
+	measure 'Downloads 13w Median' =
+			
+			VAR LastWeek = MAX ( DimDate[Week Start] )
+			VAR Weeks =
+			    FILTER (
+			        ALL ( DimDate[Week Start] ),
+			        DimDate[Week Start] > LastWeek - 91
+			            && DimDate[Week Start] <= LastWeek
+			    )
+			RETURN
+			    MEDIANX (
+			        Weeks,
+			        VAR w = DimDate[Week Start]
+			        RETURN CALCULATE ( [Downloads], REMOVEFILTERS ( DimDate ), DimDate[Week Start] = w )
+			    )
+		formatString: #,0
+		lineageTag: 3c543337-73f5-4822-a6b3-5eb55299343d
+
+	column tool
+		dataType: string
+		isHidden
+		lineageTag: 95575561-accb-4acf-a673-10e640398027
+		summarizeBy: none
+		sourceColumn: tool
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column period_start
+		dataType: dateTime
+		isHidden
+		formatString: Long Date
+		lineageTag: b60a8384-4870-4e35-9625-3e06cdea8685
+		summarizeBy: none
+		sourceColumn: period_start
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column is_complete
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: fde327ed-25a5-4a25-96c9-77be0dc169dc
+		summarizeBy: none
+		sourceColumn: is_complete
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekly_downloads
+		dataType: double
+		isHidden
+		lineageTag: 1b8baf7b-6a86-4e58-89fe-8f51e4943efd
+		summarizeBy: sum
+		sourceColumn: weekly_downloads
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column subcategory_weekly_downloads
+		dataType: double
+		isHidden
+		lineageTag: 756c8d1d-0439-4b5f-900b-aa904eec8f6d
+		summarizeBy: sum
+		sourceColumn: subcategory_weekly_downloads
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column subcategory_weekly_downloads_all
+		dataType: double
+		isHidden
+		lineageTag: c9533e70-a3fe-4c92-b887-2df72537803f
+		summarizeBy: sum
+		sourceColumn: subcategory_weekly_downloads_all
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column share_pct
+		dataType: double
+		isHidden
+		lineageTag: dd4b2b83-919d-4bc2-8438-8fd38afe1742
+		summarizeBy: none
+		sourceColumn: share_pct
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column share_pct_all
+		dataType: double
+		isHidden
+		lineageTag: c03ba88d-479e-4205-a193-efaf4849296f
+		summarizeBy: none
+		sourceColumn: share_pct_all
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition FactCategoryShare = m
+		mode: import
+		source =
+				let
+				    Source = Parquet.Document(Web.Contents("https://raw.githubusercontent.com/swobscha/cheeseboard/main/data/marts/mart_category_share.parquet"), [Compression=null, LegacyColumnNameEncoding=false, MaxDepth=null]),
+				    #"Filtered Rows" = Table.SelectRows(Source, each ([grain] = "week")),
+				    #"Removed Columns" = Table.RemoveColumns(#"Filtered Rows",{"category", "subcategory", "mixed", "grain", "period"})
+				in
+				    #"Removed Columns"
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Table
+
